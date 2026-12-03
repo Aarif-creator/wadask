@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Troubleshooting &amp; FAQ - WaDesk Docs</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/styles.css">
+    <link rel="icon" type="image/png" href="../../assets/favicon.png">
+    <script src="../../assets/sidebar.js" defer></script>
+    <script src="../../assets/script.js" defer></script>
+</head>
+
+<body class="gitbook-theme">
+    <header class="site-header">
+        <div class="header-left">
+            <a href="../../index.html" class="logo-container">
+                <img src="../../assets/logo.png" alt="WaDesk" class="header-logo" onerror="this.style.display='none'">
+            </a>
+        </div>
+        <div class="header-center">
+            <div class="search-container">
+                <div class="search-box">
+                    <svg class="search-icon" viewBox="0 0 16 16">
+                        <path d="M11.5 7a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM16 14.5L13.5 12a6.5 6.5 0 10-1.5 1.5l2.5 2.5 1-1z" />
+                    </svg>
+                    <input type="text" id="global-search" placeholder="Search...">
+                    <span class="search-shortcut">Ctrl K</span>
+                </div>
+            </div>
+        </div>
+        <div class="header-right"></div>
+    </header>
+
+    <div class="page-wrapper">
+        <aside class="sidebar"></aside>
+
+        <main class="main-content">
+            <div class="content-body">
+                <div class="content-wrapper">
+                    <h1>Troubleshooting &amp; FAQ</h1>
+                    <p>Common issues and their solutions when building and running the WaDesk Flutter app.</p>
+
+                    <!-- Flutter / Build Issues -->
+                    <h2 id="flutter-doctor">flutter doctor shows errors</h2>
+                    <p><strong>Problem:</strong> Running <code>flutter doctor</code> reports missing tools or red checkmarks.</p>
+                    <p><strong>Solution:</strong></p>
+                    <ul style="margin-left: 20px; line-height: 1.8;">
+                        <li>Install any missing tool listed (Android Studio, Xcode, CocoaPods, etc.).</li>
+                        <li>Run <code>flutter doctor --android-licenses</code> to accept Android SDK licenses.</li>
+                        <li>On macOS, run <code>sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer</code> to fix Xcode issues.</li>
+                        <li>Ensure you are on <strong>Flutter 3.41.7</strong> / Dart 3.11.5. Run <code>flutter --version</code> to check.</li>
+                    </ul>
+
+                    <h2 id="pub-get-fails">flutter pub get fails</h2>
+                    <p><strong>Problem:</strong> Dependency resolution errors or network timeouts.</p>
+                    <p><strong>Solution:</strong></p>
+                    <ul style="margin-left: 20px; line-height: 1.8;">
+                        <li>Check your internet connection.</li>
+                        <li>Run <code>flutter clean</code> then <code>flutter pub get</code> again.</li>
+                        <li>If behind a proxy, set the <code>PUB_HOSTED_URL</code> and <code>FLUTTER_STORAGE_BASE_URL</code> environment variables.</li>
+                        <li>Delete the <code>.dart_tool/</code> folder and retry.</li>
+                    </ul>
+
+                    <h2 id="api-connection-error">App shows connection / API error</h2>
+                    <p><strong>Problem:</strong> The app opens but shows a network error, cannot load data, or shows &ldquo;Unable to connect&rdquo;.</p>
+                    <p><strong>Solution:</strong></p>
+                    <ul style="margin-left: 20px; line-height: 1.8;">
+                        <li>Verify the <code>baseUrl</code> value in <code>lib/service/api_routs.dart</code> points to your live backend URL (must be HTTPS for production).</li>
+                        <li>Confirm your WaDesk web backend is running and accessible from the device.</li>
+                        <li>Check that <code>android:usesCleartextTraffic</code> is set correctly in <code>AndroidManifest.xml</code> &mdash; it should be <code>"false"</code> for HTTPS backends.</li>
+                        <li>Test the API URL in a browser or with <code>curl</code> to confirm it responds.</li>
+                    </ul>
+
+                    <!-- Firebase Issues -->
+                    <h2 id="firebase-not-configured">Firebase not configured</h2>
+                    <p><strong>Problem:</strong> Google Sign-In fails or Firebase-initialization crashes occur on launch even though other features work.</p>
+                    <p><strong>Note:</strong> The app initializes Firebase at startup via <code>Firebase.initializeApp()</code>. Real Firebase credentials are required for <strong>Google Sign-In</strong> to work; email login and Facebook Sign-In do not depend on Firebase Auth directly.</p>
+                    <p><strong>Solution:</strong></p>
+                    <ul style="margin-left: 20px; line-height: 1.8;">
+                        <li>Replace all Firebase placeholder values in <code>lib/service/api_routs.dart</code> with real values from your Firebase project.</li>
+                        <li>Confirm you have placed the correct <code>google-services.json</code> (Android) and <code>GoogleService-Info.plist</code> (iOS) for your package name / bundle ID.</li>
+                        <li>If you changed the package name, download fresh <code>google-services.json</code> / <code>GoogleService-Info.plist</code> from the Firebase Console that match the new package ID.</li>
+                        <li>Run <code>flutter clean &amp;&amp; flutter pub get</code> after replacing credentials.</li>
+                    </ul>
+
+                    <h2 id="google-sign-in-fails">Google Sign-In fails with &ldquo;developer error&rdquo;</h2>
+                    <p><strong>Problem:</strong> Tapping Google Sign-In shows a &ldquo;developer error&rdquo; or returns immediately without signing in.</p>
+                    <p><strong>Note:</strong> Google Sign-In uses the <code>google_sign_in</code> package directly and sends the OAuth token to your backend. It does not use Firebase Authentication.</p>
+                    <p><strong>Solution:</strong></p>
+                    <ul style="margin-left: 20px; line-height: 1.8;">
+                        <li>For Android: add the SHA-1 and SHA-256 fingerprints of your keystore to the Firebase project (Project Settings &rarr; Your Apps &rarr; Android app &rarr; Add fingerprint) and download a fresh <code>google-services.json</code>. See <a href="firebase_setup.html">Firebase Setup</a> for the commands to get your fingerprints.</li>
+                        <li>For iOS: ensure the <code>REVERSED_CLIENT_ID</code> URL scheme from <code>GoogleService-Info.plist</code> is added in <code>Info.plist</code>.</li>
+                        <li>Confirm your backend has Google OAuth configured and is accepting the access token sent by the app.</li>
+                    </ul>
+
+                    <h2 id="facebook-sign-in-fails">Facebook Sign-In fails</h2>
+                    <p><strong>Problem:</strong> Facebook login shows an error or does not open.</p>
+                    <p><strong>Note:</strong> Facebook Sign-In uses <code>flutter_facebook_auth</code> directly and sends the token to your backend. It does not use Firebase Authentication.</p>
+                    <p><strong>Solution:</strong></p>
+                    <ul style="margin-left: 20px; line-height: 1.8;">
+                        <li>Confirm <code>facebook_app_id</code> and <code>facebook_client_token</code> in <code>android/app/src/main/res/values/strings.xml</code> are set to your real Facebook App ID and Client Token (not the placeholder values).</li>
+                        <li>Add your app&rsquo;s key hash to the Facebook App dashboard under <strong>Settings &rarr; Basic &rarr; Android</strong>.</li>
+                        <li>Ensure the Facebook app is not in Development mode when testing on devices other than registered developer accounts.</li>
+                        <li>Confirm your backend has Facebook OAuth configured and is accepting the access token sent by the app.</li>
+                    </ul>
+
+                    <!-- Android Build Issues -->
+                    <h2 id="android-build-error">Android build fails</h2>
+                    <p><strong>Problem:</strong> <code>flutter build apk</code> or <code>flutter run</code> throws a Gradle error.</p>
+                    <p><strong>Solution:</strong></p>
+                    <ul style="margin-left: 20px; line-height: 1.8;">
+                        <li>Run <code>flutter clean</code> and retry.</li>
+                        <li>Ensure Android Studio and the Android SDK are up to date.</li>
+                        <li>The app uses <code>flutter.compileSdkVersion</code> and <code>flutter.targetSdkVersion</code> in <code>android/app/build.gradle.kts</code> — these are set by Flutter automatically. Ensure your Android SDK has the version required by your Flutter installation.</li>
+                        <li>If building a release APK, confirm <code>android/key.properties</code> exists and the keystore file path is correct. See <a href="app-code-setup.html#key-properties-file">Release Signing</a>.</li>
+                        <li>For multiDex errors add <code>multiDexEnabled = true</code> under <code>defaultConfig</code> in <code>build.gradle.kts</code>.</li>
+                    </ul>
+
+                    <!-- iOS Build Issues -->
+                    <h2 id="ios-build-error">iOS build fails (CocoaPods / Xcode)</h2>
+                    <p><strong>Problem:</strong> Xcode build fails, or <code>pod install</code> errors.</p>
+                    <p><strong>Solution:</strong></p>
+                    <ul style="margin-left: 20px; line-height: 1.8;">
+                        <li>Run <code>cd ios &amp;&amp; pod install --repo-update &amp;&amp; cd ..</code></li>
+                        <li>Ensure CocoaPods is version 1.13 or higher: <code>pod --version</code>.</li>
+                        <li>Set the iOS deployment target to at least 13.0 in Xcode (Runner &rarr; Build Settings &rarr; iOS Deployment Target) and in <code>ios/Podfile</code> (<code>platform :ios, '13.0'</code>).</li>
+                        <li>Run <code>flutter clean</code> then <code>flutter pub get</code> before rebuilding.</li>
+                        <li>See <a href="ios-setup.html">iOS Setup Instructions</a> for a full checklist.</li>
+                    </ul>
+
+                    <!-- FAQ -->
+                    <h2 id="faq-web-version">Does the mobile app work without the web version?</h2>
+                    <p>No. The WaDesk mobile app is a client for the WaDesk backend. It connects to the backend via REST API. You must purchase, install, and configure the WaDesk web version (minimum version 1.0) before the mobile app will function. See <a href="../required-web-version.html">Required Web Version</a>.</p>
+
+                    <h2 id="faq-database">Does the app have its own database?</h2>
+                    <p>No. All data (devices, contacts, groups, templates, campaigns, queues, plans, billing) is stored on the WaDesk backend server. The mobile app only reads and writes data through the backend API. There is no local database to configure in the Flutter project &mdash; only SharedPreferences for session, theme, and language persistence.</p>
+
+                    <h2 id="faq-env-file">Is there a .env file to configure?</h2>
+                    <p><strong>For the mobile app:</strong> No <code>.env</code> file is used. The Flutter app uses <code>lib/service/api_routs.dart</code> instead. Edit the <code>baseUrl</code> constant and the Firebase credential constants directly in that file.</p>
+                    <p><strong>For the WaDesk web backend:</strong> The backend has its own <code>.env</code> file for core server settings (such as database connection). However, most operational settings are configured through the backend <strong>admin panel UI</strong>, not in <code>.env</code>:</p>
+                    <ul style="margin-left: 20px; line-height: 1.8;">
+                        <li><strong>WhatsApp gateway credentials</strong> &mdash; admin panel (Channel / Gateway settings)</li>
+                        <li><strong>Payment gateway keys</strong> (Stripe, Razorpay, PayPal, Paystack, Flutterwave) &mdash; admin panel</li>
+                        <li><strong>Plans, coupons, and CMS (Blog / FAQ / Pages)</strong> &mdash; admin panel</li>
+                    </ul>
+                    <p>For the full list of settings stored in the backend <code>.env</code> file, refer to the WaDesk web version documentation.</p>
+
+                    <h2 id="faq-payment-keys">Where do I enter payment gateway keys?</h2>
+                    <p>Payment gateway keys are configured in the WaDesk <strong>backend admin panel</strong>, not in the Flutter app code. The mobile app retrieves the gateway configuration from the backend at runtime. See <a href="configuration.html#payment-gateways">Configuration &rarr; Payment Gateways</a>.</p>
+
+                    <h2 id="faq-notifications">In-app notifications are not showing</h2>
+                    <p><strong>Problem:</strong> The notification bell shows no alerts even though activity has occurred.</p>
+                    <p><strong>Note:</strong> WaDesk uses <strong>in-app notifications only</strong> — fetched from your backend API. There are no push notifications (FCM) in the mobile app.</p>
+                    <p><strong>Solution:</strong></p>
+                    <ul style="margin-left: 20px; line-height: 1.8;">
+                        <li>Confirm your backend is generating notifications correctly for events (campaign completion, queue progress, plan / billing alerts, etc.).</li>
+                        <li>Verify the <code>baseUrl</code> in <code>lib/service/api_routs.dart</code> points to your live backend so the app can fetch notifications.</li>
+                        <li>Pull down to refresh on the notifications screen to force a reload.</li>
+                    </ul>
+
+                    <h2 id="faq-support">Still need help?</h2>
+                    <p>If your issue is not listed here, please visit our <a href="support.html">Support</a> page or contact us through <a href="https://codecanyon.net/user/media-city">CodeCanyon</a>.</p>
+
+                </div>
+
+                <div class="page-navigation">
+                    <a href="../../pages/installation/requirements-to-publish-app.html" class="nav-btn prev">
+                        <span class="nav-label">Previous</span>
+                        <span class="nav-title">Requirements to Publish App</span>
+                    </a>
+                    <a href="../../pages/faqs/disclaimer.html" class="nav-btn next">
+                        <span class="nav-label">Next</span>
+                        <span class="nav-title">Disclaimer</span>
+                    </a>
+                </div>
+
+                <footer class="content-footer">
+                    <span class="last-updated">Last updated 09/06/2026</span>
+                </footer>
+            </div>
+        </main>
+
+        <aside class="right-sidebar">
+            <div class="toc-container">
+                <div class="toc-title">ON THIS PAGE</div>
+                <ul class="toc-list">
+                    <li class="toc-h2"><a href="#flutter-doctor" class="toc-link">flutter doctor errors</a></li>
+                    <li class="toc-h2"><a href="#pub-get-fails" class="toc-link">flutter pub get fails</a></li>
+                    <li class="toc-h2"><a href="#api-connection-error" class="toc-link">API connection error</a></li>
+                    <li class="toc-h2"><a href="#firebase-not-configured" class="toc-link">Firebase not configured</a></li>
+                    <li class="toc-h2"><a href="#google-sign-in-fails" class="toc-link">Google Sign-In fails</a></li>
+                    <li class="toc-h2"><a href="#facebook-sign-in-fails" class="toc-link">Facebook Sign-In fails</a></li>
+                    <li class="toc-h2"><a href="#android-build-error" class="toc-link">Android build fails</a></li>
+                    <li class="toc-h2"><a href="#ios-build-error" class="toc-link">iOS build fails</a></li>
+                    <li class="toc-h2"><a href="#faq-web-version" class="toc-link">App without web version?</a></li>
+                    <li class="toc-h2"><a href="#faq-database" class="toc-link">Own database?</a></li>
+                    <li class="toc-h2"><a href="#faq-env-file" class="toc-link">.env file?</a></li>
+                    <li class="toc-h2"><a href="#faq-payment-keys" class="toc-link">Payment gateway keys?</a></li>
+                    <li class="toc-h2"><a href="#faq-notifications" class="toc-link">In-app notifications</a></li>
+                    <li class="toc-h2"><a href="#faq-support" class="toc-link">Still need help?</a></li>
+                </ul>
+            </div>
+        </aside>
+    </div>
+</body>
+
+</html>

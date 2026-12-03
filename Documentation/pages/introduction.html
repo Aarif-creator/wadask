@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Introduction - WaDesk Docs</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/styles.css">
+    <link rel="icon" type="image/png" href="../assets/favicon.png">
+    <script src="../assets/sidebar.js" defer></script>
+    <script src="../assets/script.js" defer></script>
+</head>
+
+<body class="gitbook-theme">
+    <header class="site-header">
+        <div class="header-left">
+            <a href="../index.html" class="logo-container">
+                <img src="../assets/logo.png" alt="WaDesk" class="header-logo" onerror="this.style.display='none'">
+            </a>
+        </div>
+        <div class="header-center">
+            <div class="search-container">
+                <div class="search-box">
+                    <svg class="search-icon" viewBox="0 0 16 16">
+                        <path
+                            d="M11.5 7a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM16 14.5L13.5 12a6.5 6.5 0 10-1.5 1.5l2.5 2.5 1-1z" />
+                    </svg>
+                    <input type="text" id="global-search" placeholder="Search...">
+                    <span class="search-shortcut">Ctrl K</span>
+                </div>
+            </div>
+        </div>
+        <div class="header-right">
+        </div>
+    </header>
+
+    <div class="page-wrapper">
+        <aside class="sidebar"></aside>
+
+        <main class="main-content">
+            <div class="content-body">
+                <div class="content-wrapper">
+                    <h1>About WaDesk</h1>
+
+                    <div class="alert warn" style="margin: 20px 0;">
+                        <strong>Additional Costs Notice:</strong> Features relying on the <strong>WhatsApp gateway</strong> (Meta WhatsApp Business API, Twilio, or a compatible provider), <strong>AI providers</strong> (OpenAI, Anthropic, Gemini), and <strong>Payment Gateways</strong> (Stripe, Razorpay, PayPal, Paystack, Flutterwave) require separate third-party accounts and incur additional costs that are <strong>not included</strong> in the purchase price of this item.
+                    </div>
+
+                    <p><strong>WaDesk | AI-Powered Omnichannel, Bulk Messaging Flutter App</strong>
+                        is a modern and powerful cross-platform mobile application built with <strong>Flutter and
+                            Dart</strong>. It is the mobile client for the WaDesk WhatsApp marketing platform &mdash;
+                        allowing marketers, agencies, and businesses to connect multiple WhatsApp devices, manage
+                        contacts and groups, send quick messages, run bulk campaigns, schedule broadcasts, and automate
+                        replies from the palm of their hand.</p>
+
+                    <p><strong>WaDesk</strong> provides a seamless and intuitive experience for teams that need to send
+                        targeted WhatsApp messages at scale. Users can build dynamic templates with attributes, pick an
+                        audience from contacts or groups, push messages through queues, archive or pin queues, schedule
+                        future sends, and track per-message delivery status &mdash; all from a clean mobile-first
+                        interface.</p>
+
+                    <p>The application is built with clean architecture, a professional UI, multi-gateway billing &amp;
+                        subscription plans, an affiliate program, and built-in privacy controls. It is designed for
+                        businesses that already use the WaDesk web platform and want a native, mobile-first experience
+                        on the go.</p>
+
+                    <h2>Who is WaDesk for?</h2>
+                    <ul>
+                        <li><strong>Marketers &amp; Growth Teams:</strong> Run broadcast campaigns to thousands of
+                            contacts directly from your phone with templates, attributes, and audience targeting.</li>
+                        <li><strong>Agencies &amp; Freelancers:</strong> Manage multiple client WhatsApp devices and
+                            campaigns from one app, with plans and invoices to bill clients cleanly.</li>
+                        <li><strong>E-commerce &amp; D2C Brands:</strong> Send order updates, promotions, and re-engagement
+                            messages with personalized attributes like name and order ID.</li>
+                        <li><strong>Sales Teams:</strong> Use quick messages and templates for repeatable outreach, and
+                            pin frequently used queues for one-tap re-sends.</li>
+                        <li><strong>Solo Founders &amp; SaaS:</strong> Run an entire WhatsApp marketing stack from a
+                            single mobile app, with built-in billing, subscriptions, and CMS.</li>
+                    </ul>
+
+                    <h2>Technology Stack</h2>
+                    <ul>
+                        <li><strong>Framework:</strong> Flutter (Cross-platform mobile app, Android &amp; iOS)</li>
+                        <li><strong>Language:</strong> Dart 3.3+</li>
+                        <li><strong>API Integration:</strong> RESTful API with JSON data exchange, real-time messaging
+                            over Pusher / Reverb WebSockets, and Firebase Cloud Messaging push notifications</li>
+                        <li><strong>State Management:</strong> Provider</li>
+                        <li><strong>Authentication:</strong> Firebase Authentication, Google Sign-In, Facebook Sign-In</li>
+                        <li><strong>Payments:</strong> Stripe, Razorpay, PayPal, Paystack, Flutterwave</li>
+                        <li><strong>Storage:</strong> Encrypted local SQLite cache (SQLCipher / AES-256) with secure
+                            storage for keys, plus SharedPreferences for user session and theme/language persistence</li>
+                        <li><strong>Backup:</strong> Google Drive (app-scoped) with gzip-compressed, scheduled chat
+                            backup &amp; restore</li>
+                        <li><strong>Media:</strong> File picker, image picker, audio &amp; video players, PDF view,
+                            photo view, Excel/CSV export</li>
+                        <li><strong>Internationalization:</strong> 7 languages exposed in the in-app switcher &mdash;
+                            English, Chinese (Mandarin), Hindi, Spanish, French, Arabic, and Portuguese</li>
+                    </ul>
+                </div>
+
+                <div class="page-navigation">
+                    <a href="../index.html" class="nav-btn prev"><span class="nav-label">Previous</span><span
+                            class="nav-title">Documentations</span></a>
+                    <a href="../pages/key-features.html" class="nav-btn next"><span class="nav-label">Next</span><span
+                            class="nav-title">Key Features</span></a>
+                </div>
+
+                <footer class="content-footer">
+                    <span class="last-updated">Last updated 04/06/2026</span>
+                </footer>
+            </div>
+        </main>
+
+        <aside class="right-sidebar">
+
+        </aside>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Connect App to Backend - WaDesk Docs</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/styles.css" />
+  <link rel="icon" type="image/png" href="../../assets/favicon.png" />
+  <script src="../../assets/script.js" defer></script>
+  <style>
+    table.ref { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 13.5px; }
+    table.ref th, table.ref td { border: 1px solid #e1e4e8; padding: 7px 10px; text-align: left; vertical-align: top; }
+    table.ref th { background: #f6f8fa; }
+    .shot { background: #f6f8fa; border: 1px solid #e1e4e8; border-radius: 8px; padding: 8px; margin: 14px 0; }
+    .shot img { display: block; width: 100%; height: auto; border-radius: 4px; }
+    .shot .cap { text-align: center; font-size: 13px; color: #6b7280; margin-top: 6px; }
+    .clickable-image { cursor: pointer; transition: opacity 0.3s; }
+    .clickable-image:hover { opacity: 0.85; }
+    .lightbox { display: none; position: fixed; z-index: 9999; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.9); justify-content: center; align-items: center; }
+    .lightbox.active { display: flex; }
+    .lightbox-content { max-width: 92%; max-height: 92%; object-fit: contain; }
+    .lightbox-close { position: absolute; top: 20px; right: 30px; color: #fff; font-size: 40px; font-weight: bold; cursor: pointer; background: none; border: none; }
+    .pathbar { display:flex; gap:12px; flex-wrap:wrap; margin:16px 0; }
+    .pathcard { flex:1 1 260px; border:1px solid #e1e4e8; border-radius:10px; padding:14px 16px; }
+    .pathcard h3 { margin:0 0 6px; font-size:15px; }
+    .pathcard .tag { display:inline-block; font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:#0a7d34; background:#e7f8ee; padding:2px 8px; border-radius:20px; margin-bottom:8px; }
+  </style>
+</head>
+
+<body class="gitbook-theme">
+  <header class="site-header">
+    <div class="header-left">
+      <a href="../../index.html" class="logo-container">
+        <img src="../../assets/logo.png" alt="WaDesk" class="header-logo" onerror="this.style.display='none'" />
+      </a>
+    </div>
+    <div class="header-center">
+      <div class="search-container">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 16 16">
+            <path d="M11.5 7a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM16 14.5L13.5 12a6.5 6.5 0 10-1.5 1.5l2.5 2.5 1-1z" />
+          </svg>
+          <input type="text" id="global-search" placeholder="Search..." />
+          <span class="search-shortcut">Ctrl K</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-right"></div>
+  </header>
+
+  <div class="page-wrapper">
+    <aside class="sidebar"></aside>
+
+    <main class="main-content">
+      <div class="content-body">
+        <div class="content-wrapper">
+
+          <h1>Connect App to Backend</h1>
+          <p>WaDesk connects to your web backend in two places. Understanding which setting lives where makes setup simple:</p>
+
+          <div class="pathbar">
+            <div class="pathcard">
+              <span class="tag">Path A &middot; Workspace UI</span>
+              <h3>Connect a Channel / Device</h3>
+              <p style="margin:0;">Each user connects their own sending number from the <strong>Channels</strong> area &mdash; via QR (Unofficial), Meta (WABA), or Twilio. Available in the web workspace and the mobile app's Devices screen.</p>
+            </div>
+            <div class="pathcard">
+              <span class="tag">Path B &middot; Admin Panel</span>
+              <h3>Payments &amp; Push (FCM)</h3>
+              <p style="margin:0;">The platform owner sets <strong>payment gateway keys</strong> and the <strong>FCM service account</strong> once, in the backend admin. The app fetches these at runtime &mdash; no keys in the app.</p>
+            </div>
+          </div>
+
+          <div class="alert info" style="margin: 16px 0;"><strong>Prerequisite:</strong> the app must already point at your backend. Set <code>baseUrl</code> to <code>https://yourdomain.com/api/app</code> in <code>lib/service/api_routs.dart</code> (see <a href="app-code-setup.html">App Code Setup</a>), and finish the <a href="../web-setup/post-install.html">Post-Install Setup</a> so the Node helper service is running.</p></div>
+
+          <!-- ================= PATH A ================= -->
+          <h2 id="path-a">Path A &mdash; Connect a Channel (Frontend)</h2>
+          <p>In the workspace, open <strong>Channels</strong>. The Omni-channels screen shows every connected number and its live status; click <strong>Connect channel</strong> to add a new one. (The same channel options exist in the mobile app under <em>Devices &rarr; Add device</em>.)</p>
+          <div class="shot"><img src="../../assets/screenshots/channels.png" alt="Omni channels — connected channels and live status" class="clickable-image" onclick="openLightbox(this.src)"><div class="cap">Channels &mdash; connected numbers with live status</div></div>
+
+          <p style="margin-top:16px;">Choose a channel to connect. WaDesk is omni-channel &mdash; alongside the three WhatsApp options it also supports Instagram, Facebook, TikTok, Telegram, and SMS.</p>
+          <div class="shot"><img src="../../assets/screenshots/pick-channel.png" alt="Pick a channel to connect" class="clickable-image" onclick="openLightbox(this.src)"><div class="cap">&ldquo;Pick a channel to connect&rdquo; &mdash; Unofficial, Meta (WABA), Twilio, and more</div></div>
+
+          <h3 id="a-unofficial">Option 1 &mdash; Unofficial API (QR scan)</h3>
+          <ol style="margin-left: 20px; line-height: 1.8;">
+            <li>Choose <strong>Unofficial API</strong> &mdash; &ldquo;Scan a QR with your phone.&rdquo;</li>
+            <li>Enter a <strong>Device name</strong> and the <strong>Mobile number</strong>, choose who to <em>Assign to</em>, and leave <em>Activate after pairing</em> ticked.</li>
+            <li>Click <strong>Connect &amp; show QR</strong>. On that phone: WhatsApp &rarr; <em>Settings &rarr; Linked devices &rarr; Link a device</em>, and scan the QR (it refreshes automatically).</li>
+            <li>Once paired, the status flips to <strong>connected</strong>. Keep the phone online for sends to go out.</li>
+          </ol>
+          <div class="shot"><img src="../../assets/screenshots/pair-qr.png" alt="Pair a WhatsApp number — device details and scan QR" class="clickable-image" onclick="openLightbox(this.src)"><div class="cap">&ldquo;Pair a WhatsApp number&rdquo; &mdash; device details + scan QR</div></div>
+
+          <h3 id="a-waba">Option 2 &mdash; Meta (WABA)</h3>
+          <p>Official WhatsApp Business API. Choose <strong>Meta (WABA)</strong> and enter the fields from your Meta app, then <strong>Verify + connect</strong> (<code>POST /devices/connect-waba</code>):</p>
+          <table class="ref">
+            <tr><th>Field</th><th>Where it comes from (Meta)</th></tr>
+            <tr><td>Phone Number ID</td><td>WhatsApp &rarr; API Setup</td></tr>
+            <tr><td>WhatsApp Business Account ID</td><td>WhatsApp &rarr; API Setup</td></tr>
+            <tr><td>Business Manager ID</td><td>Business Settings</td></tr>
+            <tr><td>Permanent Access Token</td><td>System user token</td></tr>
+            <tr><td>Display label</td><td>Any name you choose</td></tr>
+          </table>
+
+          <h3 id="a-twilio">Option 3 &mdash; Twilio</h3>
+          <p>Send through a Twilio WhatsApp sender. Choose <strong>Twilio</strong> and enter your credentials, then <strong>Verify + connect</strong> (<code>POST /devices/connect-twilio</code>):</p>
+          <ul style="margin-left: 20px; line-height: 1.8;">
+            <li><strong>Account SID</strong> and <strong>Auth Token</strong> (Twilio Console).</li>
+            <li><strong>From number</strong> (your Twilio WhatsApp sender).</li>
+            <li>Optional <strong>sandbox</strong> toggle for testing.</li>
+          </ul>
+
+          <!-- ================= PATH B ================= -->
+          <h2 id="path-b">Path B &mdash; Payments &amp; Push (Backend Admin)</h2>
+          <p>These are configured once by the platform owner in the admin panel. The app never stores these keys &mdash; it reads them from the backend at runtime.</p>
+
+          <h3 id="b-payments">Payment Gateways</h3>
+          <p>Go to <strong>Admin &rarr; Billing &rarr; Payment gateways</strong>. Enable the gateways you want and paste their API credentials (publishable / secret keys, webhook secret, mode, supported currencies). Credentials are encrypted at rest. The app fetches the active keys from <code>GET /payment-gateway-settings</code> and every transaction is created/verified server-side before a plan or wallet top-up is activated.</p>
+          <p><strong>The mobile app supports five in-app checkout gateways: Stripe, Razorpay, PayPal, Paystack, and Flutterwave.</strong> Enable and configure any of these in the admin panel; the app automatically shows only the gateways you have enabled, with their supported currencies. (The web backend may list additional gateways for web-only checkout, but the five above are the ones with native in-app payment support.)</p>
+          <div class="shot"><img src="../../assets/screenshots/payments.png" alt="Admin Payment gateways with Stripe keys expanded" class="clickable-image" onclick="openLightbox(this.src)"><div class="cap">Admin &rarr; Payment gateways &mdash; enable a gateway and paste its keys</div></div>
+
+          <h3 id="b-plans">Plans &amp; Pricing</h3>
+          <p>Set your subscription plans, message caps, feature flags, and add-ons under <strong>Admin &rarr; Billing &amp; plans &rarr; Packages</strong>. Currencies, coupons, and wallet-credit rules live in the same Billing area. These drive the app's Plans, Wallet, and checkout screens.</p>
+          <div class="shot"><img src="../../assets/screenshots/plans.png" alt="Admin Subscription packages" class="clickable-image" onclick="openLightbox(this.src)"><div class="cap">Admin &rarr; Billing &amp; plans &rarr; Packages</div></div>
+
+          <h3 id="b-fcm">Push Notifications (FCM)</h3>
+          <p>WaDesk delivers chats via Firebase Cloud Messaging. Open <strong>Admin &rarr; Settings &rarr; Mobile push (FCM)</strong> and paste your <strong>Firebase service-account JSON</strong> (it's encrypted at rest and used only server-side to sign FCM requests). Until it's set, push is off and everything else keeps working.</p>
+          <ol style="margin-left: 20px; line-height: 1.8;">
+            <li>Open <a href="https://console.firebase.google.com" target="_blank">console.firebase.google.com</a> and select your project.</li>
+            <li>Gear &rarr; <strong>Project settings</strong> &rarr; <strong>Service accounts</strong> tab.</li>
+            <li>Click <strong>Generate new private key</strong> &rarr; <em>Generate key</em> (a <code>.json</code> downloads).</li>
+            <li>Paste the entire JSON into the box and click <strong>Save push settings</strong> &mdash; push turns on immediately.</li>
+          </ol>
+          <div class="alert warn" style="margin-top:12px;"><strong>Same Firebase project:</strong> the mobile app must use the <strong>same</strong> Firebase project &mdash; the app developer adds <code>google-services.json</code> / <code>GoogleService-Info.plist</code> to the app (see <a href="firebase_setup.html">Firebase Setup</a>). &ldquo;Firebase Cloud Messaging API (V1)&rdquo; is enabled by default &mdash; no extra step. The app registers its token via <code>POST /device-tokens/register</code>, and the backend sends <strong>data-only</strong> pushes that the app renders in the native WhatsApp-style layout.</div>
+          <div class="shot"><img src="../../assets/screenshots/fcm.png" alt="Admin Mobile app push (FCM) settings" class="clickable-image" onclick="openLightbox(this.src)"><div class="cap">Admin &rarr; Settings &rarr; Mobile push (FCM) &mdash; paste the service-account JSON</div></div>
+
+          <h3 id="b-ai">AI Keys (optional)</h3>
+          <p>If you use the AI Agents feature, add provider keys under <strong>Admin &rarr; API Keys</strong> (OpenAI, Anthropic, or Gemini). If a key isn't set, the AI Agents feature is simply hidden.</p>
+
+          <section class="mb-12">
+            <h2 id="checklist">Quick Connection Checklist</h2>
+            <table class="ref">
+              <tr><th>What</th><th>Where</th><th>Who</th></tr>
+              <tr><td>Base URL (<code>/api/app</code>)</td><td>App &mdash; <code>api_routs.dart</code></td><td>Developer</td></tr>
+              <tr><td>Node helper service running</td><td>Backend server (PM2)</td><td>Owner</td></tr>
+              <tr><td>Connect a channel (QR / WABA / Twilio)</td><td>Workspace &rarr; Channels (or app Devices)</td><td>Each user</td></tr>
+              <tr><td>Payment gateway keys</td><td>Admin &rarr; Billing &rarr; Payment gateways</td><td>Owner</td></tr>
+              <tr><td>FCM service-account JSON</td><td>Admin &rarr; Settings &rarr; Mobile push</td><td>Owner</td></tr>
+              <tr><td>Plans &amp; pricing</td><td>Admin &rarr; Billing &amp; plans &rarr; Packages</td><td>Owner</td></tr>
+              <tr><td>AI keys (optional)</td><td>Admin &rarr; API Keys</td><td>Owner</td></tr>
+            </table>
+          </section>
+
+        </div>
+
+        <div class="page-navigation">
+          <a href="../../pages/app-setup/app-code-setup.html" class="nav-btn prev">
+            <span class="nav-label">Previous</span>
+            <span class="nav-title">App Code Setup</span>
+          </a>
+          <a href="../../pages/app-setup/branding-customization.html" class="nav-btn next">
+            <span class="nav-label">Next</span>
+            <span class="nav-title">Branding Customization</span>
+          </a>
+        </div>
+
+        <footer class="content-footer">
+          <span class="last-updated">Last updated 25/08/2026</span>
+        </footer>
+      </div>
+    </main>
+
+    <aside class="right-sidebar">
+      <div class="toc-container">
+        <div class="toc-title">ON THIS PAGE</div>
+        <ul class="toc-list">
+          <li class="toc-h2"><a href="#path-a" class="toc-link">Path A &mdash; Connect a Channel</a></li>
+          <li class="toc-h3"><a href="#a-unofficial" class="toc-link">Unofficial (QR)</a></li>
+          <li class="toc-h3"><a href="#a-waba" class="toc-link">Meta (WABA)</a></li>
+          <li class="toc-h3"><a href="#a-twilio" class="toc-link">Twilio</a></li>
+          <li class="toc-h2"><a href="#path-b" class="toc-link">Path B &mdash; Payments &amp; Push</a></li>
+          <li class="toc-h3"><a href="#b-payments" class="toc-link">Payment Gateways</a></li>
+          <li class="toc-h3"><a href="#b-plans" class="toc-link">Plans &amp; Pricing</a></li>
+          <li class="toc-h3"><a href="#b-fcm" class="toc-link">Push (FCM)</a></li>
+          <li class="toc-h3"><a href="#b-ai" class="toc-link">AI Keys</a></li>
+          <li class="toc-h2"><a href="#checklist" class="toc-link">Checklist</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <div id="lightbox" class="lightbox" onclick="closeLightbox()">
+    <button class="lightbox-close" onclick="closeLightbox()">&times;</button>
+    <img id="lightbox-img" class="lightbox-content" onclick="event.stopPropagation()">
+  </div>
+
+  <script>
+    function openLightbox(src) {
+      event.stopPropagation();
+      document.getElementById('lightbox').classList.add('active');
+      document.getElementById('lightbox-img').src = src;
+      document.body.style.overflow = 'hidden';
+    }
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('active');
+      document.body.style.overflow = 'auto';
+    }
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLightbox(); });
+  </script>
+  <script>var DOC_BASE = '../../';</script>
+  <script src="../../assets/sidebar.js"></script>
+</body>
+
+</html>

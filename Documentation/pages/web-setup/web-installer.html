@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Web Installer Wizard - WaDesk Docs</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/styles.css" />
+  <link rel="icon" type="image/png" href="../../assets/favicon.png" />
+  <script src="../../assets/script.js" defer></script>
+  <style>
+    .step-num { display:inline-flex; width:26px; height:26px; border-radius:50%; background:#25d366; color:#fff; align-items:center; justify-content:center; font-size:13px; font-weight:600; margin-right:8px; }
+    table.ref { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 13.5px; }
+    table.ref th, table.ref td { border: 1px solid #e1e4e8; padding: 7px 10px; text-align: left; vertical-align: top; }
+    table.ref th { background: #f6f8fa; }
+    .clickable-image { cursor: pointer; transition: opacity 0.3s; }
+    .clickable-image:hover { opacity: 0.85; }
+    .shot { background: #f6f8fa; border: 1px solid #e1e4e8; border-radius: 8px; padding: 8px; margin: 14px 0; }
+    .shot img { display: block; width: 100%; height: auto; border-radius: 4px; }
+    .lightbox { display: none; position: fixed; z-index: 9999; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.9); justify-content: center; align-items: center; }
+    .lightbox.active { display: flex; }
+    .lightbox-content { max-width: 90%; max-height: 90%; object-fit: contain; }
+    .lightbox-close { position: absolute; top: 20px; right: 30px; color: #fff; font-size: 40px; font-weight: bold; cursor: pointer; background: none; border: none; }
+  </style>
+</head>
+
+<body class="gitbook-theme">
+  <header class="site-header">
+    <div class="header-left">
+      <a href="../../index.html" class="logo-container">
+        <img src="../../assets/logo.png" alt="WaDesk" class="header-logo" onerror="this.style.display='none'" />
+      </a>
+    </div>
+    <div class="header-center">
+      <div class="search-container">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 16 16">
+            <path d="M11.5 7a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM16 14.5L13.5 12a6.5 6.5 0 10-1.5 1.5l2.5 2.5 1-1z" />
+          </svg>
+          <input type="text" id="global-search" placeholder="Search..." />
+          <span class="search-shortcut">Ctrl K</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-right"></div>
+  </header>
+
+  <div class="page-wrapper">
+    <aside class="sidebar"></aside>
+
+    <main class="main-content">
+      <div class="content-body">
+        <div class="content-wrapper">
+
+          <p style="text-transform:uppercase;letter-spacing:.08em;font-size:12px;color:#6b7280;margin-bottom:4px;">Web Setup &middot; Step 2 of 4</p>
+          <h1>Web Installer Wizard</h1>
+          <p>WaDesk ships with a built-in, browser-based install wizard. After you upload the files and create a database, just visit your domain &mdash; the first request is automatically redirected to <code>/install</code>, where a guided <strong>eight-step wizard</strong> sets everything up. It writes your configuration, creates the database tables, seeds the default data, creates your first super-admin with a private workspace, and then locks itself. <strong>No command line needed.</strong></p>
+
+          <div class="alert info" style="margin: 16px 0;"><strong>Video walkthrough:</strong> a short video walks through the full installation step by step &mdash; <a href="https://youtu.be/bCqlGv_Xaeo" target="_blank">https://youtu.be/bCqlGv_Xaeo</a></div>
+
+          <section class="mb-12">
+            <h2 id="download">Inside the Download</h2>
+            <p>The CodeCanyon package ZIP extracts to four folders &mdash; only one is installed:</p>
+            <table class="ref">
+              <tr><th>Folder</th><th>What's inside</th><th>Upload for a fresh install?</th></tr>
+              <tr><td><strong>WaDesk</strong></td><td>The actual application (Laravel app, the bundled <code>node/</code> bridge, <code>public/</code>, and everything that runs your site).</td><td><strong>Yes</strong> &mdash; upload its contents.</td></tr>
+              <tr><td>Database</td><td>A one-off DB file used only for the manual v1.0.0 &rarr; v1.1.0 upgrade.</td><td>No &mdash; only for existing v1.0.0 users upgrading.</td></tr>
+              <tr><td>Documentation</td><td>The full HTML guide (these pages).</td><td>No &mdash; reference only.</td></tr>
+              <tr><td>Update</td><td>Version update ZIPs for the in-app updater.</td><td>No &mdash; only when updating.</td></tr>
+            </table>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="upload">Upload the App to Your Server</h2>
+            <p>Open the <strong>WaDesk</strong> folder. Everything inside it &mdash; <code>app/</code>, <code>config/</code>, <code>public/</code>, <code>node/</code>, <code>storage/</code>, and root files like <code>artisan</code> and <code>composer.json</code> &mdash; is the application. Upload the <strong>contents</strong> of the WaDesk folder (not the folder itself) into your site's root folder (on most shared hosting that is <code>public_html</code>), using your File Manager, FTP/SFTP, or SSH.</p>
+            <p style="margin-top:12px;">Set folder permissions so the web server can write to these paths (the installer checks them on Step&nbsp;2):</p>
+            <pre><code>chmod -R 775 storage bootstrap/cache</code></pre>
+            <p>On a VPS, also make the web-server user the owner: <code>chown -R www-data:www-data storage bootstrap/cache</code>.</p>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="remove-public">Remove <code>public</code> From the URL</h2>
+            <p>A Laravel app is served from its <code>public/</code> folder, so a fresh install loads at <code>https://yourdomain.com/public</code> &mdash; that's normal. To serve it cleanly, create a <code>.htaccess</code> file in your project root (above <code>public/</code>) with:</p>
+            <pre><code>&lt;IfModule mod_rewrite.c&gt;
+    RewriteEngine On
+    RewriteRule ^(.*)$ public/$1 [L]
+&lt;/IfModule&gt;</code></pre>
+            <p style="margin-top:12px;">This needs Apache or LiteSpeed with <code>mod_rewrite</code>. After removing <code>/public</code>, make sure <code>APP_URL</code> (saved by the wizard) is the clean address. <strong>VPS alternative:</strong> point the domain's document root directly at the <code>public/</code> folder instead.</p>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="before">Before You Begin</h2>
+            <p>Have these ready before you open the wizard:</p>
+            <ul style="margin-left: 20px; line-height: 1.8;">
+              <li>An <strong>empty</strong> MySQL 8 database plus a user with full privileges on it.</li>
+              <li>Your site URL (the address WaDesk actually runs at &mdash; includes <code>/public</code> until you remove it).</li>
+              <li>The email &amp; password you want for the first admin account.</li>
+              <li>Write access to <code>storage/</code>, <code>bootstrap/cache/</code>, and the project root (so the installer can write <code>.env</code>).</li>
+            </ul>
+            <p style="margin-top:12px;">Then point your browser at your domain &mdash; a fresh install redirects you straight to the Welcome screen.</p>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="step1"><span class="step-num">1</span>Welcome</h2>
+            <p>The opening screen introduces the process (&ldquo;Eight simple steps, about three minutes total&rdquo;) and shows a short pre-flight checklist. Click <strong>Begin installation</strong>.</p>
+            <div class="shot"><img src="../../assets/install/01-welcome.png" alt="Installer Welcome step" class="clickable-image" onclick="openLightbox(this.src)"></div>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="step2"><span class="step-num">2</span>Requirements</h2>
+            <p>The wizard runs a live environment check: a PHP version banner (green on 8.2+), a PHP extensions grid (tick/cross each, with an n/total counter), a Directories panel confirming writable paths (<code>storage</code>, <code>storage/app</code>, <code>storage/framework</code>, <code>bootstrap/cache</code>, <code>lang</code>, and <code>.env</code>), and a PDO drivers panel that must list <code>mysql</code>. <strong>Continue</strong> enables only when every item passes.</p>
+            <div class="shot"><img src="../../assets/install/02-requirements.png" alt="Installer Requirements check" class="clickable-image" onclick="openLightbox(this.src)"></div>
+            <div class="alert warn" style="margin-top:12px;"><strong>Most common blocker:</strong> a missing <code>gd</code> or <code>zip</code> extension, or a non-writable <code>.env</code>. Enable the extension or fix permissions, then refresh &mdash; the check re-runs automatically. See <a href="troubleshooting.html">Troubleshooting</a>.</div>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="step3"><span class="step-num">3</span>Database Connection</h2>
+            <p>First create an empty MySQL database and a user with full privileges in your hosting panel, then enter the details. Common panels:</p>
+            <ul style="margin-left: 20px; line-height: 1.8;">
+              <li><strong>cPanel &rarr; MySQL&reg; Databases:</strong> create a database (prefixed like <code>useracc_wadesk</code>), add a user, then <em>Add User To Database</em> with ALL PRIVILEGES. Use host <code>localhost</code>, port <code>3306</code>.</li>
+              <li><strong>Hostinger &rarr; hPanel Databases:</strong> create DB + user (prefixed like <code>u123..._wadesk</code>); privileges granted automatically.</li>
+              <li><strong>Plesk &rarr; Databases:</strong> Add Database + user; use the host Plesk shows (usually <code>localhost</code>).</li>
+              <li><strong>aaPanel &rarr; Databases:</strong> Add database; set access, choose <code>utf8mb4</code>. Use host <code>127.0.0.1</code>.</li>
+              <li><strong>phpMyAdmin:</strong> Databases tab &rarr; create with collation <code>utf8mb4_general_ci</code>.</li>
+            </ul>
+            <p style="margin-top:12px;">In the wizard, fill Host (<code>127.0.0.1</code>/<code>localhost</code>), Port (<code>3306</code>), Database name, Username, Password, then click <strong>Test connection</strong> &mdash; a green &ldquo;Connection successful&rdquo; confirms it before you <strong>Continue</strong>.</p>
+            <div class="shot"><img src="../../assets/install/03-database.png" alt="Installer Database Connection step" class="clickable-image" onclick="openLightbox(this.src)"></div>
+            <div class="alert info" style="margin-top:12px;"><strong>Leave the database empty</strong> &mdash; do not add any tables. The wizard builds every table on the Installing step.</div>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="step4"><span class="step-num">4</span>Application Basics</h2>
+            <p>Set the public identity of your install:</p>
+            <table class="ref">
+              <tr><th>Field</th><th>Purpose</th></tr>
+              <tr><td>Application name</td><td>Shown across the app &amp; branding (rename later in admin). Defaults to &ldquo;WaDesk&rdquo;.</td></tr>
+              <tr><td>Application URL</td><td>Your full public URL, e.g. <code>https://app.example.com</code>. Builds links, webhooks, redirects &mdash; get this right.</td></tr>
+              <tr><td>Timezone</td><td>Default for scheduling and timestamps.</td></tr>
+              <tr><td>Default language</td><td>Starting interface language (English, Spanish, Hindi, Arabic, and more bundled).</td></tr>
+            </table>
+            <div class="shot"><img src="../../assets/install/04-application.png" alt="Installer Application Basics step" class="clickable-image" onclick="openLightbox(this.src)"></div>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="step5"><span class="step-num">5</span>Admin Account</h2>
+            <p>Create your first super-admin login and its private workspace: Full name, Email (login), Password &amp; Confirm (min 8 chars, stored hashed), and Workspace name. Click <strong>Create admin &amp; install</strong>.</p>
+            <div class="shot"><img src="../../assets/install/05-admin.png" alt="Installer Admin Account step" class="clickable-image" onclick="openLightbox(this.src)"></div>
+            <div class="alert warn" style="margin-top:12px;"><strong>Save your password now.</strong> The wizard never displays it again. Email recovery needs SMTP, configured later.</div>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="step6"><span class="step-num">6</span>Node Bridge</h2>
+            <p>This step wires WaDesk to its Node helper service &mdash; the bridge that carries sending and scheduling for <strong>every</strong> engine (Unofficial API, WhatsApp Cloud API, Twilio). Fill in three fields:</p>
+            <table class="ref">
+              <tr><th>Field</th><th>What to enter</th><th>Typical</th></tr>
+              <tr><td>Node server URL</td><td>Where the bridge listens. WaDesk sends to this address.</td><td><code>http://localhost:8888</code></td></tr>
+              <tr><td>Shared token</td><td>Secret WaDesk &amp; the bridge use to authenticate. Auto-generated &mdash; leave as is.</td><td>(pre-filled)</td></tr>
+              <tr><td>Port</td><td>The port the bridge listens on.</td><td><code>8888</code></td></tr>
+            </table>
+            <p style="margin-top:12px;">On continue, the installer writes <code>SERVER_URL</code> + <code>NODE_WEBHOOK_TOKEN</code> into WaDesk's <code>.env</code>, and <code>PORT</code> + <code>APP_DOMAIN_NAME</code> + the same <code>NODE_WEBHOOK_TOKEN</code> into <code>node/.env</code>. The shared secret matches by construction &mdash; nothing to copy by hand.</p>
+            <div class="shot"><img src="../../assets/install/06-node-bridge.png" alt="Installer Node Bridge step" class="clickable-image" onclick="openLightbox(this.src)"></div>
+            <h3 id="cpanel-node" style="margin-top:16px;">Running the Node Bridge on cPanel</h3>
+            <p>On cPanel you don't start the bridge from a terminal &mdash; cPanel supervises it via <strong>Setup Node.js App</strong>:</p>
+            <ol style="margin-left: 20px; line-height: 1.8;">
+              <li>Open <strong>Setup Node.js App</strong> &rarr; <strong>Create Application</strong>.</li>
+              <li>Set <strong>Application Root</strong> to your <code>domain/node</code> directory.</li>
+              <li>Set <strong>Application URL</strong> to your domain with <code>node</code> as the path (e.g. <code>https://yourdomain.com/node</code>).</li>
+              <li>Set <strong>Application Startup File</strong> to <code>app.cjs</code> (already included).</li>
+              <li>In the <code>node</code> folder, rename <code>index.js</code> to <code>index-old.js</code>, then rename <code>index-cpanel.js</code> to <code>index.js</code>.</li>
+              <li>Save, then <strong>Restart</strong> the application.</li>
+            </ol>
+            <div class="alert info" style="margin-top:12px;"><strong>Repeat after every update:</strong> an update ships a fresh <code>index.js</code> that overwrites your renamed file &mdash; redo the swap and restart, or the bridge won't come back up.</div>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="step7"><span class="step-num">7</span>Installing</h2>
+            <p>The installer runs six sub-steps, each with a live progress bar (safe to retry from a failed step):</p>
+            <ol style="margin-left: 20px; line-height: 1.8;">
+              <li>Configuration written &mdash; settings saved, app encryption key + shared secret generated.</li>
+              <li>Database tables created.</li>
+              <li>Essential data loaded &mdash; roles &amp; permissions, plans, currencies, payment gateways, translation providers, checkout defaults, in-app guidebook.</li>
+              <li>Admin + workspace ready &mdash; super-admin and their private workspace.</li>
+              <li>File permissions set &mdash; links public storage, creates the call-recordings folder.</li>
+              <li>Installation finalized &mdash; clears caches, writes the <code>storage/installed</code> marker that locks the wizard.</li>
+            </ol>
+            <p style="margin-top:12px;">The whole run usually takes 20&ndash;40 seconds. On success it shows &ldquo;Installation complete&rdquo; and moves to the final screen.</p>
+            <div class="shot"><img src="../../assets/install/07-installing.png" alt="Installer Installing step" class="clickable-image" onclick="openLightbox(this.src)"></div>
+            <div class="alert info" style="margin-top:12px;"><strong>Safe to retry:</strong> each data-loading step re-runs safely &mdash; retrying won't create duplicate plans, roles, or gateways.</div>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="step8"><span class="step-num">8</span>Start the Node Helper Service</h2>
+            <p>The wizard configured the Node service but does not start it. Start it once and keep it running &mdash; it's required on every channel (send path + scheduler). On a VPS via SSH:</p>
+            <pre><code>cd node
+npm install                 # one time
+pm2 start index.js --name wadesk-bridge
+pm2 save &amp;&amp; pm2 startup</code></pre>
+            <div class="alert warn" style="margin-top:12px;"><strong>Keep it alive</strong> under PM2 / systemd / Supervisor (or your panel's Node app manager) so it restarts after a crash or reboot. A one-off <code>node index.js</code> stops when you close the terminal. If it's not running, nothing sends and broadcasts / campaigns / scheduled messages pause.</div>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="next">Next Step</h2>
+            <p>Installation done &mdash; continue to <a href="../web-setup/post-install.html">Post-Install Setup</a> to log in, keep the Node service running, and connect your first channel.</p>
+          </section>
+
+        </div>
+
+        <div class="page-navigation">
+          <a href="../../pages/web-setup/server-requirements.html" class="nav-btn prev">
+            <span class="nav-label">Previous</span>
+            <span class="nav-title">Server Requirements</span>
+          </a>
+          <a href="../../pages/web-setup/post-install.html" class="nav-btn next">
+            <span class="nav-label">Next</span>
+            <span class="nav-title">Post-Install Setup</span>
+          </a>
+        </div>
+
+        <footer class="content-footer">
+          <span class="last-updated">Last updated 25/08/2026</span>
+        </footer>
+      </div>
+    </main>
+
+    <aside class="right-sidebar">
+      <div class="toc-container">
+        <div class="toc-title">ON THIS PAGE</div>
+        <ul class="toc-list">
+          <li class="toc-h2"><a href="#download" class="toc-link">Inside the Download</a></li>
+          <li class="toc-h2"><a href="#upload" class="toc-link">Upload the App</a></li>
+          <li class="toc-h2"><a href="#remove-public" class="toc-link">Remove /public</a></li>
+          <li class="toc-h2"><a href="#before" class="toc-link">Before You Begin</a></li>
+          <li class="toc-h2"><a href="#step1" class="toc-link">1. Welcome</a></li>
+          <li class="toc-h2"><a href="#step2" class="toc-link">2. Requirements</a></li>
+          <li class="toc-h2"><a href="#step3" class="toc-link">3. Database</a></li>
+          <li class="toc-h2"><a href="#step4" class="toc-link">4. Application</a></li>
+          <li class="toc-h2"><a href="#step5" class="toc-link">5. Admin Account</a></li>
+          <li class="toc-h2"><a href="#step6" class="toc-link">6. Node Bridge</a></li>
+          <li class="toc-h2"><a href="#step7" class="toc-link">7. Installing</a></li>
+          <li class="toc-h2"><a href="#step8" class="toc-link">8. Start Node Service</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <div id="lightbox" class="lightbox" onclick="closeLightbox()">
+    <button class="lightbox-close" onclick="closeLightbox()">&times;</button>
+    <img id="lightbox-img" class="lightbox-content" onclick="event.stopPropagation()">
+  </div>
+
+  <script>
+    function openLightbox(src) {
+      event.stopPropagation();
+      document.getElementById('lightbox').classList.add('active');
+      document.getElementById('lightbox-img').src = src;
+      document.body.style.overflow = 'hidden';
+    }
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('active');
+      document.body.style.overflow = 'auto';
+    }
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLightbox(); });
+  </script>
+  <script>var DOC_BASE = '../../';</script>
+  <script src="../../assets/sidebar.js"></script>
+</body>
+
+</html>

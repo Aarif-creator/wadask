@@ -1,0 +1,36 @@
+{
+  "name": "WaDesk — Auto-reply to inbound messages",
+  "nodes": [
+    {
+      "parameters": {
+        "events": ["message_received"]
+      },
+      "id": "b1a1a111-1111-4111-8111-111111111111",
+      "name": "WaDesk Trigger",
+      "type": "n8n-nodes-wadesk.waDeskTrigger",
+      "typeVersion": 1,
+      "position": [260, 300]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "to": "={{ $json.data.from_number }}",
+        "type": "text",
+        "text": "Thanks for your message! Our team has received it and will reply shortly."
+      },
+      "id": "b1a1a222-2222-4222-8222-222222222222",
+      "name": "Send auto-reply",
+      "type": "n8n-nodes-wadesk.waDesk",
+      "typeVersion": 1,
+      "position": [540, 300]
+    }
+  ],
+  "connections": {
+    "WaDesk Trigger": {
+      "main": [[{ "node": "Send auto-reply", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {},
+  "active": false
+}

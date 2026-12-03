@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Server Requirements - WaDesk Docs</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/styles.css" />
+  <link rel="icon" type="image/png" href="../../assets/favicon.png" />
+  <script src="../../assets/script.js" defer></script>
+  <style>
+    table.ref { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 13.5px; }
+    table.ref th, table.ref td { border: 1px solid #e1e4e8; padding: 7px 10px; text-align: left; vertical-align: top; }
+    table.ref th { background: #f6f8fa; }
+  </style>
+</head>
+
+<body class="gitbook-theme">
+  <header class="site-header">
+    <div class="header-left">
+      <a href="../../index.html" class="logo-container">
+        <img src="../../assets/logo.png" alt="WaDesk" class="header-logo" onerror="this.style.display='none'" />
+      </a>
+    </div>
+    <div class="header-center">
+      <div class="search-container">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 16 16">
+            <path d="M11.5 7a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM16 14.5L13.5 12a6.5 6.5 0 10-1.5 1.5l2.5 2.5 1-1z" />
+          </svg>
+          <input type="text" id="global-search" placeholder="Search..." />
+          <span class="search-shortcut">Ctrl K</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-right"></div>
+  </header>
+
+  <div class="page-wrapper">
+    <aside class="sidebar"></aside>
+
+    <main class="main-content">
+      <div class="content-body">
+        <div class="content-wrapper">
+
+          <p style="text-transform:uppercase;letter-spacing:.08em;font-size:12px;color:#6b7280;margin-bottom:4px;">Web Setup &middot; Step 1 of 4</p>
+          <h1>Server Requirements</h1>
+          <p>The WaDesk mobile app connects to the <strong>WaDesk web backend</strong> &mdash; a standard <strong>Laravel 12</strong> application paired with a bundled <strong>Node.js helper service</strong>. If your host can run a modern Laravel app and a long-running Node process, it can run WaDesk. The web installer checks this list automatically, but knowing it up front helps you pick the right hosting plan.</p>
+
+          <div class="alert info" style="margin: 16px 0;"><strong>Quick read:</strong> PHP 8.2+, MySQL 8 (or MariaDB 10.6+), Composer, write access to two folders, and Node.js 18+. The Node helper service is required on every channel &mdash; it handles sending and runs the scheduler for bulk and scheduled messages (broadcasts, campaigns, flows).</div>
+
+          <section class="mb-12">
+            <h2 id="at-a-glance">Requirements at a Glance</h2>
+            <table class="ref">
+              <tr><th>Component</th><th>Minimum</th><th>Recommended</th><th>Needed for</th></tr>
+              <tr><td>PHP</td><td>8.2</td><td>8.3 / 8.4</td><td>Always</td></tr>
+              <tr><td>MySQL</td><td>8.0</td><td>8.0+</td><td>Always</td></tr>
+              <tr><td>MariaDB (alternative)</td><td>10.6</td><td>10.11+</td><td>Always (instead of MySQL)</td></tr>
+              <tr><td>Composer</td><td>2.x</td><td>Latest 2.x</td><td>Install / updates</td></tr>
+              <tr><td>Node.js</td><td>18 LTS</td><td>20 LTS</td><td>Required &mdash; helper service + scheduler (all channels)</td></tr>
+              <tr><td>npm</td><td>9.x</td><td>Latest</td><td>Helper service dependencies + asset build</td></tr>
+              <tr><td>RAM</td><td>1 GB</td><td>2 GB+</td><td>Always (more if running the bridge)</td></tr>
+              <tr><td>Disk</td><td>2 GB free</td><td>10 GB+</td><td>App, media, session files</td></tr>
+              <tr><td>HTTPS / SSL</td><td>Recommended</td><td>Required for production</td><td>Webhooks (Cloud API / Twilio), payments</td></tr>
+            </table>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="php">PHP Version</h2>
+            <p>WaDesk requires <strong>PHP 8.2 or newer</strong> (Laravel 12's minimum); 8.3 or 8.4 is recommended for better performance. The installer blocks the <em>Continue</em> button on its Requirements step if it detects an older runtime.</p>
+            <div class="alert warn" style="margin-top:12px;"><strong>Two PHP binaries:</strong> some hosts run one PHP version for the web (FPM) and a different, older one on the command line (CLI). Composer and maintenance commands use the CLI version, so confirm <code>php -v</code> also reports 8.2+.</div>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="extensions">Required PHP Extensions</h2>
+            <p>The installer's Requirements step checks for these &mdash; all are required. Most ship with a standard PHP install, but <code>gd</code> and <code>zip</code> sometimes need to be enabled on shared hosting:</p>
+            <ul style="margin-left: 20px; line-height: 1.8;">
+              <li><code>bcmath</code> &mdash; precise money / wallet and billing math</li>
+              <li><code>ctype</code>, <code>mbstring</code>, <code>tokenizer</code>, <code>xml</code>, <code>fileinfo</code> &mdash; core Laravel</li>
+              <li><code>curl</code> &mdash; outbound calls to the helper service, Meta Graph API, Twilio, AI providers, payment gateways</li>
+              <li><code>openssl</code>, <code>pdo_mysql</code> &mdash; encryption &amp; database</li>
+              <li><code>gd</code> (or Imagick), <code>zip</code> &mdash; media &amp; archive handling</li>
+            </ul>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="node">Node.js Helper Service (Required)</h2>
+            <p>WaDesk bundles a small Node.js service in the <code>node/</code> folder. It holds the WhatsApp connections, renders pairing QRs, and is what <strong>every</strong> channel sends through &mdash; the QR-based Unofficial API, the official WhatsApp Cloud API (Meta), and Twilio. It also runs the scheduler for bulk campaigns, scheduled, and recurring sends.</p>
+            <div class="alert warn" style="margin-top:12px;"><strong>Must stay running:</strong> if the Node service is stopped, nothing sends anywhere. On a VPS keep it alive with PM2 / systemd / Supervisor. On shared hosting, confirm your plan allows a long-running Node process (many do not &mdash; a small VPS is recommended for production).</div>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="hardware">Hardware &amp; SSL</h2>
+            <ul style="margin-left: 20px; line-height: 1.8;">
+              <li><strong>RAM:</strong> 1&nbsp;GB minimum, 2&nbsp;GB+ recommended (more if running the bridge).</li>
+              <li><strong>Disk:</strong> 2&nbsp;GB minimum, 10&nbsp;GB+ recommended.</li>
+              <li><strong>HTTPS/SSL:</strong> required in production &mdash; Cloud API / Twilio webhooks and payment callbacks need it.</li>
+            </ul>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="next">Next Step</h2>
+            <p>With your server ready, continue to the <a href="../web-setup/web-installer.html">Web Installer Wizard</a> to upload the app and run the browser-based installer.</p>
+          </section>
+
+        </div>
+
+        <div class="page-navigation">
+          <a href="../../pages/installation/flutter-installation.html" class="nav-btn prev">
+            <span class="nav-label">Previous</span>
+            <span class="nav-title">Flutter Installation</span>
+          </a>
+          <a href="../../pages/web-setup/web-installer.html" class="nav-btn next">
+            <span class="nav-label">Next</span>
+            <span class="nav-title">Web Installer Wizard</span>
+          </a>
+        </div>
+
+        <footer class="content-footer">
+          <span class="last-updated">Last updated 25/08/2026</span>
+        </footer>
+      </div>
+    </main>
+
+    <aside class="right-sidebar">
+      <div class="toc-container">
+        <div class="toc-title">ON THIS PAGE</div>
+        <ul class="toc-list">
+          <li class="toc-h2"><a href="#at-a-glance" class="toc-link">At a Glance</a></li>
+          <li class="toc-h2"><a href="#php" class="toc-link">PHP Version</a></li>
+          <li class="toc-h2"><a href="#extensions" class="toc-link">PHP Extensions</a></li>
+          <li class="toc-h2"><a href="#node" class="toc-link">Node.js Service</a></li>
+          <li class="toc-h2"><a href="#hardware" class="toc-link">Hardware &amp; SSL</a></li>
+          <li class="toc-h2"><a href="#next" class="toc-link">Next Step</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <script>var DOC_BASE = '../../';</script>
+  <script src="../../assets/sidebar.js"></script>
+</body>
+
+</html>

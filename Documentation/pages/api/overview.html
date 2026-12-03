@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>API &amp; Data Reference - WaDesk Docs</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/styles.css" />
+  <link rel="icon" type="image/png" href="../../assets/favicon.png" />
+  <script src="../../assets/script.js" defer></script>
+  <style>
+    table.ref { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 13.5px; }
+    table.ref th, table.ref td { border: 1px solid #e1e4e8; padding: 7px 10px; text-align: left; vertical-align: top; }
+    table.ref th { background: #f6f8fa; }
+    table.ref code { white-space: nowrap; }
+  </style>
+</head>
+
+<body class="gitbook-theme">
+  <header class="site-header">
+    <div class="header-left">
+      <a href="../../index.html" class="logo-container">
+        <img src="../../assets/logo.png" alt="WaDesk" class="header-logo" onerror="this.style.display='none'" />
+      </a>
+    </div>
+    <div class="header-center">
+      <div class="search-container">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 16 16">
+            <path d="M11.5 7a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM16 14.5L13.5 12a6.5 6.5 0 10-1.5 1.5l2.5 2.5 1-1z" />
+          </svg>
+          <input type="text" id="global-search" placeholder="Search..." />
+          <span class="search-shortcut">Ctrl K</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-right"></div>
+  </header>
+
+  <div class="page-wrapper">
+    <aside class="sidebar"></aside>
+
+    <main class="main-content">
+      <div class="content-body">
+        <div class="content-wrapper">
+
+          <h1>API &amp; Data Reference</h1>
+          <p>WaDesk talks to a Laravel REST backend. Every route in the app is derived from a single <code>baseUrl</code> in <code>lib/service/api_routs.dart</code>. This page documents the endpoint groups the app calls.</p>
+
+          <section class="mb-12">
+            <h2 id="base-auth">Base URL &amp; Authentication</h2>
+            <ul style="margin-left: 20px; line-height: 1.8;">
+              <li><strong>Base URL:</strong> <code>https://your-domain.com/api/app</code></li>
+              <li><strong>Authentication:</strong> Bearer token (Laravel Sanctum style) returned from login/register.</li>
+              <li><strong>Workspace scoping:</strong> <code>X-Workspace-Id: {id}</code> on workspace-scoped calls.</li>
+              <li><strong>Content type:</strong> <code>application/json</code> for request and response bodies.</li>
+            </ul>
+            <pre><code>curl -X GET https://your-domain.com/api/app/inbox \
+  -H "Authorization: Bearer {token}" \
+  -H "X-Workspace-Id: 1" \
+  -H "Accept: application/json"</code></pre>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="auth">Auth &amp; Security</h2>
+            <table class="ref">
+              <tr><th>Endpoint</th><th>Purpose</th></tr>
+              <tr><td><code>POST /login</code>, <code>POST /register</code></td><td>Email/password auth &rarr; Bearer token</td></tr>
+              <tr><td><code>POST /auth/social/callback</code></td><td>Google / Facebook social login callback</td></tr>
+              <tr><td><code>POST /forgot</code>, <code>POST /verify-otp</code>, <code>POST /reset</code></td><td>3-step OTP password recovery</td></tr>
+              <tr><td><code>POST /change-password</code></td><td>Change password in-app</td></tr>
+              <tr><td><code>POST /2fa/send</code>, <code>/2fa/verify</code>, <code>/2fa/disable</code></td><td>Two-factor authentication</td></tr>
+              <tr><td><code>POST /set-passcode</code>, <code>/auth/verify-passcode</code></td><td>App passcode lock</td></tr>
+              <tr><td><code>GET /affiliate/code</code></td><td>Referral / affiliate code</td></tr>
+            </table>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="user-ws">User, Profile &amp; Workspaces</h2>
+            <table class="ref">
+              <tr><th>Endpoint</th><th>Purpose</th></tr>
+              <tr><td><code>GET /user</code>, <code>POST /user-profile</code></td><td>Fetch / update profile</td></tr>
+              <tr><td><code>GET /countries</code></td><td>Country list</td></tr>
+              <tr><td><code>GET /workspaces</code>, <code>GET /workspaces/{id}</code></td><td>List / detail workspaces</td></tr>
+            </table>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="devices">Devices &amp; Channels</h2>
+            <table class="ref">
+              <tr><th>Endpoint</th><th>Purpose</th></tr>
+              <tr><td><code>GET /get-devices</code></td><td>Connected devices</td></tr>
+              <tr><td><code>GET /device-status/{id}</code></td><td>Live device status</td></tr>
+              <tr><td><code>POST /devices/connect-twilio</code></td><td>Connect a Twilio number</td></tr>
+              <tr><td><code>POST /devices/connect-waba</code></td><td>Connect a Meta WhatsApp Business API number</td></tr>
+            </table>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="chats">Chats &amp; Team Inbox</h2>
+            <table class="ref">
+              <tr><th>Endpoint</th><th>Purpose</th></tr>
+              <tr><td><code>GET /inbox</code></td><td>One-call bundle: chats, groups, queues, contact-groups, archived, pinned</td></tr>
+              <tr><td><code>GET /chats</code>, <code>GET /chats/{id}</code></td><td>Conversation list / detail</td></tr>
+              <tr><td><code>POST /chats/{id}/messages</code></td><td>Send a message</td></tr>
+              <tr><td><code>POST /chats/{id}/template</code>, <code>/chats/{id}/flow</code></td><td>Send a template / flow</td></tr>
+              <tr><td><code>POST /chats/{id}/read</code>, <code>/chats/{id}/archive</code></td><td>Mark read / archive</td></tr>
+              <tr><td><code>.../messages/{mid}/react|star|pin|forward</code></td><td>Message actions</td></tr>
+              <tr><td><code>GET /chats/search-recipients</code>, <code>GET /chats/archived?kind=</code></td><td>Recipient search / archived list</td></tr>
+              <tr><td><code>POST /chats/{id}/assign-agent</code></td><td>Attach / detach an AI agent</td></tr>
+            </table>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="wa-groups">WhatsApp Groups</h2>
+            <table class="ref">
+              <tr><th>Endpoint</th><th>Purpose</th></tr>
+              <tr><td><code>GET /groups</code>, <code>GET /groups/{jid}</code></td><td>List / detail groups</td></tr>
+              <tr><td><code>.../participants</code>, <code>/subject</code>, <code>/description</code>, <code>/settings</code></td><td>Manage group</td></tr>
+              <tr><td><code>.../leave</code>, <code>/invite-code</code>, <code>/revoke-invite</code></td><td>Leave / invite link</td></tr>
+            </table>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="contacts">Contacts &amp; Groups</h2>
+            <table class="ref">
+              <tr><th>Endpoint</th><th>Purpose</th></tr>
+              <tr><td><code>GET/POST /contacts</code>, <code>GET /device-contacts</code></td><td>Workspace / device contacts</td></tr>
+              <tr><td><code>/contact-groups</code>, <code>/get-contact-groups</code>, <code>/contact-groups/bulk-delete</code></td><td>Customer groups</td></tr>
+              <tr><td><code>GET /get-contact-csv</code></td><td>CSV import source</td></tr>
+            </table>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="templates">Templates &amp; Attributes</h2>
+            <table class="ref">
+              <tr><th>Endpoint</th><th>Purpose</th></tr>
+              <tr><td><code>GET /get-templates</code>, <code>/get-templates-category</code></td><td>Templates &amp; categories</td></tr>
+              <tr><td><code>POST /templates-store</code>, <code>GET /templates/{id}</code>, <code>POST /templates/delete</code></td><td>Create / read / delete</td></tr>
+              <tr><td><code>GET /attributes</code></td><td>Dynamic placeholder attributes</td></tr>
+            </table>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="messaging">Messaging, Queues &amp; Campaigns</h2>
+            <table class="ref">
+              <tr><th>Endpoint</th><th>Purpose</th></tr>
+              <tr><td><code>POST /send-quick-message</code></td><td>One-to-one quick send</td></tr>
+              <tr><td><code>POST /create-queue</code>, <code>/start-sending</code>, <code>/send-to-existing-queue</code></td><td>Broadcast queues</td></tr>
+              <tr><td><code>GET /get-queues</code>, <code>GET /get-queue/{id}</code>, <code>GET /message-status/{id}</code></td><td>Queue list / detail / per-recipient status</td></tr>
+              <tr><td><code>/update-queue-name</code>, <code>/delete-queues</code>, <code>/archive-queue</code>, <code>/queue/toggle-pin</code>, <code>/queues/pinned</code></td><td>Queue management</td></tr>
+              <tr><td><code>GET/POST /campaigns</code>, <code>/campaigns/bulk</code>, <code>/campaigns/{id}/stop</code></td><td>Campaigns</td></tr>
+              <tr><td><code>GET/POST /autoreplies</code>, <code>GET /getflows</code></td><td>Auto-replies &amp; flow builder</td></tr>
+            </table>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="ai">AI Agents</h2>
+            <table class="ref">
+              <tr><th>Endpoint</th><th>Purpose</th></tr>
+              <tr><td><code>GET/POST /ai-agents</code>, <code>GET/PATCH/DELETE /ai-agents/{id}</code></td><td>Manage AI agents (provider, model, prompt, tone, auto-respond)</td></tr>
+            </table>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="billing">Billing, Wallet &amp; Payments</h2>
+            <table class="ref">
+              <tr><th>Endpoint</th><th>Purpose</th></tr>
+              <tr><td><code>GET /credits</code>, <code>GET /wallet</code>, <code>GET /wallet/transactions</code></td><td>Credits &amp; wallet</td></tr>
+              <tr><td><code>POST /wallet/topup</code>, <code>/wallet/topup/confirm</code></td><td>Wallet top-up</td></tr>
+              <tr><td><code>GET /plans</code>, <code>/order-data</code>, <code>/banner</code>, <code>/packages</code></td><td>Plans &amp; home banner</td></tr>
+              <tr><td><code>GET /coupon/available</code>, <code>GET /payment-gateway-settings</code></td><td>Coupons &amp; runtime gateway keys</td></tr>
+              <tr><td><code>POST /create-order</code>, <code>GET /orders/history</code>, <code>/orders/invoice/{id}/download</code></td><td>Orders &amp; invoices</td></tr>
+              <tr><td><code>/stripe/*</code>, <code>/razorpay/*</code>, <code>/paypal/*</code>, <code>/paystack/*</code></td><td>Per-gateway create / verify</td></tr>
+            </table>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="realtime-push">Real-Time, Push &amp; CMS</h2>
+            <table class="ref">
+              <tr><th>Endpoint</th><th>Purpose</th></tr>
+              <tr><td><code>GET /config</code></td><td>Runtime config: Pusher/Reverb keys, realtime + FCM flags, channel templates</td></tr>
+              <tr><td><code>POST /broadcasting/auth</code></td><td>Private channel auth</td></tr>
+              <tr><td><code>POST /device-tokens/register</code>, <code>/device-tokens/unregister</code></td><td>FCM push tokens</td></tr>
+              <tr><td><code>GET /notifications</code>, <code>/notifications/mark-as-read</code>, <code>/notifications/mark-all-read</code></td><td>Notification center</td></tr>
+              <tr><td><code>GET /pages</code>, <code>/blog</code>, <code>/faq</code></td><td>CMS content</td></tr>
+            </table>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="models">Data Models</h2>
+            <p>Response rows are parsed into models in <code>lib/models/</code> &mdash; e.g. <code>chat.dart</code>, <code>campaign_model.dart</code>, <code>template.dart</code>, <code>plan_model.dart</code>, <code>workspace.dart</code>, <code>device_model.dart</code>, <code>queue.dart</code>. See the <a href="../developer-guide/database-schema.html">Database Schema</a> page for how these are cached locally.</p>
+          </section>
+
+        </div>
+
+        <div class="page-navigation">
+          <a href="../../pages/developer-guide/developer-guide.html" class="nav-btn prev">
+            <span class="nav-label">Previous</span>
+            <span class="nav-title">Developer Guide</span>
+          </a>
+          <a href="../../pages/developer-guide/database-schema.html" class="nav-btn next">
+            <span class="nav-label">Next</span>
+            <span class="nav-title">Database Schema</span>
+          </a>
+        </div>
+
+        <footer class="content-footer">
+          <span class="last-updated">Last updated 25/08/2026</span>
+        </footer>
+      </div>
+    </main>
+
+    <aside class="right-sidebar">
+      <div class="toc-container">
+        <div class="toc-title">ON THIS PAGE</div>
+        <ul class="toc-list">
+          <li class="toc-h2"><a href="#base-auth" class="toc-link">Base URL &amp; Auth</a></li>
+          <li class="toc-h2"><a href="#auth" class="toc-link">Auth &amp; Security</a></li>
+          <li class="toc-h2"><a href="#user-ws" class="toc-link">User &amp; Workspaces</a></li>
+          <li class="toc-h2"><a href="#devices" class="toc-link">Devices &amp; Channels</a></li>
+          <li class="toc-h2"><a href="#chats" class="toc-link">Chats &amp; Inbox</a></li>
+          <li class="toc-h2"><a href="#wa-groups" class="toc-link">WhatsApp Groups</a></li>
+          <li class="toc-h2"><a href="#contacts" class="toc-link">Contacts &amp; Groups</a></li>
+          <li class="toc-h2"><a href="#templates" class="toc-link">Templates</a></li>
+          <li class="toc-h2"><a href="#messaging" class="toc-link">Queues &amp; Campaigns</a></li>
+          <li class="toc-h2"><a href="#ai" class="toc-link">AI Agents</a></li>
+          <li class="toc-h2"><a href="#billing" class="toc-link">Billing &amp; Wallet</a></li>
+          <li class="toc-h2"><a href="#realtime-push" class="toc-link">Real-Time, Push &amp; CMS</a></li>
+          <li class="toc-h2"><a href="#models" class="toc-link">Data Models</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <script>var DOC_BASE = '../../';</script>
+  <script src="../../assets/sidebar.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Technical Reference - WaDesk Docs</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/styles.css" />
+  <link rel="icon" type="image/png" href="../../assets/favicon.png" />
+  <script src="../../assets/script.js" defer></script>
+  <style>
+    table.ref { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 13.5px; }
+    table.ref th, table.ref td { border: 1px solid #e1e4e8; padding: 7px 10px; text-align: left; vertical-align: top; }
+    table.ref th { background: #f6f8fa; }
+  </style>
+</head>
+
+<body class="gitbook-theme">
+  <header class="site-header">
+    <div class="header-left">
+      <a href="../../index.html" class="logo-container">
+        <img src="../../assets/logo.png" alt="WaDesk" class="header-logo" onerror="this.style.display='none'" />
+      </a>
+    </div>
+    <div class="header-center">
+      <div class="search-container">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 16 16">
+            <path d="M11.5 7a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM16 14.5L13.5 12a6.5 6.5 0 10-1.5 1.5l2.5 2.5 1-1z" />
+          </svg>
+          <input type="text" id="global-search" placeholder="Search..." />
+          <span class="search-shortcut">Ctrl K</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-right"></div>
+  </header>
+
+  <div class="page-wrapper">
+    <aside class="sidebar"></aside>
+
+    <main class="main-content">
+      <div class="content-body">
+        <div class="content-wrapper">
+
+          <h1>Technical Reference</h1>
+          <p>A developer-oriented overview of how WaDesk is structured: architecture, folder layout, where configuration and keys live, and how the app's real-time and offline layers work. Use this alongside the <a href="../api/overview.html">API &amp; Data Reference</a>.</p>
+
+          <section class="mb-12">
+            <h2 id="architecture">Project Architecture</h2>
+            <p>WaDesk is a Flutter client using the <strong>Provider</strong> pattern. It follows a layered structure:</p>
+            <ul style="margin-left: 20px; line-height: 1.8;">
+              <li><strong>UI layer</strong> (<code>screens/</code>, <code>pages/</code>, <code>widgets/</code>) reads from providers and DAOs.</li>
+              <li><strong>State layer</strong> (<code>provider/</code>) exposes ChangeNotifiers for device, contacts, templates, theme, language, notifications, archive.</li>
+              <li><strong>Service layer</strong> (<code>service/</code>) wraps every REST endpoint (routes centralized in <code>api_routs.dart</code>).</li>
+              <li><strong>Data layer</strong> (<code>service/db/</code>) is the encrypted SQLite cache + DAOs; <code>service/backup/</code> handles Drive backup.</li>
+            </ul>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="packages">Key Packages</h2>
+            <table class="ref">
+              <tr><th>Package</th><th>Used for</th></tr>
+              <tr><td><code>provider</code></td><td>State management</td></tr>
+              <tr><td><code>http</code>, <code>dio</code></td><td>REST networking</td></tr>
+              <tr><td><code>sqflite_sqlcipher</code>, <code>flutter_secure_storage</code>, <code>crypto</code></td><td>Encrypted local cache + key storage</td></tr>
+              <tr><td><code>pusher_channels_flutter</code></td><td>Real-time WebSocket (Pusher / Reverb)</td></tr>
+              <tr><td><code>firebase_core/auth/messaging</code>, <code>flutter_local_notifications</code></td><td>Auth + push notifications</td></tr>
+              <tr><td><code>google_sign_in</code>, <code>flutter_facebook_auth</code></td><td>Social login</td></tr>
+              <tr><td><code>flutter_stripe</code>, <code>razorpay_flutter</code>, <code>flutter_paypal_payment</code>, <code>flutter_paystack_plus</code>, <code>flutterwave_standard</code></td><td>Payments</td></tr>
+              <tr><td><code>googleapis</code>, <code>googleapis_auth</code>, <code>archive</code></td><td>Google Drive backup + gzip</td></tr>
+              <tr><td><code>file_picker</code>, <code>image_picker</code>, <code>photo_view</code>, <code>video_player</code>, <code>just_audio</code>, <code>flutter_pdfview</code></td><td>Media</td></tr>
+              <tr><td><code>excel</code>, <code>syncfusion_flutter_xlsio</code></td><td>CSV / Excel export</td></tr>
+              <tr><td><code>flutter_localizations</code>, <code>intl</code></td><td>7-language localization</td></tr>
+            </table>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="config">Configuration &amp; Keys</h2>
+            <ul style="margin-left: 20px; line-height: 1.8;">
+              <li><strong>API base URL &amp; routes:</strong> <code>lib/service/api_routs.dart</code>.</li>
+              <li><strong>Firebase identifiers:</strong> <code>api_routs.dart</code> (Android + iOS) plus <code>google-services.json</code> / <code>GoogleService-Info.plist</code>.</li>
+              <li><strong>Runtime config:</strong> <code>GET /config</code> supplies Pusher/Reverb keys, realtime + FCM flags, and channel-name templates (see <code>app_config_service.dart</code>).</li>
+              <li><strong>Payment keys:</strong> fetched at runtime from <code>payment-gateway-settings</code> &mdash; never hard-coded.</li>
+              <li><strong>Small local state</strong> (token, selected device, workspace id, theme, language): SharedPreferences / secure storage.</li>
+            </ul>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="realtime">Real-Time Layer</h2>
+            <p><code>pusher_service.dart</code> manages the WebSocket connection and private-channel subscriptions:</p>
+            <ul style="margin-left: 20px; line-height: 1.8;">
+              <li>Chat list subscribes to <code>private-workspace.{wsId}.inbox</code>.</li>
+              <li>Open chat subscribes to <code>private-conversation.{convId}</code>.</li>
+              <li>On a <code>message.received</code> event the UI triggers a small REST fetch (<code>?since=</code>/<code>?after=</code>) so REST stays the single source of truth.</li>
+              <li><strong>Fallback:</strong> if the socket is down or unconfigured, the existing ~4s polls continue &mdash; no messages are missed.</li>
+            </ul>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="offline">Offline &amp; Caching Layer</h2>
+            <p>DAOs in <code>service/db/</code> back each screen. Reads hit SQLite first (instant paint), then a REST refresh writes fresh rows back. <code>media_cache.dart</code> stores downloaded media by a SHA-1 of the remote URL; <code>gap_filler.dart</code> reconciles missed messages after reconnect.</p>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="push">Push &amp; Notifications</h2>
+            <p><code>fcm_service.dart</code> registers the device token (<code>/device-tokens/register</code>) and handles foreground/background/tap. Data-only FCM payloads are rendered by <code>notification_renderer.dart</code> into the native Android MessagingStyle layout (avatar + per-message bubbles + Reply / Mark-read actions). A top-level background handler writes the incoming message into SQLite so the tapped chat opens instantly.</p>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="access">Plan / Credit Access Control</h2>
+            <p>Sending is gated by plan limits and wallet credits. <code>credit_service.dart</code> and <code>wallet_service.dart</code> expose the remaining credits / messages; the backend enforces the hard limits per workspace on each send.</p>
+          </section>
+
+        </div>
+
+        <div class="page-navigation">
+          <a href="../../pages/developer-guide/database-schema.html" class="nav-btn prev">
+            <span class="nav-label">Previous</span>
+            <span class="nav-title">Database Schema</span>
+          </a>
+          <a href="../../pages/developer-guide/third-party-integration.html" class="nav-btn next">
+            <span class="nav-label">Next</span>
+            <span class="nav-title">Third-Party Integration</span>
+          </a>
+        </div>
+
+        <footer class="content-footer">
+          <span class="last-updated">Last updated 25/08/2026</span>
+        </footer>
+      </div>
+    </main>
+
+    <aside class="right-sidebar">
+      <div class="toc-container">
+        <div class="toc-title">ON THIS PAGE</div>
+        <ul class="toc-list">
+          <li class="toc-h2"><a href="#architecture" class="toc-link">Architecture</a></li>
+          <li class="toc-h2"><a href="#packages" class="toc-link">Key Packages</a></li>
+          <li class="toc-h2"><a href="#config" class="toc-link">Configuration &amp; Keys</a></li>
+          <li class="toc-h2"><a href="#realtime" class="toc-link">Real-Time Layer</a></li>
+          <li class="toc-h2"><a href="#offline" class="toc-link">Offline &amp; Caching</a></li>
+          <li class="toc-h2"><a href="#push" class="toc-link">Push &amp; Notifications</a></li>
+          <li class="toc-h2"><a href="#access" class="toc-link">Plan / Credit Access</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <script>var DOC_BASE = '../../';</script>
+  <script src="../../assets/sidebar.js"></script>
+</body>
+
+</html>

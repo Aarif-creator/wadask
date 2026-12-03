@@ -1,0 +1,33 @@
+Third-party icon licenses
+=========================
+
+This directory contains vendored icon artwork used across the app's UI.
+All sets below are free for commercial use, including redistribution inside
+this product (e.g. Envato / CodeCanyon releases). No royalties, and no visible
+in-app attribution is required — only that these notices travel with the source.
+
+-------------------------------------------------------------------------------
+1. Lucide  (resources/svg/lucide/)
+-------------------------------------------------------------------------------
+   UI icons. Project: https://lucide.dev
+   License: ISC  (a permissive MIT-style license)
+
+     Copyright (c) Lucide Icons and Contributors
+
+     Permission to use, copy, modify, and/or distribute this software for any
+     purpose with or without fee is hereby granted, provided that the above
+     copyright notice and this permission notice appear in all copies.
+
+   Some Lucide icons are derived from the Feather project and are additionally
+   covered by the MIT License, Copyright (c) 2013-present Cole Bemis.
+   Full text ships in: node_modules/lucide-static/LICENSE
+
+-------------------------------------------------------------------------------
+2. Simple Icons  (resources/svg/brands/)
+-------------------------------------------------------------------------------
+   Brand / channel logos (WhatsApp, Instagram, etc.). Project: https://simpleicons.org
+   License: CC0 1.0 Universal (Public Domain Dedication)
+   https://creativecommons.org/publicdomain/zero/1.0/
+
+   NOTE: brand names and logos are trademarks of their respective owners. They
+   are used here only as channel indicators and do not imply any endorsement.

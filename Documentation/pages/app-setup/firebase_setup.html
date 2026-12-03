@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Firebase Setup - WaDesk Docs</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/styles.css" />
+  <link rel="icon" type="image/png" href="../../assets/favicon.png" />
+  <script src="../../assets/script.js" defer></script>
+</head>
+
+<body class="gitbook-theme">
+  <header class="site-header">
+    <div class="header-left">
+      <a href="../../index.html" class="logo-container">
+        <img src="../../assets/logo.png" alt="WaDesk" class="header-logo" onerror="this.style.display='none'" />
+      </a>
+    </div>
+    <div class="header-center">
+      <div class="search-container">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 16 16">
+            <path d="M11.5 7a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM16 14.5L13.5 12a6.5 6.5 0 10-1.5 1.5l2.5 2.5 1-1z" />
+          </svg>
+          <input type="text" id="global-search" placeholder="Search..." />
+          <span class="search-shortcut">Ctrl K</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-right"></div>
+  </header>
+
+  <div class="page-wrapper">
+    <aside class="sidebar"></aside>
+
+    <main class="main-content">
+      <div class="content-body">
+        <div class="content-wrapper">
+
+          <h1>Firebase Setup</h1>
+
+          <p>WaDesk uses Firebase Core for app initialization and Firebase Auth (combined with <code>google_sign_in</code> and <code>flutter_facebook_auth</code>) for social login. You must create a Firebase project, register your Android and iOS apps, and drop the config files into the project.</p>
+
+          <div class="alert warn">
+            <strong>Heads up:</strong> The shipped source contains only placeholders. You <strong>must</strong>
+            supply your own Firebase project and Facebook app before running or publishing the app. The following
+            files currently ship with placeholder tokens that need to be replaced:
+            <ul style="margin: 8px 0 0 20px;">
+              <li><code>lib/service/api_routs.dart</code> &mdash; Firebase Android + iOS keys live here as constants
+                (<code>ApiConfig.apiKeyAndroid</code>, <code>ApiConfig.appIdAndroid</code>, etc.). Replace every
+                <code>YOUR_*</code> value with the real values from your Firebase console.</li>
+              <li><code>android/app/google-services.json</code> &mdash; Ships as a placeholder with <code>YOUR_PROJECT_ID</code>,
+                <code>YOUR_FIREBASE_API_KEY</code>, <code>YOUR_MOBILE_SDK_APP_ID</code>, etc. Replace by downloading
+                the real <code>google-services.json</code> from your Firebase project.</li>
+              <li><code>android/app/src/main/res/values/strings.xml</code> &mdash; Ships as
+                <code>YOUR_FACEBOOK_APP_ID</code> and <code>YOUR_FACEBOOK_CLIENT_TOKEN</code>. Replace with the values
+                from your Facebook app.</li>
+              <li><code>ios/Runner/GoogleService-Info.plist</code> &mdash; Replace with the plist downloaded from your
+                Firebase project.</li>
+            </ul>
+          </div>
+
+          <!-- Complete Firebase Integration -->
+          <section class="mb-12">
+            <h2 id="complete-integration">Complete Firebase Integration (Overview)</h2>
+            <p>Firebase powers three separate features in WaDesk:</p>
+            <ul style="margin-left: 20px; line-height: 2.0;">
+              <li><strong>Google Sign-In</strong> &mdash; Firebase Authentication + Google OAuth (used on the login
+                screen).</li>
+              <li><strong>Facebook Sign-In</strong> &mdash; Facebook Login SDK (uses Firebase Auth for token
+                exchange).</li>
+              <li><strong>Push Notifications (FCM)</strong> &mdash; Firebase Cloud Messaging (drives chat and
+                broadcast notifications when the app is closed).</li>
+            </ul>
+            <p>All three share one Firebase project. The end-to-end connection is 4 checkpoints:</p>
+
+            <div class="code-block" style="margin-top: 12px;">
+              <pre><code>┌──────────────────────────────────────────────────────────────────┐
+│  1. Firebase Console                                             │
+│     Create project &rarr; register Android app &rarr; register iOS app   │
+│     Download google-services.json (Android)                      │
+│     Download GoogleService-Info.plist (iOS)                      │
+└──────────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌──────────────────────────────────────────────────────────────────┐
+│  2. Native config files                                          │
+│     android/app/google-services.json         (real values)       │
+│     ios/Runner/GoogleService-Info.plist      (real values)       │
+│     android/app/src/main/res/values/strings.xml  (Facebook)      │
+└──────────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌──────────────────────────────────────────────────────────────────┐
+│  3. Dart config file                                             │
+│     lib/service/api_routs.dart                                   │
+│       apiKeyAndroid, appIdAndroid, projectId, storageBucket, …   │
+│       apiKeyIos, appIdIos, iosBundleId, …                        │
+│     (must match google-services.json byte-for-byte)              │
+└──────────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌──────────────────────────────────────────────────────────────────┐
+│  4. App boot                                                     │
+│     lib/main.dart                                                │
+│       await Firebase.initializeApp(                              │
+│         options: DefaultFirebaseOptions.currentPlatform,         │
+│       );                                                          │
+│     Firebase now available for Auth, FCM, Storage everywhere.    │
+└──────────────────────────────────────────────────────────────────┘</code></pre>
+              <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+            </div>
+
+            <p style="margin-top: 16px;"><strong>Files touched during full integration (short list):</strong></p>
+            <table style="width: 100%; border-collapse: collapse; margin-top: 12px;">
+              <thead>
+                <tr style="background: #f4f6fa; text-align: left;">
+                  <th style="padding: 8px 12px; border-bottom: 2px solid #e5e7eb;">File</th>
+                  <th style="padding: 8px 12px; border-bottom: 2px solid #e5e7eb;">What to put there</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="padding: 8px 12px; border-bottom: 1px solid #e5e7eb;"><code>android/app/google-services.json</code></td>
+                  <td style="padding: 8px 12px; border-bottom: 1px solid #e5e7eb;">Real file downloaded from Firebase Console (Android app).</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 12px; border-bottom: 1px solid #e5e7eb;"><code>ios/Runner/GoogleService-Info.plist</code></td>
+                  <td style="padding: 8px 12px; border-bottom: 1px solid #e5e7eb;">Real file downloaded from Firebase Console (iOS app).</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 12px; border-bottom: 1px solid #e5e7eb;"><code>lib/service/api_routs.dart</code></td>
+                  <td style="padding: 8px 12px; border-bottom: 1px solid #e5e7eb;">Replace <code>YOUR_*</code> Firebase constants with values from <code>google-services.json</code>.</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 12px; border-bottom: 1px solid #e5e7eb;"><code>android/app/src/main/res/values/strings.xml</code></td>
+                  <td style="padding: 8px 12px; border-bottom: 1px solid #e5e7eb;">Replace Facebook <code>YOUR_*</code> placeholders (only if using Facebook login).</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 12px; border-bottom: 1px solid #e5e7eb;"><code>ios/Runner/Info.plist</code></td>
+                  <td style="padding: 8px 12px; border-bottom: 1px solid #e5e7eb;">Add Facebook URL scheme + client id (iOS only, only if using Facebook login).</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 12px; border-bottom: 1px solid #e5e7eb;"><code>android/app/src/main/AndroidManifest.xml</code></td>
+                  <td style="padding: 8px 12px; border-bottom: 1px solid #e5e7eb;">Already configured &mdash; FCM meta-data + POST_NOTIFICATIONS permission ship in the source. No changes required.</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <h3 id="integration-step1" style="margin-top: 32px;">Step 1 &mdash; Create the Firebase project</h3>
+            <ol style="margin-left: 20px; line-height: 2.2;">
+              <li>Open <a href="https://console.firebase.google.com" target="_blank">Firebase Console &uarr;</a>.</li>
+              <li>Click <strong>Add project</strong>.</li>
+              <li>Name it (e.g. <em>wadesk-prod</em>).</li>
+              <li>Google Analytics is optional (recommended for production, skippable for testing).</li>
+              <li>Click <strong>Create project</strong> &rarr; wait ~30 seconds &rarr; Continue.</li>
+            </ol>
+
+            <h3 id="integration-step2" style="margin-top: 32px;">Step 2 &mdash; Register the Android app</h3>
+            <ol style="margin-left: 20px; line-height: 2.2;">
+              <li>On the project home page, click the <strong>Android icon</strong> (or <em>Add app &rarr;
+                Android</em>).</li>
+              <li>Android package name: <code>com.wadesk.app</code> (exact match &mdash; case-sensitive).</li>
+              <li>App nickname: <em>WaDesk Android</em> (optional).</li>
+              <li>Debug SHA-1 fingerprint: run <code>cd android &amp;&amp; ./gradlew signingReport</code> to get it
+                (see the SHA-1 section further down for details).</li>
+              <li>Click <strong>Register app</strong>.</li>
+              <li>Download <strong>google-services.json</strong>.</li>
+              <li>Save it at: <code>android/app/google-services.json</code> (overwrite the placeholder file that ships
+                with the source).</li>
+            </ol>
+
+            <h3 id="integration-step3" style="margin-top: 32px;">Step 3 &mdash; Copy Firebase values into <code>api_routs.dart</code></h3>
+            <p>The Dart side reads Firebase configuration from <code>lib/service/api_routs.dart</code>. Open
+              <code>google-services.json</code> and copy the values into the matching constants:</p>
+
+            <div class="code-block">
+              <pre><code>// google-services.json                       lib/service/api_routs.dart
+
+project_info.project_number     &rarr;  messagingSenderIdAndroid / messagingSenderIdIos
+project_info.project_id         &rarr;  projectIdAndroid / projectIdIos
+project_info.storage_bucket     &rarr;  storageBucketAndroid / storageBucketIos
+client[i].client_info
+  .mobilesdk_app_id             &rarr;  appIdAndroid  (pick the client whose package_name == com.wadesk.app)
+client[i].api_key[0].current_key &rarr;  apiKeyAndroid / apiKeyIos</code></pre>
+              <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+            </div>
+
+            <p style="margin-top: 12px;">Concrete example if your <code>google-services.json</code> looks like:</p>
+            <div class="code-block">
+              <pre><code>// google-services.json
+{
+  "project_info": {
+    "project_number": "1017668921226",
+    "project_id": "wadesk-prod",
+    "storage_bucket": "wadesk-prod.firebasestorage.app"
+  },
+  "client": [{
+    "client_info": {
+      "mobilesdk_app_id": "1:1017668921226:android:abc123def456",
+      "android_client_info": { "package_name": "com.wadesk.app" }
+    },
+    "api_key": [{ "current_key": "AIzaSyABC123..." }]
+  }]
+}</code></pre>
+              <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+            </div>
+
+            <p style="margin-top: 12px;">Then <code>lib/service/api_routs.dart</code> becomes:</p>
+            <div class="code-block">
+              <pre><code>// lib/service/api_routs.dart  &mdash;  class ApiConfig
+
+static const String apiKeyAndroid           = "AIzaSyABC123...";
+static const String appIdAndroid            = "1:1017668921226:android:abc123def456";
+static const String messagingSenderIdAndroid = "1017668921226";
+static const String projectIdAndroid        = "wadesk-prod";
+static const String storageBucketAndroid    = "wadesk-prod.firebasestorage.app";
+
+static const String apiKeyIos              = "AIzaSyABC123...";     // from GoogleService-Info.plist
+static const String appIdIos               = "1:1017668921226:ios:xxx";
+static const String messagingSenderIdIos   = "1017668921226";
+static const String projectIdIos           = "wadesk-prod";
+static const String storageBucketIos       = "wadesk-prod.firebasestorage.app";
+static const String iosBundleId            = "com.wadesk.app";</code></pre>
+              <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+            </div>
+
+            <div class="alert warn" style="margin-top: 12px;">
+              <strong>Both files must match.</strong> <code>google-services.json</code> is used by Gradle at build
+              time (for FCM registration); <code>api_routs.dart</code> is used by <code>Firebase.initializeApp()</code>
+              in <code>lib/main.dart</code>. If the values diverge, the app crashes on launch with
+              &ldquo;Invalid Firebase configuration&rdquo;.
+            </div>
+
+            <h3 id="integration-step4" style="margin-top: 32px;">Step 4 &mdash; Register the iOS app (Mac only)</h3>
+            <ol style="margin-left: 20px; line-height: 2.2;">
+              <li>In Firebase Console, click <strong>Add app &rarr; iOS</strong>.</li>
+              <li>iOS bundle id: <code>com.wadesk.app</code>.</li>
+              <li>Download <strong>GoogleService-Info.plist</strong>.</li>
+              <li>Open <code>ios/Runner.xcworkspace</code> in Xcode.</li>
+              <li>Drag <code>GoogleService-Info.plist</code> into the <strong>Runner</strong> target (check
+                &ldquo;Copy items if needed&rdquo;).</li>
+              <li>Copy the iOS-side values from <code>GoogleService-Info.plist</code> into
+                <code>api_routs.dart</code> (fields
+                <code>API_KEY</code>, <code>GOOGLE_APP_ID</code>, <code>GCM_SENDER_ID</code>, <code>PROJECT_ID</code>,
+                <code>STORAGE_BUCKET</code>).</li>
+            </ol>
+
+            <h3 id="integration-step5" style="margin-top: 32px;">Step 5 &mdash; Enable the auth providers you want</h3>
+            <ol style="margin-left: 20px; line-height: 2.2;">
+              <li>Firebase Console &rarr; <strong>Authentication</strong> &rarr; <strong>Get started</strong>.</li>
+              <li>Click the <strong>Sign-in method</strong> tab.</li>
+              <li>For <strong>Google</strong> &rarr; click <em>Enable</em>, add a support email, click Save.</li>
+              <li>For <strong>Facebook</strong> &rarr; toggle Enable, paste your Facebook App ID + Client Secret from
+                <a href="https://developers.facebook.com" target="_blank">developers.facebook.com</a>. See the
+                Facebook Login section below for full details.</li>
+              <li>For <strong>Email/Password</strong> (default WaDesk login) &rarr; toggle Enable.</li>
+            </ol>
+
+            <h3 id="integration-step6" style="margin-top: 32px;">Step 6 &mdash; Rebuild &amp; verify</h3>
+            <div class="code-block">
+              <pre><code>flutter clean
+flutter pub get
+flutter run</code></pre>
+              <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+            </div>
+            <p style="margin-top: 12px;">On launch the debug console should print:</p>
+            <div class="code-block">
+              <pre><code>[Firebase] initialized project: wadesk-prod
+[FCM] token: fXXXX...
+[FCM] register response: 200</code></pre>
+              <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+            </div>
+            <p style="margin-top: 12px;">If you see the FCM token and a 200 response, Firebase is fully connected
+              &mdash; Google Sign-In, Facebook Sign-In, and push notifications will all work from here.</p>
+          </section>
+
+          <!-- Firebase Console Setup -->
+          <section class="mb-12">
+            <h2 id="firebase-console-setup">Firebase Console Setup (detailed screenshots)</h2>
+            <ol style="margin-left: 20px; line-height: 2.2;">
+              <li>Go to the Firebase console <a href="https://console.firebase.google.com/" target="_blank">https://console.firebase.google.com/ &uarr;</a></li>
+              <li>Sign in with your Google account</li>
+              <li>Click on <strong>Add project</strong></li>
+              <li>Enter your project name (e.g. <em>WaDesk</em>) and click continue</li>
+              <li>Enable Google Analytics for this project (recommended) and continue</li>
+              <li>Select the default Analytics account, then click <strong>Create project</strong></li>
+              <li>Your Firebase project is set up</li>
+            </ol>
+            <div class="screenshot-container" style="margin: 20px 0;">
+              <img src="../../assets/firebase/create_proj_1.png" alt="Firebase Create Project Step 1" class="img-fluid border-shadow" style="max-width: 100%; height: auto; border-radius: 8px; margin-bottom: 12px;" onerror="this.style.display='none'" />
+              <img src="../../assets/firebase/create_proj_2.png" alt="Firebase Create Project Step 2" class="img-fluid border-shadow" style="max-width: 100%; height: auto; border-radius: 8px; margin-bottom: 12px;" onerror="this.style.display='none'" />
+              <img src="../../assets/firebase/create_proj_3.png" alt="Firebase Create Project Step 3" class="img-fluid border-shadow" style="max-width: 100%; height: auto; border-radius: 8px;" onerror="this.style.display='none'" />
+            </div>
+          </section>
+
+          <!-- FlutterFire Configure -->
+          <section class="mb-12">
+            <h2 id="flutterfire-configure">FlutterFire Configure (recommended)</h2>
+            <p>The fastest way to wire Firebase into WaDesk is the official FlutterFire CLI &mdash; it generates <code>lib/firebase_options.dart</code> (already imported by <code>lib/main.dart</code>) for every platform:</p>
+            <div class="code-block">
+              <pre><code>dart pub global activate flutterfire_cli
+flutterfire configure</code></pre>
+              <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+            </div>
+            <p>Select your Firebase project when prompted and choose the Android and iOS platforms. The CLI will:</p>
+            <ul style="margin-left: 20px; line-height: 2.0;">
+              <li>Register your Android and iOS apps in the Firebase console</li>
+              <li>Download <code>google-services.json</code> to <code>android/app/</code></li>
+              <li>Download <code>GoogleService-Info.plist</code> to <code>ios/Runner/</code></li>
+              <li>Generate <code>lib/firebase_options.dart</code></li>
+            </ul>
+            <div class="alert info" style="margin-top: 12px;">
+              <strong>Tip:</strong> Re-run <code>flutterfire configure</code> any time you change the Android package name or iOS bundle id.
+            </div>
+          </section>
+
+          <!-- Google Login -->
+          <section class="mb-12">
+            <h2 id="google-login">Google Login (manual setup)</h2>
+            <p>If you prefer the manual setup over <code>flutterfire configure</code>:</p>
+            <ol style="margin-left: 20px; line-height: 2.2;">
+              <li>Click on your project &rarr; select <strong>Android app</strong> [ IMAGE 1 ]</li>
+              <li>Register your app by adding your <strong>package name</strong>, app nickname, and <a href="https://developers.google.com/android/guides/client-auth" target="_blank">SHA-1 certificate</a> [ IMAGE 2 ]</li>
+              <li>Click continue and finish the wizard</li>
+              <li>Go to Firebase Console &rarr; Project Overview &rarr; Project Settings [ IMAGE 3 ]</li>
+              <li>Copy your <strong>SHA-1</strong> and <strong>SHA-256</strong> fingerprints and paste them under <em>Add fingerprint</em> [ IMAGE 4, 5, 6 ]</li>
+              <li>
+                Download <strong>google-services.json</strong> and place it at:<br />
+                <span style="display:inline-block; margin-top: 8px;"><code>WaDesk/android/app/google-services.json</code></span>
+              </li>
+              <li>To enable Google sign-in:</li>
+              <li>Go to <strong>Authentication</strong> &rarr; <strong>Get started</strong> &rarr; <strong>Sign-in method</strong></li>
+              <li>Click <strong>Google</strong> &rarr; <strong>Enable</strong>, add a support email, and <strong>Save</strong></li>
+            </ol>
+
+            <div class="screenshot-container" style="margin: 20px 0;">
+              <p style="font-weight:600; margin-bottom: 8px;">IMAGE 1</p>
+              <img src="../../assets/firebase/google_sign_1.png" alt="Google Sign In Step 1" class="img-fluid border-shadow" style="max-width: 100%; height: auto; border-radius: 8px; margin-bottom: 16px;" onerror="this.style.display='none'" />
+              <p style="font-weight:600; margin-bottom: 8px;">IMAGE 2</p>
+              <img src="../../assets/firebase/google_sign_2.png" alt="Google Sign In Step 2" class="img-fluid border-shadow" style="max-width: 100%; height: auto; border-radius: 8px; margin-bottom: 16px;" onerror="this.style.display='none'" />
+              <p style="font-weight:600; margin-bottom: 8px;">IMAGE 3</p>
+              <img src="../../assets/firebase/google_sign_3.png" alt="Google Sign In Step 3" class="img-fluid border-shadow" style="max-width: 100%; height: auto; border-radius: 8px; margin-bottom: 16px;" onerror="this.style.display='none'" />
+              <p style="font-weight:600; margin-bottom: 8px;">IMAGE 4</p>
+              <img src="../../assets/firebase/google_sign_4.png" alt="Google Sign In Step 4" class="img-fluid border-shadow" style="max-width: 100%; height: auto; border-radius: 8px; margin-bottom: 16px;" onerror="this.style.display='none'" />
+              <p style="font-weight:600; margin-bottom: 8px;">IMAGE 5</p>
+              <img src="../../assets/firebase/google_sign_5.png" alt="Google Sign In Step 5" class="img-fluid border-shadow" style="max-width: 100%; height: auto; border-radius: 8px; margin-bottom: 16px;" onerror="this.style.display='none'" />
+              <p style="font-weight:600; margin-bottom: 8px;">IMAGE 6</p>
+              <img src="../../assets/firebase/google_sign_6.png" alt="Google Sign In Step 6" class="img-fluid border-shadow" style="max-width: 100%; height: auto; border-radius: 8px; margin-bottom: 16px;" onerror="this.style.display='none'" />
+              <p style="font-weight:600; margin-bottom: 8px;">IMAGE 7</p>
+              <img src="../../assets/firebase/google_sign_7.png" alt="Google Sign In Step 7" class="img-fluid border-shadow" style="max-width: 100%; height: auto; border-radius: 8px;" onerror="this.style.display='none'" />
+            </div>
+
+            <h3 id="sha1-sha256" style="margin-top: 32px;">SHA-1 and SHA-256 KEY</h3>
+            <ul style="margin-left: 20px; line-height: 2.2;">
+              <li>Open Android Studio (or any terminal at the project root)</li>
+              <li>Run the commands below</li>
+              <li>Copy the SHA-1 and SHA-256 keys for the <strong>Variant: release</strong> entry</li>
+            </ul>
+            <div class="code-block" style="margin-top: 16px;">
+              <pre><code>cd android
+./gradlew signingReport</code></pre>
+              <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+            </div>
+            <p style="margin-top: 8px;">On Windows, use <code>gradlew signingReport</code> (no leading <code>./</code>).</p>
+            <div class="screenshot-container" style="margin: 20px 0;">
+              <img src="../../assets/firebase/cmd_hash_1.png" alt="SHA1 SHA256 Terminal Step 1" class="img-fluid border-shadow" style="max-width: 100%; height: auto; border-radius: 8px; margin-bottom: 12px;" onerror="this.style.display='none'" />
+              <img src="../../assets/firebase/cmd_hash_2.png" alt="SHA1 SHA256 Terminal Step 2" class="img-fluid border-shadow" style="max-width: 100%; height: auto; border-radius: 8px; margin-bottom: 12px;" onerror="this.style.display='none'" />
+              <img src="../../assets/firebase/cmd_hash_3.png" alt="SHA1 SHA256 Terminal Step 3" class="img-fluid border-shadow" style="max-width: 100%; height: auto; border-radius: 8px;" onerror="this.style.display='none'" />
+            </div>
+          </section>
+
+          <!-- iOS Firebase -->
+          <section class="mb-12">
+            <h2 id="ios-firebase">iOS Firebase Setup</h2>
+            <ol style="margin-left: 20px; line-height: 2.2;">
+              <li>In the Firebase console, click <strong>Add app</strong> &rarr; iOS</li>
+              <li>Enter the iOS bundle identifier from <code>ios/Runner.xcodeproj</code></li>
+              <li>Download <strong>GoogleService-Info.plist</strong></li>
+              <li>Open <code>ios/Runner.xcworkspace</code> in Xcode and drag the file into the <strong>Runner</strong> target (check &ldquo;Copy items if needed&rdquo;)</li>
+              <li>In Firebase Auth, enable Google sign-in and add the iOS bundle id under OAuth client</li>
+              <li>Add the reversed client id from <code>GoogleService-Info.plist</code> as a URL scheme in Xcode &rarr; Runner &rarr; Info &rarr; URL Types</li>
+            </ol>
+          </section>
+
+          <!-- Facebook Login -->
+          <section class="mb-12">
+            <h2 id="facebook-login">Facebook Login</h2>
+            <ol style="margin-left: 20px; line-height: 2.2;">
+              <li>Go to <a href="https://developers.facebook.com/" target="_blank">https://developers.facebook.com/ &uarr;</a></li>
+              <li>Click <strong>Get Started</strong></li>
+              <li>Register as a Developer account if you haven&rsquo;t already</li>
+              <li>Click <strong>Create App</strong> &rarr; choose <strong>Consumer</strong> &rarr; <strong>Continue</strong></li>
+              <li>Fill in app details and click <strong>Create App</strong></li>
+              <li>Add the <strong>Facebook Login</strong> product to the app</li>
+              <li>
+                Copy your <strong>App ID</strong> and <strong>Client Token</strong>. Open the file:<br />
+                <span style="display:inline-block; margin-top: 8px;"><code>android/app/src/main/res/values/strings.xml</code></span>
+              </li>
+            </ol>
+
+            <div class="code-block" style="margin-top: 16px;">
+              <pre><code>&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;resources&gt;
+    &lt;string name="app_name"&gt;WaDesk&lt;/string&gt;
+    &lt;string name="facebook_app_id"&gt;ENTER_YOUR_FACEBOOK_APP_ID&lt;/string&gt;
+    &lt;string name="facebook_client_token"&gt;ENTER_YOUR_FACEBOOK_CLIENT_TOKEN&lt;/string&gt;
+    &lt;string name="fb_login_protocol_scheme"&gt;fbENTER_YOUR_FACEBOOK_APP_ID&lt;/string&gt;
+&lt;/resources&gt;</code></pre>
+              <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+            </div>
+
+            <p style="margin-top: 12px;">For iOS, add the same values to <code>ios/Runner/Info.plist</code> as documented at <a href="https://developers.facebook.com/docs/facebook-login/ios" target="_blank">Facebook iOS setup</a>.</p>
+
+            <h3 id="hash-key" style="margin-top: 32px;">To create hash key</h3>
+
+            <div class="alert info" style="margin-top: 12px; margin-bottom: 16px;">
+              <strong>Windows</strong><br />
+              You will need the following:<br />
+              <ul style="margin-left: 20px; margin-top: 8px; line-height: 1.8;">
+                <li>Key and Certificate Management Tool (<code>keytool</code>) from the Java Development Kit</li>
+                <li><code>openssl-for-windows</code> openssl library for Windows from the <a href="https://code.google.com/archive/p/openssl-for-windows/downloads" target="_blank">Google Code Archive</a></li>
+              </ul>
+              <p style="margin-top: 8px;">To generate a development key hash, run the following command in a command prompt:</p>
+            </div>
+
+            <div class="code-block">
+              <pre><code>keytool -exportcert -alias androiddebugkey -keystore "C:\Users\USERNAME\.android\debug.keystore" | "PATH_TO_OPENSSL\bin\openssl" sha1 -binary | "PATH_TO_OPENSSL\bin\openssl" base64</code></pre>
+              <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+            </div>
+
+            <ul style="margin-left: 20px; line-height: 2.2; margin-top: 16px;">
+              <li>Open command prompt</li>
+              <li>Paste the command and edit the paths to match your machine</li>
+              <li>Enter the keystore password (default: <code>android</code> for debug.keystore)</li>
+              <li>Copy the resulting hash and paste it into the Facebook Login &rarr; Settings &rarr; Android &rarr; <strong>Key Hashes</strong> field</li>
+              <li>Repeat with your release keystore for production hash</li>
+            </ul>
+
+            <div class="screenshot-container" style="margin: 16px 0;">
+              <img src="../../assets/firebase/facebook_sign_1.png" alt="Facebook Sign In Step 1" class="img-fluid border-shadow" style="max-width: 100%; height: auto; border-radius: 8px; margin-bottom: 12px;" onerror="this.style.display='none'" />
+              <img src="../../assets/firebase/fb_sign_hash.png" alt="Facebook Sign In Hash" class="img-fluid border-shadow" style="max-width: 100%; height: auto; border-radius: 8px;" onerror="this.style.display='none'" />
+            </div>
+          </section>
+
+          <!-- api_routs.dart key placement -->
+          <section class="mb-12">
+            <h2 id="api-routs-keys">Place Firebase Keys in <code>api_routs.dart</code></h2>
+            <p><code>lib/service/api_routs.dart</code> is the single source of truth for Firebase configuration
+              inside the Flutter app. Open the file, scroll to the <code>ApiConfig</code> class, and replace every
+              <code>YOUR_*</code> placeholder with the values from your Firebase console (Project Settings &rarr;
+              General &rarr; Your apps).</p>
+
+            <div class="code-block" style="margin-top: 12px;">
+              <pre><code>// lib/service/api_routs.dart
+class ApiConfig {
+  static const String baseUrl = "https://your-domain.com/api/app";
+
+  // Android Firebase &mdash; from google-services.json
+  static const String apiKeyAndroid           = "YOUR_FIREBASE_ANDROID_API_KEY";
+  static const String appIdAndroid            = "YOUR_MOBILE_SDK_APP_ID";
+  static const String messagingSenderIdAndroid = "YOUR_PROJECT_NUMBER";
+  static const String projectIdAndroid        = "YOUR_PROJECT_ID";
+  static const String storageBucketAndroid    = "YOUR_PROJECT_ID.firebasestorage.app";
+
+  // iOS Firebase &mdash; from GoogleService-Info.plist
+  static const String apiKeyIos              = "YOUR_FIREBASE_IOS_API_KEY";
+  static const String appIdIos               = "YOUR_IOS_APP_ID";
+  static const String messagingSenderIdIos   = "YOUR_PROJECT_NUMBER";
+  static const String projectIdIos           = "YOUR_PROJECT_ID";
+  static const String storageBucketIos       = "YOUR_PROJECT_ID.firebasestorage.app";
+  static const String iosBundleId            = "com.wadesk.app";
+}</code></pre>
+              <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+            </div>
+
+            <p style="margin-top: 12px;">Where each value comes from:</p>
+            <ul style="margin-left: 20px; line-height: 1.9;">
+              <li><code>apiKeyAndroid</code> / <code>apiKeyIos</code> &rarr; <em>Firebase Console &rarr; Project
+                  Settings &rarr; General &rarr; Web API Key</em> (or the platform-specific config file).</li>
+              <li><code>appIdAndroid</code> &rarr; the <code>mobilesdk_app_id</code> field in
+                <code>google-services.json</code> (looks like <code>1:XXXXXX:android:XXXX</code>).</li>
+              <li><code>appIdIos</code> &rarr; the <code>GOOGLE_APP_ID</code> field in
+                <code>GoogleService-Info.plist</code>.</li>
+              <li><code>messagingSenderId*</code> &rarr; the <code>project_number</code> field.</li>
+              <li><code>projectId*</code> &rarr; the <code>project_id</code> field.</li>
+              <li><code>storageBucket*</code> &rarr; the <code>storage_bucket</code> field.</li>
+              <li><code>iosBundleId</code> &rarr; the iOS bundle identifier you registered on the App Store /
+                Firebase (default: <code>com.wadesk.app</code>).</li>
+            </ul>
+            <p style="margin-top: 12px;">These constants are consumed by <code>lib/firebase_options.dart</code>,
+              which is called from <code>Firebase.initializeApp()</code> in <code>main.dart</code>. Changing the
+              values in one place propagates to every Firebase call.</p>
+          </section>
+
+          <!-- FCM Push Notifications -->
+          <section class="mb-12">
+            <h2 id="fcm-push">Enable FCM Push Notifications (Step-by-Step)</h2>
+            <p>WaDesk uses Firebase Cloud Messaging (FCM) to deliver notifications for new chats, replies, and
+              broadcast events &mdash; including when the app is fully closed. Follow every step below in order to
+              get push notifications working end-to-end.</p>
+
+            <h3 id="fcm-how-it-works" style="margin-top: 24px;">How push notifications flow in WaDesk</h3>
+            <div class="code-block">
+              <pre><code>1. User opens the app &amp; logs in
+2. App calls firebase_messaging.getToken() &rarr; Firebase returns FCM token
+3. App POSTs the token to your backend (POST /device-token/register)
+4. Backend stores the token against the user id
+5. Later, when a new WhatsApp message arrives on your backend:
+     Backend &rarr; Firebase Admin SDK &rarr; FCM &rarr; user's device
+6. Device shows a notification &mdash; even if the app is killed</code></pre>
+              <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+            </div>
+
+            <h3 id="fcm-step1" style="margin-top: 32px;">Step 1 &mdash; Enable FCM in Firebase Console</h3>
+            <ol style="margin-left: 20px; line-height: 2.2;">
+              <li>Open <a href="https://console.firebase.google.com" target="_blank">Firebase Console &uarr;</a> and
+                select your project.</li>
+              <li>Left sidebar &rarr; <strong>Cloud Messaging</strong>.</li>
+              <li>Confirm that <strong>Firebase Cloud Messaging API (V1)</strong> is <em>enabled</em>. If it says
+                &ldquo;disabled&rdquo;, click <strong>Enable</strong>. (Legacy HTTP API is not required.)</li>
+            </ol>
+
+            <h3 id="fcm-step2" style="margin-top: 32px;">Step 2 &mdash; Place <code>google-services.json</code> in the Android app</h3>
+            <ol style="margin-left: 20px; line-height: 2.2;">
+              <li>Firebase Console &rarr; <strong>Project Settings</strong> &rarr; <strong>General</strong> tab.</li>
+              <li>Under <em>Your apps</em> find the Android app registered with package
+                <code>com.wadesk.app</code>. If it does not exist yet, click <strong>Add app &rarr; Android</strong>
+                and register it with package name <code>com.wadesk.app</code>.</li>
+              <li>Click <strong>Download google-services.json</strong>.</li>
+              <li>Save the file at exactly this path (overwrite the placeholder that ships with the source):<br />
+                <code>android/app/google-services.json</code></li>
+            </ol>
+
+            <h3 id="fcm-step3" style="margin-top: 32px;">Step 3 &mdash; Copy the same values into <code>api_routs.dart</code></h3>
+            <p>The Dart side reads Firebase config from <code>lib/service/api_routs.dart</code>. Open the file and
+              replace every <code>YOUR_*</code> Firebase placeholder with the value from <code>google-services.json</code>:</p>
+
+            <div class="code-block">
+              <pre><code>// lib/service/api_routs.dart &mdash; class ApiConfig
+
+// Android &mdash; copy from google-services.json
+static const String apiKeyAndroid           = "&lt;api_key.current_key&gt;";
+static const String appIdAndroid            = "&lt;client_info.mobilesdk_app_id&gt;";
+static const String messagingSenderIdAndroid = "&lt;project_info.project_number&gt;";
+static const String projectIdAndroid        = "&lt;project_info.project_id&gt;";
+static const String storageBucketAndroid    = "&lt;project_info.storage_bucket&gt;";
+
+// iOS &mdash; copy from GoogleService-Info.plist
+static const String apiKeyIos              = "&lt;API_KEY&gt;";
+static const String appIdIos               = "&lt;GOOGLE_APP_ID&gt;";
+static const String messagingSenderIdIos   = "&lt;GCM_SENDER_ID&gt;";
+static const String projectIdIos           = "&lt;PROJECT_ID&gt;";
+static const String storageBucketIos       = "&lt;STORAGE_BUCKET&gt;";
+static const String iosBundleId            = "com.wadesk.app";</code></pre>
+              <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+            </div>
+
+            <p style="margin-top: 12px;"><strong>Both files must have matching values.</strong> If
+              <code>google-services.json</code> is real but <code>api_routs.dart</code> is still placeholder, the
+              app will crash on startup with an &ldquo;Invalid Firebase configuration&rdquo; error.</p>
+
+            <h3 id="fcm-step4" style="margin-top: 32px;">Step 4 &mdash; Facebook Login placeholders</h3>
+            <p>If you plan to enable Facebook social login, also open
+              <code>android/app/src/main/res/values/strings.xml</code> and replace the
+              <code>YOUR_FACEBOOK_APP_ID</code> and <code>YOUR_FACEBOOK_CLIENT_TOKEN</code> placeholders with the
+              values from your Facebook developer app. (Not required for FCM push &mdash; skip if you don&rsquo;t
+              need Facebook sign-in.)</p>
+
+            <h3 id="fcm-step5" style="margin-top: 32px;">Step 5 &mdash; iOS Push Notifications (skip for Android-only)</h3>
+            <ol style="margin-left: 20px; line-height: 2.2;">
+              <li>Firebase Console &rarr; add an iOS app with bundle id <code>com.wadesk.app</code>.</li>
+              <li>Download <code>GoogleService-Info.plist</code>.</li>
+              <li>Open <code>ios/Runner.xcworkspace</code> in Xcode.</li>
+              <li>Drag <code>GoogleService-Info.plist</code> into the <strong>Runner</strong> target (check &ldquo;Copy items if needed&rdquo;).</li>
+              <li>Select the <strong>Runner</strong> target &rarr; <strong>Signing &amp; Capabilities</strong> tab.</li>
+              <li>Click <strong>+ Capability</strong> and add <strong>Push Notifications</strong>.</li>
+              <li>Click <strong>+ Capability</strong> again and add <strong>Background Modes</strong>, then tick
+                <em>Remote notifications</em>.</li>
+              <li>In Apple Developer Portal, create an <strong>APNs Auth Key</strong> (.p8 file).</li>
+              <li>Upload the .p8 file in Firebase Console &rarr; Project Settings &rarr; Cloud Messaging &rarr;
+                <em>Apple app configuration</em> &rarr; APNs Authentication Key. Also enter your Team ID and Key ID.
+              </li>
+            </ol>
+
+            <h3 id="fcm-step6" style="margin-top: 32px;">Step 6 &mdash; Give the backend a Firebase Service Account key</h3>
+            <p>The backend needs a service-account credential to be able to send FCM messages on your behalf:</p>
+            <ol style="margin-left: 20px; line-height: 2.2;">
+              <li>Firebase Console &rarr; <strong>Project Settings</strong> &rarr; <strong>Service accounts</strong>
+                tab.</li>
+              <li>Click <strong>Generate new private key</strong>. A JSON file downloads.</li>
+              <li>Log in to your <strong>WaDesk web dashboard</strong> as an admin.</li>
+              <li>Go to <em>Settings &rarr; Notifications &rarr; FCM Service Account</em>.</li>
+              <li>Upload the JSON file. The backend now has permission to send FCM notifications.</li>
+            </ol>
+            <div class="alert warn" style="margin-top: 12px;">
+              <strong>Security:</strong> Never commit the service-account JSON to source control. It gives full
+              access to send FCM messages to any of your app&rsquo;s users. Keep it on your server only.
+            </div>
+
+            <h3 id="fcm-step7" style="margin-top: 32px;">Step 7 &mdash; Rebuild the app</h3>
+            <p>Manifest and <code>google-services.json</code> changes require a full rebuild &mdash; a hot-reload
+              won&rsquo;t pick them up:</p>
+            <div class="code-block">
+              <pre><code>flutter clean
+flutter pub get
+flutter build apk --debug     # Android
+flutter build ios             # iOS (Mac only)</code></pre>
+              <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+            </div>
+            <p style="margin-top: 12px;"><strong>Uninstall the old app first</strong> before installing the new
+              build. Fresh install ensures Android 13+ shows the notification-permission dialog on first launch.</p>
+
+            <h3 id="fcm-step8" style="margin-top: 32px;">Step 8 &mdash; Test push notifications end-to-end</h3>
+            <ol style="margin-left: 20px; line-height: 2.2;">
+              <li>Install the fresh build, open the app, log in.</li>
+              <li>On Android 13+, tap <strong>Allow</strong> on the notification permission dialog.</li>
+              <li>Watch the debug console. You should see:
+                <div class="code-block">
+                  <pre><code>[FCM] token: fXXXXX...
+[FCM] register response: 200</code></pre>
+                  <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+                </div>
+              </li>
+              <li>Fully close the app (swipe from recent apps).</li>
+              <li>Send yourself a test message from another logged-in account, OR use the Firebase console&rsquo;s
+                <em>Cloud Messaging &rarr; Send test message</em> screen with the FCM token above.</li>
+              <li>The notification should arrive on the lock/home screen within 5&ndash;10 seconds.</li>
+            </ol>
+
+            <h3 id="fcm-payload" style="margin-top: 32px;">Backend FCM payload format</h3>
+            <p>For notifications to display when the app is fully killed, the backend <em>must</em> send both a
+              <code>notification</code> and a <code>data</code> field &mdash; not <code>data</code> alone. Data-only
+              payloads require the Dart isolate to be running, which Android kills quickly for battery savings.</p>
+
+            <div class="code-block">
+              <pre><code>{
+  "message": {
+    "token": "&lt;device_fcm_token&gt;",
+    "notification": {
+      "title": "John",
+      "body": "Hey there!"
+    },
+    "data": {
+      "convoId": "123",
+      "type": "chat"
+    },
+    "android": {
+      "priority": "high",
+      "notification": {
+        "channel_id": "chat_messages"
+      }
+    },
+    "apns": {
+      "headers": { "apns-priority": "10" },
+      "payload": {
+        "aps": {
+          "sound": "default",
+          "content-available": 1
+        }
+      }
+    }
+  }
+}</code></pre>
+              <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+            </div>
+
+            <ul style="margin-left: 20px; margin-top: 12px; line-height: 1.9;">
+              <li><code>notification.title</code> / <code>notification.body</code> &rarr; Android system displays
+                these even when the app is dead. No app code runs.</li>
+              <li><code>data.convoId</code> &rarr; the app reads this on tap to deep-link into the chat.</li>
+              <li><code>android.priority: high</code> &rarr; delivered immediately, not batched by FCM.</li>
+              <li><code>android.notification.channel_id</code> = <code>chat_messages</code> &rarr; matches the
+                channel WaDesk registers in <code>lib/service/notification_renderer.dart</code>.</li>
+            </ul>
+
+            <h3 id="fcm-troubleshooting" style="margin-top: 32px;">Troubleshooting</h3>
+            <table style="width: 100%; border-collapse: collapse; margin-top: 12px;">
+              <thead>
+                <tr style="background: #f4f6fa; text-align: left;">
+                  <th style="padding: 8px 12px; border-bottom: 2px solid #e5e7eb;">Symptom</th>
+                  <th style="padding: 8px 12px; border-bottom: 2px solid #e5e7eb;">Cause &amp; Fix</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="padding: 8px 12px; border-bottom: 1px solid #e5e7eb;">App crashes on launch with
+                    &ldquo;Invalid Firebase configuration&rdquo;</td>
+                  <td style="padding: 8px 12px; border-bottom: 1px solid #e5e7eb;"><code>api_routs.dart</code>
+                    still has <code>YOUR_*</code> placeholders. Copy real values from
+                    <code>google-services.json</code>.</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 12px; border-bottom: 1px solid #e5e7eb;">FCM token is null in the debug
+                    log</td>
+                  <td style="padding: 8px 12px; border-bottom: 1px solid #e5e7eb;">Package name in Firebase
+                    (<code>com.wadesk.app</code>) does not match your Android <code>applicationId</code>. Re-add
+                    the Android app in Firebase with the correct package.</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 12px; border-bottom: 1px solid #e5e7eb;">Notifications work when app is
+                    open but not when killed</td>
+                  <td style="padding: 8px 12px; border-bottom: 1px solid #e5e7eb;">Backend is sending
+                    <em>data-only</em> payload. Ask backend to include the <code>notification</code> field so
+                    Android displays it natively.</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 12px; border-bottom: 1px solid #e5e7eb;">Notifications work on Android 12
+                    but not Android 13+</td>
+                  <td style="padding: 8px 12px; border-bottom: 1px solid #e5e7eb;">User denied the
+                    <code>POST_NOTIFICATIONS</code> permission. Go to phone <em>Settings &rarr; Apps &rarr; WaDesk
+                    &rarr; Notifications</em> and toggle allow.</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 12px; border-bottom: 1px solid #e5e7eb;">Notifications delayed by
+                    minutes</td>
+                  <td style="padding: 8px 12px; border-bottom: 1px solid #e5e7eb;">Android battery optimization
+                    is throttling FCM. Add WaDesk to the &ldquo;unrestricted battery usage&rdquo; list in device
+                    settings.</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 12px; border-bottom: 1px solid #e5e7eb;">iOS receives no notifications</td>
+                  <td style="padding: 8px 12px; border-bottom: 1px solid #e5e7eb;">APNs Auth Key not uploaded to
+                    Firebase, or Push Notifications capability not enabled in Xcode.</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="alert warn" style="margin-top: 24px;">
+              <strong>Envato / Distribution note:</strong> Never ship the item on CodeCanyon with your real
+              Firebase keys or service-account JSON. Before uploading the item ZIP:
+              <ul style="margin: 8px 0 0 20px;">
+                <li>Reset <code>android/app/google-services.json</code> back to placeholder <code>YOUR_*</code>
+                  values.</li>
+                <li>Reset the Firebase constants in <code>lib/service/api_routs.dart</code> back to
+                  <code>YOUR_*</code> placeholders.</li>
+                <li>Reset <code>android/app/src/main/res/values/strings.xml</code> Facebook values to
+                  <code>YOUR_FACEBOOK_APP_ID</code> / <code>YOUR_FACEBOOK_CLIENT_TOKEN</code>.</li>
+              </ul>
+              Buyers must set up their own Firebase project and paste their own keys.
+            </div>
+          </section>
+
+          <!-- Extending the social-auth contract -->
+          <section class="mb-12">
+            <h2 id="other-social">Extending Social Login (Apple, Microsoft, GitHub&hellip;)</h2>
+            <p>The mobile app ships with <strong>Google</strong> and <strong>Facebook</strong> sign-in wired
+              end-to-end. The auth contract on the backend &mdash;
+              <code>POST /api/v1/auth/social/{provider}</code> &mdash; is provider-agnostic, so adding more OAuth
+              providers (Apple, Microsoft, GitHub&hellip;) is a 3-step extension:</p>
+            <ol style="margin-left: 20px; line-height: 2.2;">
+              <li>Create the OAuth app on the provider (e.g. <a href="https://entra.microsoft.com/" target="_blank">
+                  Microsoft Entra</a>, <a href="https://github.com/settings/developers" target="_blank">GitHub
+                  Developer Settings</a>, Apple Developer) and configure the client id / secret on your WaDesk
+                  backend.</li>
+              <li>Add a Flutter OAuth package (e.g. <code>sign_in_with_apple</code>, <code>msal_flutter</code>,
+                  <code>github_sign_in_plus</code>) and add a token-fetch method to
+                  <code>lib/providers/social_auth_service.dart</code> next to the existing
+                  <code>getGoogleAccessToken()</code> / <code>getFacebookAccessToken()</code>.</li>
+              <li>Render a new button in <code>lib/screens/login_screen.dart</code> next to the Google and Facebook
+                  buttons that calls <code>AuthProvider.loginWithSocial(provider, token)</code> with your new
+                  provider id.</li>
+            </ol>
+            <p>No changes are required to the auth provider, routing, or token-storage layers &mdash; the contract is
+              identical for every social provider.</p>
+          </section>
+
+        </div>
+
+        <div class="page-navigation">
+          <a href="../../pages/app-setup/branding-customization.html" class="nav-btn prev">
+            <span class="nav-label">Previous</span>
+            <span class="nav-title">Branding Customization</span>
+          </a>
+          <a href="../../pages/app-setup/ios-setup.html" class="nav-btn next">
+            <span class="nav-label">Next</span>
+            <span class="nav-title">iOS Setup Instructions</span>
+          </a>
+        </div>
+
+        <footer class="content-footer">
+          <span class="last-updated">Last updated 30/05/2026</span>
+        </footer>
+      </div>
+    </main>
+
+    <aside class="right-sidebar">
+      <div class="toc-container">
+        <div class="toc-title">ON THIS PAGE</div>
+        <ul class="toc-list">
+          <li class="toc-h2"><a href="#complete-integration" class="toc-link">Complete Firebase Integration</a></li>
+          <li class="toc-h3"><a href="#integration-step1" class="toc-link">Step 1 &mdash; Create project</a></li>
+          <li class="toc-h3"><a href="#integration-step2" class="toc-link">Step 2 &mdash; Register Android</a></li>
+          <li class="toc-h3"><a href="#integration-step3" class="toc-link">Step 3 &mdash; api_routs.dart values</a></li>
+          <li class="toc-h3"><a href="#integration-step4" class="toc-link">Step 4 &mdash; Register iOS</a></li>
+          <li class="toc-h3"><a href="#integration-step5" class="toc-link">Step 5 &mdash; Enable auth providers</a></li>
+          <li class="toc-h3"><a href="#integration-step6" class="toc-link">Step 6 &mdash; Rebuild &amp; verify</a></li>
+          <li class="toc-h2"><a href="#firebase-console-setup" class="toc-link">Firebase Console Setup</a></li>
+          <li class="toc-h2"><a href="#flutterfire-configure" class="toc-link">FlutterFire Configure</a></li>
+          <li class="toc-h2"><a href="#google-login" class="toc-link">Google Login</a></li>
+          <li class="toc-h3"><a href="#sha1-sha256" class="toc-link">SHA-1 and SHA-256 KEY</a></li>
+          <li class="toc-h2"><a href="#ios-firebase" class="toc-link">iOS Firebase Setup</a></li>
+          <li class="toc-h2"><a href="#facebook-login" class="toc-link">Facebook Login</a></li>
+          <li class="toc-h3"><a href="#hash-key" class="toc-link">To create hash key</a></li>
+          <li class="toc-h2"><a href="#api-routs-keys" class="toc-link">Place Firebase Keys in api_routs.dart</a></li>
+          <li class="toc-h2"><a href="#fcm-push" class="toc-link">Enable FCM Push Notifications</a></li>
+          <li class="toc-h3"><a href="#fcm-how-it-works" class="toc-link">How push notifications flow</a></li>
+          <li class="toc-h3"><a href="#fcm-step1" class="toc-link">Step 1 &mdash; Enable FCM</a></li>
+          <li class="toc-h3"><a href="#fcm-step2" class="toc-link">Step 2 &mdash; google-services.json</a></li>
+          <li class="toc-h3"><a href="#fcm-step3" class="toc-link">Step 3 &mdash; api_routs.dart values</a></li>
+          <li class="toc-h3"><a href="#fcm-step4" class="toc-link">Step 4 &mdash; Facebook placeholders</a></li>
+          <li class="toc-h3"><a href="#fcm-step5" class="toc-link">Step 5 &mdash; iOS Push Setup</a></li>
+          <li class="toc-h3"><a href="#fcm-step6" class="toc-link">Step 6 &mdash; Backend service account</a></li>
+          <li class="toc-h3"><a href="#fcm-step7" class="toc-link">Step 7 &mdash; Rebuild the app</a></li>
+          <li class="toc-h3"><a href="#fcm-step8" class="toc-link">Step 8 &mdash; Test end-to-end</a></li>
+          <li class="toc-h3"><a href="#fcm-payload" class="toc-link">Backend FCM payload format</a></li>
+          <li class="toc-h3"><a href="#fcm-troubleshooting" class="toc-link">Troubleshooting</a></li>
+          <li class="toc-h2"><a href="#other-social" class="toc-link">Microsoft &amp; GitHub Login</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    function copyCode(btn) {
+      const code = btn.previousElementSibling.innerText;
+      navigator.clipboard.writeText(code).then(() => {
+        btn.textContent = '✅ Copied';
+        setTimeout(() => { btn.innerHTML = '&#128203; Copy'; }, 2000);
+      });
+    }
+  </script>
+
+  <script>var DOC_BASE = '../../';</script>
+  <script src="../../assets/sidebar.js"></script>
+</body>
+
+</html>

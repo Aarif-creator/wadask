@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Key Features - WaDesk Docs</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/styles.css">
+    <link rel="icon" type="image/png" href="../assets/favicon.png">
+    <script src="../assets/sidebar.js" defer></script>
+    <script src="../assets/script.js" defer></script>
+</head>
+
+<body class="gitbook-theme">
+    <header class="site-header">
+        <div class="header-left">
+            <a href="../index.html" class="logo-container">
+                <img src="../assets/logo.png" alt="WaDesk" class="header-logo" onerror="this.style.display='none'">
+            </a>
+        </div>
+        <div class="header-center">
+            <div class="search-container">
+                <div class="search-box">
+                    <svg class="search-icon" viewBox="0 0 16 16">
+                        <path
+                            d="M11.5 7a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM16 14.5L13.5 12a6.5 6.5 0 10-1.5 1.5l2.5 2.5 1-1z" />
+                    </svg>
+                    <input type="text" id="global-search" placeholder="Search...">
+                    <span class="search-shortcut">Ctrl K</span>
+                </div>
+            </div>
+        </div>
+        <div class="header-right">
+        </div>
+    </header>
+
+    <div class="page-wrapper">
+        <aside class="sidebar"></aside>
+
+        <main class="main-content">
+            <div class="content-body">
+                <div class="content-wrapper">
+                    <h1>Key Features</h1>
+                    <p>Key features for <strong>WaDesk | AI-Powered Omnichannel, Bulk Messaging Flutter App</strong></p>
+
+                    <div class="alert warn" style="margin: 20px 0;">
+                        <strong>Additional Costs Notice:</strong> Certain features in WaDesk rely on third-party paid services including the <strong>WhatsApp gateway</strong> (Meta WhatsApp Business API, Twilio, or a compatible provider), <strong>AI providers</strong> (OpenAI, Anthropic, Gemini), and <strong>Payment Gateways</strong> (Stripe, Razorpay, PayPal, Paystack, Flutterwave). These external services are <strong>not included in the purchase price</strong> of this item and require separate accounts, subscriptions, or usage-based billing directly with the respective providers. Please review each provider&rsquo;s pricing before enabling these features.
+                    </div>
+
+                    <h2 id="workspaces">Workspaces</h2>
+                    <ul>
+                        <li><strong>Multi-workspace:</strong> Belong to more than one workspace and switch the active
+                            workspace from within the app.</li>
+                        <li><strong>Create Workspace:</strong> Set up a new workspace with name, industry, team size,
+                            and timezone.</li>
+                        <li><strong>Workspace Scoping:</strong> Every API call is scoped to the selected workspace via
+                            the <code>X-Workspace-Id</code> header so data never leaks across workspaces.</li>
+                        <li><strong>Workspace Contacts:</strong> Look up, add, edit, and delete contacts that belong to
+                            the active workspace.</li>
+                    </ul>
+
+                    <h2 id="devices">WhatsApp Devices &amp; Channels</h2>
+                    <ul>
+                        <li><strong>Multiple Connection Channels:</strong> Connect a device three ways &mdash; the
+                            official <strong>Meta WhatsApp Business API (WABA)</strong> or <strong>Twilio</strong>
+                            (with sandbox support) directly inside the app, and <strong>Unofficial (Baileys)</strong>
+                            via QR-code pairing (this flow is available only on the WaDesk web dashboard &mdash; the
+                            app opens a prompt directing you to pair Unofficial devices from the web). Once paired on
+                            the web, the device syncs into the app.</li>
+                        <li><strong>Device List:</strong> View every connected device with name, number, and live
+                            connection status.</li>
+                        <li><strong>Multi-device Support:</strong> Connect more than one device per account and switch
+                            between them.</li>
+                        <li><strong>Device Status:</strong> Real-time status check per device before sending.</li>
+                        <li><strong>Multi-channel Ready:</strong> Conversations are tagged by channel &mdash; WhatsApp,
+                            SMS, Facebook, Instagram, Telegram, Viber, WeChat, LINE, and TikTok &mdash; each with its
+                            own brand-coloured badge in the chat list (WhatsApp, Viber, WeChat, LINE, Telegram,
+                            Instagram, Facebook, and SMS all render their real platform glyph; an unknown channel
+                            falls back to a neutral badge).</li>
+                        <li><strong>Per-Channel Capabilities:</strong> The composer and per-message actions adapt to
+                            what each channel actually supports, so the app never offers a button that would always
+                            fail. For WhatsApp, capabilities also depend on the connection engine
+                            (Baileys / WABA / Twilio). Examples: <em>Templates</em> show only on WhatsApp;
+                            <em>attachments</em> are hidden on text-only SMS; <em>reactions</em> appear only on
+                            WhatsApp (Baileys/WABA) and Instagram; <em>delete-for-everyone</em> and <em>forward</em>
+                            are WhatsApp-only; <em>location</em> shows on WhatsApp, Telegram, LINE, WeChat, and Viber.
+                            A small hint line under the composer explains the active channel and its main limitation
+                            (e.g. &ldquo;SMS is text-only&rdquo;). A full WhatsApp chat shows every action, exactly as
+                            before.</li>
+                        <li><strong>Read Receipts by Channel:</strong> A blue double-tick (read/seen) is shown only for
+                            channels that report it &mdash; WhatsApp (not Twilio), Instagram, and Viber &mdash; while
+                            other channels top out at a single sent tick, never a fake read state.</li>
+                        <li><strong>Server-Verified Sends:</strong> The backend is the source of truth. If a channel
+                            rejects a message (unsupported action or a closed reply window), the message bubble shows a
+                            red failed marker with the reason returned by the server, instead of a false
+                            &ldquo;sent&rdquo;.</li>
+                        <li><strong>Pinned Queues per Device:</strong> Surface most-used broadcast queues on the home
+                            dashboard for one-tap re-send.</li>
+                    </ul>
+
+                    <h2 id="team-inbox">Team Inbox &amp; Real-Time Chat</h2>
+                    <ul>
+                        <li><strong>Unified Inbox:</strong> One screen aggregates chats, WhatsApp groups, broadcast
+                            queues, and customer groups from a single <code>/inbox</code> endpoint.</li>
+                        <li><strong>Real-Time Delivery:</strong> Live incoming messages in under a second over a
+                            Pusher / Reverb WebSocket, with automatic ~4s polling fallback so no message is missed.</li>
+                        <li><strong>Quick Send:</strong> Send a one-to-one message to any phone number with a
+                            country-code picker.</li>
+                        <li><strong>Chat Details:</strong> Open a thread, view full history, and reply inline.</li>
+                        <li><strong>Media Attachments:</strong> Send images, videos, audio, PDFs, and documents via the
+                            media picker, with in-app image, video, PDF, and audio viewers.</li>
+                        <li><strong>Message Actions:</strong> Reply, forward, pin, star, delete, and view message info
+                            from the long-press selection bar, plus emoji reactions. Which actions appear is gated by
+                            the conversation's channel (see Per-Channel Capabilities) so only actions the channel
+                            supports are offered.</li>
+                        <li><strong>AI Reply Markers:</strong> When an AI agent is assigned to a chat, its replies show
+                            the agent name with a coloured dot and an AI icon, plus an optional quality rating
+                            (&#9733; N/10) &mdash; matching the web Team Inbox.</li>
+                        <li><strong>Forward Messages:</strong> Forward one or more messages to multiple targets &mdash;
+                            chats, WhatsApp groups, queues, or customer groups.</li>
+                        <li><strong>Emoji Picker:</strong> Full emoji keyboard inside the composer.</li>
+                        <li><strong>Archive Chats:</strong> Archive or unarchive any conversation; review archived
+                            chats from the archive screen.</li>
+                    </ul>
+
+                    <h2 id="ai-agents">AI Agents</h2>
+                    <ul>
+                        <li><strong>AI-Powered Replies:</strong> Create AI agents that draft and send replies inside the
+                            team inbox. These are the same agents the web Team Inbox manages &mdash; the app delegates
+                            to the same logic, validation, and plan gating.</li>
+                        <li><strong>Many Providers, Dynamic Models:</strong> Choose from the providers your workspace has
+                            keys for &mdash; OpenAI, Anthropic, Gemini, Mistral, DeepSeek, xAI, Perplexity, Groq, Qwen,
+                            Cohere, OpenRouter and more. The provider &amp; model picker is loaded live from the backend
+                            (<code>/ai-agents/models</code>), so only usable models are shown and nothing is hardcoded.
+                            If no AI key is configured, the form tells the user to add one first.</li>
+                        <li><strong>Create From the Chat:</strong> Open the AI bottom sheet in a chat and tap
+                            <em>Add agent</em> to open a web-parity create form covering name, provider/model, tone,
+                            avatar colour, system prompt, max tokens, temperature, auto-respond, saved-reply reuse,
+                            human-handoff (keywords, max replies, low-score threshold), and optional Voice AI
+                            (voice notes / calls, provider, voice id, language, daily cap).</li>
+                        <li><strong>Assign &amp; Detach:</strong> Attach an agent to a conversation so it auto-replies,
+                            or detach it to return to manual handling.</li>
+                        <li><strong>Tone &amp; Auto-Respond:</strong> Set a reply tone, toggle auto-respond, and track
+                            how many messages each agent has sent.</li>
+                        <li><strong>Manage Agents:</strong> List, create, update, and delete workspace AI agents. A
+                            dedicated AI Agents screen lists existing agents with a create form and delete action.</li>
+                    </ul>
+
+                    <h2 id="templates">Templates &amp; Attributes</h2>
+                    <ul>
+                        <li><strong>Template Library:</strong> Create, edit, and delete reusable WhatsApp message
+                            templates.</li>
+                        <li><strong>Template Categories:</strong> Group templates by category for quick discovery.</li>
+                        <li><strong>Dynamic Attributes:</strong> Insert attribute placeholders into the message body
+                            from the Include Body sheet. <em>System attributes</em> (e.g. First Name) stay dynamic and
+                            are filled per recipient at send time. <em>Custom attributes</em> can be given a value the
+                            user types; that value is baked into the message body so it is sent as-is and persists when
+                            saved to a template. The body preview shows all inserted attributes, and editing a template
+                            re-loads its attribute list.</li>
+                        <li><strong>Template Types:</strong> Plain-Text, Text-With-Media, Media-Template, and
+                            Text-With-Location variants.</li>
+                        <li><strong>Action Buttons:</strong> Attach call-to-action buttons &mdash; <em>Visit URL</em>,
+                            <em>Call Phone</em>, and <em>Copy Code</em> &mdash; and/or <em>Quick Reply</em> buttons to a
+                            template or message. CTA and quick-reply buttons can be mixed, and each is rendered on the
+                            message bubble.</li>
+                        <li><strong>Interactive Templates:</strong> Optional carousel, poll, and list interactive
+                            payloads attached to a template for richer WhatsApp message types.</li>
+                        <li><strong>Bulk Delete:</strong> Multi-select and delete templates in one action.</li>
+                    </ul>
+
+                    <h2 id="campaigns">Bulk Campaigns &amp; Queues</h2>
+                    <ul>
+                        <li><strong>Create Campaign:</strong> Build a new campaign with a template, audience, and
+                            schedule from a single screen.</li>
+                        <li><strong>Audience Selection:</strong> Pick recipients from contacts, contact groups, or a
+                            CSV upload.</li>
+                        <li><strong>Campaign List &amp; Detail:</strong> Browse every campaign with detail view showing
+                            counts and progress.</li>
+                        <li><strong>Stop Campaign:</strong> Pause or stop a running campaign mid-broadcast.</li>
+                        <li><strong>Bulk Operations:</strong> Bulk-delete or bulk-update multiple campaigns.</li>
+                        <li><strong>Queue List:</strong> Every broadcast becomes a queue; view, rename, archive, pin,
+                            or delete queues.</li>
+                        <li><strong>Queue Details:</strong> Drill into a queue to see per-message status and progress.</li>
+                        <li><strong>Pinned Queues:</strong> Pin frequently used queues to the home screen for quick
+                            re-send.</li>
+                        <li><strong>Re-send to Existing Queue:</strong> Append messages to an existing queue without
+                            creating a new one.</li>
+                        <li><strong>Per-Queue Recipient Status:</strong> Live recipient and message status surfaced
+                            from the <code>message-status/{queueId}</code> endpoint inside the queue detail view.</li>
+                    </ul>
+
+                    <h2 id="scheduled">Scheduled Messages</h2>
+                    <ul>
+                        <li><strong>Schedule Single Message:</strong> Pick a date and time to send a quick message
+                            later.</li>
+                        <li><strong>Schedule Campaigns:</strong> Set a future send time for any bulk campaign.</li>
+                        <li><strong>Timezone Aware:</strong> Schedules respect the device timezone via
+                            flutter_timezone.</li>
+                    </ul>
+
+                    <h2 id="auto-reply">Auto-Reply &amp; Flow Builder</h2>
+                    <ul>
+                        <li><strong>Auto-Reply List:</strong> Browse, search, and filter all auto-reply rules.</li>
+                        <li><strong>Create Auto-Reply:</strong> Add new trigger-based replies with keywords and a
+                            response of type Text, Media, or Flow Builder.</li>
+                        <li><strong>Flow Builder:</strong> Pick a backend-defined flow (via the <code>getflows</code>
+                            endpoint) as the reply payload for multi-step automated responses; flows can also be
+                            used as a campaign type.</li>
+                        <li><strong>Bulk Delete:</strong> Multi-select and remove rules from the list.</li>
+                    </ul>
+
+                    <h2 id="contacts">Contacts &amp; Groups</h2>
+                    <ul>
+                        <li><strong>Contact List:</strong> Browse and search every contact synced to your device.</li>
+                        <li><strong>CSV Import &amp; Export:</strong> Pull contacts via the get-contact-csv endpoint and
+                            export to Excel for offline review.</li>
+                        <li><strong>Contact Groups:</strong> Create, edit, and delete contact groups for audience
+                            targeting.</li>
+                        <li><strong>Bulk Group Delete:</strong> Remove multiple groups in one action.</li>
+                        <li><strong>Group as Audience:</strong> Pick a whole group as the audience for a campaign.</li>
+                    </ul>
+
+                    <h2 id="wa-groups">WhatsApp Groups</h2>
+                    <ul>
+                        <li><strong>Group Manager:</strong> List, create, and leave WhatsApp groups directly from the
+                            app (available on Baileys-connected devices).</li>
+                        <li><strong>Group Info:</strong> Edit the subject and description inline, view participants, and
+                            open the group conversation.</li>
+                        <li><strong>Invite Links:</strong> Fetch and share the group invite link.</li>
+                        <li><strong>Group Chat:</strong> Send and receive messages in a group like any other
+                            conversation, with archive and mark-as-read support.</li>
+                    </ul>
+
+                    <h2 id="plans">Plans &amp; Subscriptions</h2>
+                    <ul>
+                        <li><strong>Active-Plan Gate:</strong> An active plan is required to use the app. After
+                            register or login &mdash; and on every app launch &mdash; the app checks the plan and, if
+                            none is active, routes the user to the plan page so no in-app functionality can be reached
+                            until a plan is purchased. The profile plan banner reflects the real plan (or a clear
+                            &ldquo;No active plan&rdquo; state) rather than placeholder values.</li>
+                        <li><strong>Plan Catalog:</strong> View every available plan with price, currency, and feature
+                            list.</li>
+                        <li><strong>Home Banner Plan:</strong> Featured plan banner on the home screen with deep-link
+                            into the detail page.</li>
+                        <li><strong>Plan Details:</strong> Full breakdown of monthly message limit, contacts limit,
+                            groups limit, broadcast limit, and template limit.</li>
+                        <li><strong>Coupons:</strong> Browse available coupons and apply discount codes at checkout.</li>
+                        <li><strong>Purchase History:</strong> Full order history with downloadable invoice per
+                            transaction.</li>
+                        <li><strong>Credits:</strong> Track remaining credits and usage against your active plan.</li>
+                    </ul>
+
+                    <h2 id="wallet">Wallet &amp; Credits</h2>
+                    <ul>
+                        <li><strong>Dual Balance:</strong> A wallet with both a message-credit balance and a real
+                            currency balance, showing how many messages remain at the current credits-per-message
+                            rate.</li>
+                        <li><strong>Add Money / Top-Up:</strong> Top up the wallet through the same payment gateways
+                            used for plans.</li>
+                        <li><strong>Transaction Ledger:</strong> A wallet-only history of every credit and debit,
+                            separate from plan-purchase history.</li>
+                    </ul>
+
+                    <h2 id="payments">Payment Gateways</h2>
+                    <ul>
+                        <li><strong>Stripe:</strong> Secure card payments with PaymentSheet via flutter_stripe.</li>
+                        <li><strong>Razorpay:</strong> Native Razorpay checkout via razorpay_flutter.</li>
+                        <li><strong>PayPal:</strong> Pay securely with PayPal via flutter_paypal_payment.</li>
+                        <li><strong>Paystack:</strong> Embedded Paystack popup checkout via flutter_paystack_plus.</li>
+                        <li><strong>Flutterwave:</strong> Embedded Flutterwave checkout via flutterwave_standard.</li>
+                        <li><strong>Multi-currency:</strong> Currency-aware pricing driven by the backend.</li>
+                        <li><strong>Server-Verified Orders:</strong> Every transaction is verified server-side via the
+                            create-order &amp; submit-order endpoints before a plan is activated.</li>
+                        <li><strong>Gateway-Driven Keys:</strong> Payment keys are fetched at runtime from the
+                            payment-gateway-settings endpoint &mdash; no hard-coded secrets in the app.</li>
+                    </ul>
+
+                    <h2 id="auth">Authentication &amp; Security</h2>
+                    <ul>
+                        <li><strong>Email &amp; Password:</strong> Sign-up and sign-in with strong-password validation
+                            (length, mixed case, number, symbol).</li>
+                        <li><strong>Google Sign-In:</strong> One-tap social login via Firebase + google_sign_in.</li>
+                        <li><strong>Facebook Sign-In:</strong> One-tap social login via flutter_facebook_auth.</li>
+                        <li><strong>Forgot Password:</strong> 3-step OTP recovery flow &mdash; send OTP &rarr; verify
+                            code &rarr; reset password.</li>
+                        <li><strong>Change Password:</strong> Update password from within the security settings.</li>
+                        <li><strong>Two-Factor Authentication (WhatsApp OTP):</strong> Optional 2FA where the second
+                            factor is a 6-digit code delivered over WhatsApp. Enable/disable is confirmed with the
+                            account password, and enabling requires a mobile number on the profile (the app prompts the
+                            user to add one otherwise). When 2FA is on, login collects email + password, then a
+                            WhatsApp OTP that completes sign-in.</li>
+                        <li><strong>Passcode Lock:</strong> Set and verify an in-app passcode for an extra security
+                            layer on launch.</li>
+                        <li><strong>Persistent Session:</strong> Automatic re-login on launch via
+                            flutter_secure_storage (Android Keystore / iOS Keychain) and a clean logout across every
+                            connected provider.</li>
+                    </ul>
+
+                    <h2 id="notifications">Notifications &amp; Affiliate</h2>
+                    <ul>
+                        <li><strong>Push Notifications:</strong> Firebase Cloud Messaging delivers incoming chats even
+                            when the app is closed.</li>
+                        <li><strong>Rich Notifications:</strong> Push notifications include the sender name and
+                            message preview for a chat-style feel.</li>
+                        <li><strong>Notification Center:</strong> All in-app alerts in one screen with mark-as-read
+                            and mark-all-read.</li>
+                        <li><strong>Per-Notification Actions:</strong> Mark a single notification as read or clear
+                            them all.</li>
+                        <li><strong>Affiliate Code:</strong> Built-in referral code surface (via the
+                            <code>affiliate/code</code> endpoint) that users can share to refer new sign-ups.</li>
+                    </ul>
+
+                    <h2 id="backup">Backup &amp; Restore</h2>
+                    <ul>
+                        <li><strong>Google Drive Backup:</strong> Back up your chats to a private, app-scoped Google
+                            Drive folder that stays hidden from the user's Drive and doesn't count against their
+                            quota.</li>
+                        <li><strong>Scheduled Backups:</strong> Choose a frequency &mdash; Off, Daily, Weekly, or
+                            Monthly &mdash; with an optional Wi-Fi-only toggle.</li>
+                        <li><strong>Manual Backup:</strong> Trigger a backup on demand for all chats or a date range
+                            (last 7 days, last 30 days, or custom).</li>
+                        <li><strong>Restore:</strong> Restore from any backup on a new device or roll back to an older
+                            one, with size and last-backup status shown for each.</li>
+                        <li><strong>Compressed &amp; Encrypted:</strong> Backups are gzip-compressed and taken from the
+                            encrypted local database.</li>
+                    </ul>
+
+                    <h2 id="offline">Offline &amp; Performance</h2>
+                    <ul>
+                        <li><strong>Encrypted Local Cache:</strong> Chats, contacts, templates, queues, and more are
+                            cached in a local SQLite database encrypted with SQLCipher (AES-256).</li>
+                        <li><strong>Instant Paint:</strong> Screens load from the local cache first, then refresh from
+                            the server, so lists appear immediately even on a slow connection.</li>
+                        <li><strong>Offline-First:</strong> Recently synced conversations and data remain readable
+                            without a network connection.</li>
+                        <li><strong>Skeleton Loaders:</strong> Smooth shimmer placeholders while fresh data loads.</li>
+                    </ul>
+
+                    <h2 id="cms">Built-in CMS (Blog, FAQ, Pages)</h2>
+                    <ul>
+                        <li><strong>Blog Feed:</strong> Browse blog posts loaded from the web backend with detail
+                            pages.</li>
+                        <li><strong>FAQ:</strong> Searchable list of frequently asked questions.</li>
+                        <li><strong>Pages:</strong> Dynamic pages (Terms, Privacy, About, etc.) loaded from the
+                            backend &mdash; editable without an app update.</li>
+                        <li><strong>Rich HTML Rendering:</strong> Powered by flutter_widget_from_html for clean,
+                            mobile-friendly long-form content.</li>
+                    </ul>
+
+                    <h2 id="profile-settings">Profile &amp; Settings</h2>
+                    <ul>
+                        <li><strong>User Profile:</strong> View and edit your name, avatar, country, and contact
+                            info.</li>
+                        <li><strong>User Account Tabs:</strong> General, Privacy &amp; Security, Notifications, and
+                            Billing History &mdash; all in one screen.</li>
+                        <li><strong>Privacy &amp; Security:</strong> Manage passcode, 2FA, password, and account
+                            controls.</li>
+                        <li><strong>Theme Switcher:</strong> Light, dark, and system modes &mdash; persisted across
+                            launches.</li>
+                        <li><strong>Language Switcher:</strong> 7 supported locales &mdash; English, Chinese (Mandarin),
+                            Hindi, Spanish, French, Arabic, and Portuguese &mdash; persisted across launches.</li>
+                    </ul>
+
+                    <h2 id="app-experience">App Experience</h2>
+                    <ul>
+                        <li><strong>Splash &amp; Onboarding:</strong> Polished first-run experience with a clean splash
+                            screen.</li>
+                        <li><strong>Edge-to-Edge UI:</strong> Modern transparent system bars for a full-screen feel.</li>
+                        <li><strong>Skeleton Loaders:</strong> Smooth shimmer placeholders while data loads via
+                            skeletonizer.</li>
+                        <li><strong>Drawer &amp; Bottom Nav:</strong> Side drawer plus a 4-tab bottom navigation for
+                            fast access to Chats, Home, Templates, and Settings.</li>
+                        <li><strong>Geolocation:</strong> Optional location share for location-based templates.</li>
+                        <li><strong>Share &amp; Open Files:</strong> Share content out via share_plus and open files
+                            with the system viewer.</li>
+                        <li><strong>Legal Pages:</strong> Built-in privacy policy and terms links from the CMS.</li>
+                        <li><strong>Built with Flutter:</strong> Single codebase for Android and iOS.</li>
+                    </ul>
+
+                </div>
+
+                <div class="page-navigation">
+                    <a href="../pages/introduction.html" class="nav-btn prev"><span
+                            class="nav-label">Previous</span><span class="nav-title">Introduction</span></a>
+                    <a href="../pages/installation/flutter-installation.html" class="nav-btn next"><span
+                            class="nav-label">Next</span><span class="nav-title">Flutter Installation</span></a>
+                </div>
+
+                <footer class="content-footer">
+                    <span class="last-updated">Last updated 04/06/2026</span>
+                </footer>
+            </div>
+        </main>
+
+        <aside class="right-sidebar">
+            <div class="toc-container">
+                <div class="toc-title">ON THIS PAGE</div>
+                <ul class="toc-list">
+                    <li class="toc-h2"><a href="#workspaces" class="toc-link">Workspaces</a></li>
+                    <li class="toc-h2"><a href="#devices" class="toc-link">WhatsApp Devices &amp; Channels</a></li>
+                    <li class="toc-h2"><a href="#team-inbox" class="toc-link">Team Inbox &amp; Real-Time Chat</a></li>
+                    <li class="toc-h2"><a href="#ai-agents" class="toc-link">AI Agents</a></li>
+                    <li class="toc-h2"><a href="#templates" class="toc-link">Templates &amp; Attributes</a></li>
+                    <li class="toc-h2"><a href="#campaigns" class="toc-link">Bulk Campaigns &amp; Queues</a></li>
+                    <li class="toc-h2"><a href="#scheduled" class="toc-link">Scheduled Messages</a></li>
+                    <li class="toc-h2"><a href="#auto-reply" class="toc-link">Auto-Reply &amp; Flows</a></li>
+                    <li class="toc-h2"><a href="#contacts" class="toc-link">Contacts &amp; Groups</a></li>
+                    <li class="toc-h2"><a href="#wa-groups" class="toc-link">WhatsApp Groups</a></li>
+                    <li class="toc-h2"><a href="#plans" class="toc-link">Plans &amp; Subscriptions</a></li>
+                    <li class="toc-h2"><a href="#wallet" class="toc-link">Wallet &amp; Credits</a></li>
+                    <li class="toc-h2"><a href="#payments" class="toc-link">Payment Gateways</a></li>
+                    <li class="toc-h2"><a href="#auth" class="toc-link">Authentication &amp; Security</a></li>
+                    <li class="toc-h2"><a href="#notifications" class="toc-link">Notifications &amp; Affiliate</a></li>
+                    <li class="toc-h2"><a href="#backup" class="toc-link">Backup &amp; Restore</a></li>
+                    <li class="toc-h2"><a href="#offline" class="toc-link">Offline &amp; Performance</a></li>
+                    <li class="toc-h2"><a href="#cms" class="toc-link">Built-in CMS</a></li>
+                    <li class="toc-h2"><a href="#profile-settings" class="toc-link">Profile &amp; Settings</a></li>
+                    <li class="toc-h2"><a href="#app-experience" class="toc-link">App Experience</a></li>
+                </ul>
+            </div>
+        </aside>
+    </div>
+</body>
+
+</html>

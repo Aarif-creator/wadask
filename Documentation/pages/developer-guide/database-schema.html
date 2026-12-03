@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Database Schema - WaDesk Docs</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/styles.css" />
+  <link rel="icon" type="image/png" href="../../assets/favicon.png" />
+  <script src="../../assets/script.js" defer></script>
+  <style>
+    table.ref { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 13.5px; }
+    table.ref th, table.ref td { border: 1px solid #e1e4e8; padding: 7px 10px; text-align: left; vertical-align: top; }
+    table.ref th { background: #f6f8fa; }
+  </style>
+</head>
+
+<body class="gitbook-theme">
+  <header class="site-header">
+    <div class="header-left">
+      <a href="../../index.html" class="logo-container">
+        <img src="../../assets/logo.png" alt="WaDesk" class="header-logo" onerror="this.style.display='none'" />
+      </a>
+    </div>
+    <div class="header-center">
+      <div class="search-container">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 16 16">
+            <path d="M11.5 7a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM16 14.5L13.5 12a6.5 6.5 0 10-1.5 1.5l2.5 2.5 1-1z" />
+          </svg>
+          <input type="text" id="global-search" placeholder="Search..." />
+          <span class="search-shortcut">Ctrl K</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-right"></div>
+  </header>
+
+  <div class="page-wrapper">
+    <aside class="sidebar"></aside>
+
+    <main class="main-content">
+      <div class="content-body">
+        <div class="content-wrapper">
+
+          <h1>Database Schema</h1>
+          <p>WaDesk keeps a <strong>local, encrypted SQLite cache</strong> (<code>wa_desk.db</code>) so screens paint instantly and work offline. The authoritative database lives in the <strong>web backend</strong>; the tables below describe the on-device cache defined in <code>lib/service/db/schema.dart</code> and read/written through DAOs in <code>lib/service/db/</code>.</p>
+
+          <div class="alert info" style="margin:16px 0;"><strong>Encryption:</strong> the cache is encrypted at rest with SQLCipher (AES-256) via <code>sqflite_sqlcipher</code>; the passphrase is stored in <code>flutter_secure_storage</code>. Every table also keeps a <code>raw_json</code> column holding the original API row, so new backend fields survive without a re-sync.</p></div>
+
+          <section class="mb-12">
+            <h2 id="tables">Cache Tables</h2>
+            <table class="ref">
+              <tr><th>Table</th><th>Holds</th><th>Key columns</th></tr>
+              <tr><td><code>messages</code></td><td>Every chat bubble (1:1 / group / queue)</td><td>id, chat_id, conversation_id, direction, body, media_*, status, reaction, pinned, starred, sent_at</td></tr>
+              <tr><td><code>conversations</code></td><td>Chat-list rows (1:1 &amp; groups)</td><td>id, workspace_id, raw_jid, title, preview, is_group, unread_count, last_message_ts, assignee_agent_id</td></tr>
+              <tr><td><code>queues</code></td><td>Broadcast lists</td><td>id (TEXT), title, status, is_pinned, is_archived, total_recipients, sent_count, failed_count</td></tr>
+              <tr><td><code>wa_groups</code></td><td>WhatsApp group metadata</td><td>jid, subject, participants_count, announce_only, creation</td></tr>
+              <tr><td><code>contact_groups</code></td><td>Customer segments</td><td>id, workspace_id, name, numbers_count</td></tr>
+              <tr><td><code>contacts</code></td><td>Device address book (10k+ rows)</td><td>PK (device_id, number), name, pushname, email, photo, wa_business</td></tr>
+              <tr><td><code>templates</code></td><td>Message templates</td><td>id, template_name, header, template_body, footer, category, attachment_*, buttons_json, carousel_json</td></tr>
+              <tr><td><code>attributes</code></td><td>Dynamic placeholders (e.g. {{first_name}})</td><td>PK (workspace_id, key), name, is_system, default_value</td></tr>
+              <tr><td><code>auto_replies</code></td><td>Trigger-based auto-replies</td><td>id, trigger_keyword, match_type, response_body, flow_id, is_active</td></tr>
+              <tr><td><code>notifications</code></td><td>In-app notification center</td><td>id, title, body, type, read_at, created_at</td></tr>
+              <tr><td><code>queue_messages</code></td><td>Per-recipient broadcast rows</td><td>id, queue_id, to_number, contact_name, status, wa_message_id, sent/delivered/read_at</td></tr>
+              <tr><td><code>ai_agents</code></td><td>Workspace AI agents</td><td>id, name, provider, model, system_prompt, tone, auto_respond, messages_sent</td></tr>
+              <tr><td><code>media_files</code></td><td>Downloaded media cache</td><td>PK remote_url, local_path, size_bytes, mime_type, downloaded_at</td></tr>
+              <tr><td><code>schema_meta</code></td><td>Internal key/value (schema version, sync cursors)</td><td>PK key, value</td></tr>
+            </table>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="indexes">Indexes &amp; Query Patterns</h2>
+            <p>Indexes are chosen for the real query patterns:</p>
+            <ul style="margin-left: 20px; line-height: 1.8;">
+              <li>messages by <code>chat_id + sent_at DESC</code> &rarr; chat-detail scroll</li>
+              <li>conversations by <code>workspace_id + last_message_ts DESC</code> &rarr; chat list</li>
+              <li>contacts by <code>workspace_id + device_id</code>, by <code>number</code> (dedupe), and by <code>name COLLATE NOCASE</code> (fast local search)</li>
+            </ul>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="migrations">Versioning &amp; Migrations</h2>
+            <p>The schema version is <code>kDatabaseVersion</code> in <code>schema.dart</code>. <code>AppDatabase._onUpgrade</code> applies the delta (ALTER / CREATE TABLE) when the number is bumped. See <code>sqlite_migration.dart</code> for the migration runner and <code>db_key_manager.dart</code> / <code>db_password_manager.dart</code> for key handling.</p>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="backup">Backup &amp; Restore</h2>
+            <p>The whole encrypted DB (or a date range of it) is gzip-compressed and uploaded to an app-scoped Google Drive folder by <code>lib/service/backup/</code>. See <a href="third-party-integration.html">Third-Party Integration</a> and the <a href="annotated-diagrams.html">Flow Diagrams</a>.</p>
+          </section>
+
+        </div>
+
+        <div class="page-navigation">
+          <a href="../../pages/api/overview.html" class="nav-btn prev">
+            <span class="nav-label">Previous</span>
+            <span class="nav-title">API &amp; Data Reference</span>
+          </a>
+          <a href="../../pages/developer-guide/technical-reference.html" class="nav-btn next">
+            <span class="nav-label">Next</span>
+            <span class="nav-title">Technical Reference</span>
+          </a>
+        </div>
+
+        <footer class="content-footer">
+          <span class="last-updated">Last updated 25/08/2026</span>
+        </footer>
+      </div>
+    </main>
+
+    <aside class="right-sidebar">
+      <div class="toc-container">
+        <div class="toc-title">ON THIS PAGE</div>
+        <ul class="toc-list">
+          <li class="toc-h2"><a href="#tables" class="toc-link">Cache Tables</a></li>
+          <li class="toc-h2"><a href="#indexes" class="toc-link">Indexes</a></li>
+          <li class="toc-h2"><a href="#migrations" class="toc-link">Versioning &amp; Migrations</a></li>
+          <li class="toc-h2"><a href="#backup" class="toc-link">Backup &amp; Restore</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <script>var DOC_BASE = '../../';</script>
+  <script src="../../assets/sidebar.js"></script>
+</body>
+
+</html>

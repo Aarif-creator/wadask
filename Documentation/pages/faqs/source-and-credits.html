@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Source And Credits - WaDesk Docs</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/styles.css">
+    <link rel="icon" type="image/png" href="../../assets/favicon.png">
+    <script src="../../assets/sidebar.js" defer></script>
+    <script src="../../assets/script.js" defer></script>
+</head>
+
+<body class="gitbook-theme">
+    <header class="site-header">
+        <div class="header-left">
+            <a href="../../index.html" class="logo-container">
+                <img src="../../assets/logo.png" alt="WaDesk" class="header-logo"
+                    onerror="this.style.display='none'">
+            </a>
+        </div>
+        <div class="header-center">
+            <div class="search-container">
+                <div class="search-box">
+                    <svg class="search-icon" viewBox="0 0 16 16">
+                        <path
+                            d="M11.5 7a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM16 14.5L13.5 12a6.5 6.5 0 10-1.5 1.5l2.5 2.5 1-1z" />
+                    </svg>
+                    <input type="text" id="global-search" placeholder="Search...">
+                    <span class="search-shortcut">Ctrl K</span>
+                </div>
+            </div>
+        </div>
+        <div class="header-right">
+        </div>
+    </header>
+
+    <div class="page-wrapper">
+        <aside class="sidebar"></aside>
+
+        <main class="main-content">
+            <div class="content-body">
+                <div class="content-wrapper">
+                    <h1>Source And Credits</h1>
+
+                    <p>Thanks to the following creators and communities for the resources, libraries, and tools that
+                        make WaDesk possible.</p>
+
+                    <p><strong>Framework &amp; Language</strong></p>
+                    <ul>
+                        <li><a href="https://flutter.dev/"><strong>Flutter</strong></a> &ndash; Google&rsquo;s UI toolkit for building natively compiled applications.</li>
+                        <li><a href="https://dart.dev/"><strong>Dart</strong></a> &ndash; The client-optimized language used by Flutter.</li>
+                    </ul>
+
+                    <p><strong>State Management</strong></p>
+                    <ul>
+                        <li><a href="https://pub.dev/packages/provider"><strong>provider</strong></a> &ndash; ChangeNotifier-based state management used across the app.</li>
+                    </ul>
+
+                    <p><strong>HTTP &amp; Networking</strong></p>
+                    <ul>
+                        <li><a href="https://pub.dev/packages/http"><strong>http</strong></a> &ndash; Composable, multi-platform Dart HTTP client used by every API service.</li>
+                        <li><a href="https://pub.dev/packages/http_parser"><strong>http_parser</strong></a> &ndash; MIME/content-type parsing helpers.</li>
+                        <li><a href="https://pub.dev/packages/dio"><strong>dio</strong></a> &ndash; Powerful HTTP client for advanced download flows.</li>
+                    </ul>
+
+                    <p><strong>Storage &amp; Persistence</strong></p>
+                    <ul>
+                        <li><a href="https://pub.dev/packages/shared_preferences"><strong>shared_preferences</strong></a> &ndash; Persistent key-value storage for theme, locale, and non-sensitive prefs.</li>
+                        <li><a href="https://pub.dev/packages/flutter_secure_storage"><strong>flutter_secure_storage</strong></a> &ndash; Encrypted storage for auth tokens (Android Keystore / iOS Keychain).</li>
+                        <li><a href="https://pub.dev/packages/sqflite_sqlcipher"><strong>sqflite_sqlcipher</strong></a> &ndash; AES-256 encrypted SQLite database for offline chat/contact cache.</li>
+                        <li><a href="https://pub.dev/packages/path"><strong>path</strong></a> &ndash; Cross-platform file path manipulation.</li>
+                        <li><a href="https://pub.dev/packages/path_provider"><strong>path_provider</strong></a> &ndash; Access to platform-specific document / cache directories.</li>
+                    </ul>
+
+                    <p><strong>Firebase &amp; Push Notifications</strong></p>
+                    <ul>
+                        <li><a href="https://pub.dev/packages/firebase_core"><strong>firebase_core</strong></a> &ndash; Firebase SDK initialization.</li>
+                        <li><a href="https://pub.dev/packages/firebase_auth"><strong>firebase_auth</strong></a> &ndash; Firebase Authentication.</li>
+                        <li><a href="https://pub.dev/packages/firebase_messaging"><strong>firebase_messaging</strong></a> &ndash; Firebase Cloud Messaging (FCM) push notifications.</li>
+                        <li><a href="https://pub.dev/packages/flutter_local_notifications"><strong>flutter_local_notifications</strong></a> &ndash; Local notification rendering for foreground FCM payloads.</li>
+                    </ul>
+
+                    <p><strong>Social Login</strong></p>
+                    <ul>
+                        <li><a href="https://pub.dev/packages/google_sign_in"><strong>google_sign_in</strong></a> &ndash; Google account sign-in.</li>
+                        <li><a href="https://pub.dev/packages/flutter_facebook_auth"><strong>flutter_facebook_auth</strong></a> &ndash; Facebook account sign-in.</li>
+                    </ul>
+
+                    <p><strong>Real-Time (Chat)</strong></p>
+                    <ul>
+                        <li><a href="https://pub.dev/packages/pusher_channels_flutter"><strong>pusher_channels_flutter</strong></a> &ndash; Pusher / Reverb WebSocket client for live incoming messages.</li>
+                    </ul>
+
+                    <p><strong>UI &amp; Rendering</strong></p>
+                    <ul>
+                        <li><a href="https://pub.dev/packages/cupertino_icons"><strong>cupertino_icons</strong></a> &ndash; iOS-style icon set.</li>
+                        <li><a href="https://pub.dev/packages/font_awesome_flutter"><strong>font_awesome_flutter</strong></a> &ndash; Font Awesome brand icons used for channel badges.</li>
+                        <li><a href="https://pub.dev/packages/flutter_svg"><strong>flutter_svg</strong></a> &ndash; SVG asset rendering.</li>
+                        <li><a href="https://pub.dev/packages/flutter_widget_from_html"><strong>flutter_widget_from_html</strong></a> &ndash; HTML rendering for blog posts, terms, privacy, and CMS pages.</li>
+                        <li><a href="https://pub.dev/packages/skeletonizer"><strong>skeletonizer</strong></a> &ndash; Shimmer skeleton loaders while data is fetching.</li>
+                        <li><a href="https://pub.dev/packages/dotted_border"><strong>dotted_border</strong></a> &ndash; Dotted/dashed borders around drop-target UI.</li>
+                        <li><a href="https://pub.dev/packages/photo_view"><strong>photo_view</strong></a> &ndash; Pinch-to-zoom image viewer.</li>
+                        <li><a href="https://pub.dev/packages/extended_text_field"><strong>extended_text_field</strong></a> &ndash; Enhanced text field with inline attribute chips.</li>
+                        <li><a href="https://pub.dev/packages/emoji_picker_flutter"><strong>emoji_picker_flutter</strong></a> &ndash; Emoji keyboard inside the message composer.</li>
+                    </ul>
+
+                    <p><strong>Media, Files &amp; Viewers</strong></p>
+                    <ul>
+                        <li><a href="https://pub.dev/packages/image_picker"><strong>image_picker</strong></a> &ndash; Pick images/videos from camera or gallery.</li>
+                        <li><a href="https://pub.dev/packages/file_picker"><strong>file_picker</strong></a> &ndash; Pick any file for attachments and CSV imports.</li>
+                        <li><a href="https://pub.dev/packages/video_player"><strong>video_player</strong></a> &ndash; In-app video playback.</li>
+                        <li><a href="https://pub.dev/packages/just_audio"><strong>just_audio</strong></a> &ndash; Audio playback for voice notes.</li>
+                        <li><a href="https://pub.dev/packages/audioplayers"><strong>audioplayers</strong></a> &ndash; Cross-platform audio playback for notification sounds and previews.</li>
+                        <li><a href="https://pub.dev/packages/flutter_pdfview"><strong>flutter_pdfview</strong></a> &ndash; In-app PDF viewer.</li>
+                        <li><a href="https://pub.dev/packages/open_file"><strong>open_file</strong></a> &ndash; Open a downloaded file with the OS default viewer.</li>
+                        <li><a href="https://pub.dev/packages/share_plus"><strong>share_plus</strong></a> &ndash; Share content out to other apps.</li>
+                        <li><a href="https://pub.dev/packages/media_manager"><strong>media_manager</strong></a> &ndash; Local media library access.</li>
+                    </ul>
+
+                    <p><strong>Import / Export</strong></p>
+                    <ul>
+                        <li><a href="https://pub.dev/packages/excel"><strong>excel</strong></a> &ndash; Read XLSX contact lists for bulk import.</li>
+                        <li><a href="https://pub.dev/packages/syncfusion_flutter_xlsio"><strong>syncfusion_flutter_xlsio</strong></a> &ndash; Export contacts / campaign reports to XLSX.</li>
+                        <li><a href="https://pub.dev/packages/archive"><strong>archive</strong></a> &ndash; Zip / gzip helpers used by the Google Drive backup pipeline.</li>
+                    </ul>
+
+                    <p><strong>Payment Gateways</strong></p>
+                    <ul>
+                        <li><a href="https://pub.dev/packages/flutter_stripe"><strong>flutter_stripe</strong></a> &ndash; Stripe PaymentSheet integration.</li>
+                        <li><a href="https://pub.dev/packages/razorpay_flutter"><strong>razorpay_flutter</strong></a> &ndash; Razorpay native checkout.</li>
+                        <li><a href="https://pub.dev/packages/flutterwave_standard"><strong>flutterwave_standard</strong></a> &ndash; Flutterwave embedded checkout.</li>
+                        <li><a href="https://pub.dev/packages/flutter_paystack_plus"><strong>flutter_paystack_plus</strong></a> &ndash; Paystack embedded popup.</li>
+                        <li><a href="https://pub.dev/packages/flutter_paypal_payment"><strong>flutter_paypal_payment</strong></a> &ndash; PayPal embedded approval URL flow.</li>
+                    </ul>
+
+                    <p><strong>Google Drive Backup</strong></p>
+                    <ul>
+                        <li><a href="https://pub.dev/packages/googleapis"><strong>googleapis</strong></a> &ndash; Google Drive v3 API client used to upload encrypted backups.</li>
+                        <li><a href="https://pub.dev/packages/googleapis_auth"><strong>googleapis_auth</strong></a> &ndash; OAuth flow for the Drive scope.</li>
+                    </ul>
+
+                    <p><strong>Localization &amp; Timezone</strong></p>
+                    <ul>
+                        <li><a href="https://pub.dev/packages/intl"><strong>intl</strong></a> &ndash; Internationalization + date/number formatting.</li>
+                        <li><a href="https://pub.dev/packages/flutter_localizations"><strong>flutter_localizations</strong></a> &ndash; Localization delegates for Material / Cupertino / Widgets.</li>
+                        <li><a href="https://pub.dev/packages/flutter_timezone"><strong>flutter_timezone</strong></a> &ndash; Read the device timezone for scheduled sends.</li>
+                        <li><a href="https://pub.dev/packages/timezone"><strong>timezone</strong></a> &ndash; IANA timezone database for scheduling logic.</li>
+                    </ul>
+
+                    <p><strong>Location &amp; Address</strong></p>
+                    <ul>
+                        <li><a href="https://pub.dev/packages/geolocator"><strong>geolocator</strong></a> &ndash; Read the device coordinates for location messages.</li>
+                        <li><a href="https://pub.dev/packages/geocoding"><strong>geocoding</strong></a> &ndash; Reverse-geocode lat/lng to a human-readable address.</li>
+                        <li><a href="https://pub.dev/packages/country_code_picker"><strong>country_code_picker</strong></a> &ndash; Phone-number country-code picker widget.</li>
+                        <li><a href="https://pub.dev/packages/country_codes"><strong>country_codes</strong></a> &ndash; ISO country code lookup helpers.</li>
+                    </ul>
+
+                    <p><strong>System &amp; Utilities</strong></p>
+                    <ul>
+                        <li><a href="https://pub.dev/packages/permission_handler"><strong>permission_handler</strong></a> &ndash; Runtime permission requests (camera, contacts, location, notifications).</li>
+                        <li><a href="https://pub.dev/packages/device_info_plus"><strong>device_info_plus</strong></a> &ndash; Read platform / OS / device metadata.</li>
+                        <li><a href="https://pub.dev/packages/url_launcher"><strong>url_launcher</strong></a> &ndash; Open external URLs (PayPal approval, terms, invite links).</li>
+                        <li><a href="https://pub.dev/packages/uuid"><strong>uuid</strong></a> &ndash; Generate v4 UUIDs for local ids.</li>
+                        <li><a href="https://pub.dev/packages/crypto"><strong>crypto</strong></a> &ndash; Hashing helpers (SHA-256 for signature verification).</li>
+                        <li><a href="https://pub.dev/packages/webview_flutter"><strong>webview_flutter</strong></a> &ndash; Native WebView used for embedded checkout flows.</li>
+                    </ul>
+
+                    <p><strong>External APIs &amp; Services</strong></p>
+                    <ul>
+                        <li><a href="https://stripe.com/"><strong>Stripe</strong></a> &ndash; Card payments (only publishable key on client &mdash; PaymentIntent created server-side).</li>
+                        <li><a href="https://razorpay.com/"><strong>Razorpay</strong></a> &ndash; India payments (only key_id on client &mdash; order created server-side).</li>
+                        <li><a href="https://www.paypal.com/"><strong>PayPal</strong></a> &ndash; Global online payments.</li>
+                        <li><a href="https://paystack.com/"><strong>Paystack</strong></a> &ndash; Payments for Africa.</li>
+                        <li><a href="https://flutterwave.com/"><strong>Flutterwave</strong></a> &ndash; Payment infrastructure for Africa and beyond.</li>
+                        <li><a href="https://firebase.google.com/"><strong>Firebase</strong></a> &ndash; Core + Auth + Messaging + Google Sign-In backend.</li>
+                        <li><a href="https://developers.facebook.com/"><strong>Facebook for Developers</strong></a> &ndash; Facebook login provider.</li>
+                        <li><a href="https://developers.facebook.com/docs/whatsapp/cloud-api"><strong>Meta WhatsApp Business API</strong></a> &ndash; Official WhatsApp Cloud API for WABA-connected devices.</li>
+                        <li><a href="https://www.twilio.com/whatsapp"><strong>Twilio WhatsApp API</strong></a> &ndash; Twilio-connected devices &amp; sandbox.</li>
+                        <li><a href="https://openai.com/"><strong>OpenAI</strong></a> &ndash; AI Agent provider (GPT models).</li>
+                        <li><a href="https://www.anthropic.com/"><strong>Anthropic</strong></a> &ndash; AI Agent provider (Claude models).</li>
+                        <li><a href="https://ai.google.dev/"><strong>Google Gemini</strong></a> &ndash; AI Agent provider (Gemini models).</li>
+                        <li><a href="https://pusher.com/">Pusher</a> / <a href="https://reverb.laravel.com/"><strong>Reverb</strong></a> &ndash; WebSocket layer for real-time chat.</li>
+                    </ul>
+
+                </div>
+
+                <div class="page-navigation">
+                </div>
+
+                <footer class="content-footer">
+                    <span class="last-updated">Last updated 30/05/2026</span>
+                </footer>
+            </div>
+        </main>
+
+        <aside class="right-sidebar">
+
+        </aside>
+    </div>
+</body>
+
+</html>

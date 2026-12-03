@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flutter Installation - WaDesk Docs</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/styles.css" />
+  <link rel="icon" type="image/png" href="../../assets/favicon.png" />
+  <script src="../../assets/script.js" defer></script>
+  <style>
+    /* Scoped image / lightbox helpers (not in the shared styles.css) */
+    .clickable-image { cursor: pointer; transition: opacity 0.3s; }
+    .clickable-image:hover { opacity: 0.85; }
+    .lightbox { display: none; position: fixed; z-index: 9999; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.9); justify-content: center; align-items: center; }
+    .lightbox.active { display: flex; }
+    .lightbox-content { max-width: 90%; max-height: 90%; object-fit: contain; }
+    .lightbox-close { position: absolute; top: 20px; right: 30px; color: #fff; font-size: 40px; font-weight: bold; cursor: pointer; background: none; border: none; transition: color 0.3s; }
+    .lightbox-close:hover { color: #bbb; }
+    .shot { background: #f6f8fa; border: 1px solid #e1e4e8; border-radius: 8px; padding: 8px; margin: 16px 0; }
+    .shot img { display: block; width: 100%; height: auto; border-radius: 4px; }
+  </style>
+</head>
+
+<body class="gitbook-theme">
+  <header class="site-header">
+    <div class="header-left">
+      <a href="../../index.html" class="logo-container">
+        <img src="../../assets/logo.png" alt="WaDesk" class="header-logo" onerror="this.style.display='none'" />
+      </a>
+    </div>
+    <div class="header-center">
+      <div class="search-container">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 16 16">
+            <path d="M11.5 7a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM16 14.5L13.5 12a6.5 6.5 0 10-1.5 1.5l2.5 2.5 1-1z" />
+          </svg>
+          <input type="text" id="global-search" placeholder="Search..." />
+          <span class="search-shortcut">Ctrl K</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-right"></div>
+  </header>
+
+  <div class="page-wrapper">
+    <aside class="sidebar"></aside>
+
+    <main class="main-content">
+      <div class="content-body">
+        <div class="content-wrapper">
+
+          <h1>Flutter Installation</h1>
+          <p>
+            This page provides complete step-by-step instructions for installing the Flutter SDK on your
+            machine to build and run the <strong>WaDesk | AI-Powered Omnichannel, Bulk Messaging Flutter App</strong>. Follow each section in order for the smoothest setup experience.
+          </p>
+
+          <!-- Required Versions -->
+          <section class="mb-12">
+            <h2 id="required-versions">Required Flutter Version</h2>
+            <p>
+              WaDesk is built and tested with the following versions. Using different versions may cause
+              build errors or unexpected behavior:
+            </p>
+            <ul style="margin-left: 20px; line-height: 1.8;">
+              <li><strong>Dart SDK constraint (from <code>pubspec.yaml</code>):</strong> <code>'&gt;=3.3.0 &lt;4.0.0'</code> &mdash; this is the authoritative requirement.</li>
+              <li><strong>Minimum Flutter SDK:</strong> 3.19.0 (the release that bundles Dart 3.3.0). Any newer stable 3.x also works.</li>
+              <li><strong>Recommended / known-good:</strong> Flutter 3.44.4 (stable) with Dart 3.12.2 and DevTools 2.57.0.</li>
+              <li><strong>App version:</strong> 1.0.0 (versionCode 1).</li>
+            </ul>
+            <div class="alert info" style="margin-top: 12px;">
+              <strong>Note:</strong> You can verify your installed versions by running <code>flutter --version</code> in your terminal after installation.
+            </div>
+          </section>
+
+          <!-- Download Flutter SDK -->
+          <section class="mb-12">
+            <h2 id="download-flutter-sdk">Step 1: Download the Flutter SDK</h2>
+            <p>Visit the official Flutter installation page and download the SDK appropriate for your operating system:</p>
+            <ul style="margin-left: 20px; line-height: 1.8;">
+              <li><strong>Windows:</strong> Download the Flutter SDK zip file</li>
+              <li><strong>macOS:</strong> Download for Intel or Apple Silicon</li>
+              <li><strong>Linux:</strong> Download the tar.xz archive</li>
+            </ul>
+            <p style="margin-top: 12px;">Official download page:
+              <a href="https://docs.flutter.dev/get-started/install" target="_blank">https://docs.flutter.dev/get-started/install</a>
+            </p>
+            <div class="shot"><img src="../../assets/screenshots/install-01-platform.png" alt="Flutter install page - choose your platform" class="clickable-image" onclick="openLightbox(this.src)"></div>
+          </section>
+
+          <!-- Extract SDK -->
+          <section class="mb-12">
+            <h2 id="extract-sdk">Step 2: Extract the Flutter SDK</h2>
+            <p>Once downloaded, extract the archive to a location on your computer. Choose a path without spaces or special characters:</p>
+            <pre><code># Windows (recommended location)
+C:\src\flutter
+
+# macOS / Linux (recommended location)
+~/development/flutter</code></pre>
+            <div class="alert warn" style="margin-top: 12px;">
+              <strong>Important:</strong> Do NOT install Flutter in directories that require elevated privileges (like <code>C:\Program Files\</code>). Use a user-accessible folder.
+            </div>
+            <p style="margin-top: 12px;">After extracting, the <code>flutter</code> folder contains a <code>bin</code> directory (with <code>flutter</code> and <code>dart</code> inside) — this is the folder you add to your PATH in the next step:</p>
+            <div class="shot"><img src="../../assets/screenshots/install-02-bin.png" alt="Extracted flutter bin folder contents" class="clickable-image" onclick="openLightbox(this.src)"></div>
+          </section>
+
+          <!-- Add to PATH -->
+          <section class="mb-12">
+            <h2 id="add-to-path">Step 3: Add Flutter to System PATH</h2>
+            <p>You must add the Flutter SDK's <code>bin</code> directory to your system's PATH environment variable so you can run <code>flutter</code> commands from any directory.</p>
+
+            <h3 id="path-windows" style="margin-top: 20px;">On Windows</h3>
+            <ol style="margin-left: 20px; line-height: 1.8;">
+              <li>Press <code>Win + S</code> and search for "Environment Variables"</li>
+              <li>Click "Edit the system environment variables"</li>
+              <li>Click "Environment Variables..." button</li>
+              <li>Under "User variables", select "Path" and click "Edit"</li>
+              <li>Click "New" and add: <code>C:\src\flutter\bin</code></li>
+              <li>Click OK to save and close all dialogs</li>
+              <li>Open a NEW terminal window for changes to take effect</li>
+            </ol>
+            <div class="shot"><img src="../../assets/screenshots/install-03-path.png" alt="Adding flutter bin to the Windows PATH environment variable" class="clickable-image" onclick="openLightbox(this.src)"></div>
+
+            <h3 id="path-macos" style="margin-top: 20px;">On macOS / Linux</h3>
+            <p>Add this line to your shell config (<code>~/.zshrc</code> or <code>~/.bashrc</code>):</p>
+            <pre><code>export PATH="$PATH:$HOME/development/flutter/bin"</code></pre>
+            <p>Then reload your shell:</p>
+            <pre><code>source ~/.zshrc   # or source ~/.bashrc</code></pre>
+          </section>
+
+          <!-- Verify Installation -->
+          <section class="mb-12">
+            <h2 id="verify-installation">Step 4: Verify Installation</h2>
+            <p>Open a <strong>new</strong> terminal (Command Prompt / PowerShell on Windows, Terminal on macOS/Linux) and run:</p>
+            <pre><code>flutter doctor</code></pre>
+            <p style="margin-top: 12px;">This checks your whole setup and prints a report. A green <code>[√]</code> means that part is ready. <strong>What you should see</strong> (Flutter and the Android toolchain both <code>[√]</code>):</p>
+            <div class="shot"><img src="../../assets/screenshots/install-04-doctor.png" alt="flutter doctor output showing a ready Android toolchain" class="clickable-image" onclick="openLightbox(this.src)"></div>
+            <div class="alert info" style="margin-top: 12px;">
+              <strong>Good to know:</strong> A red <code>[✗]</code> next to <strong>Visual Studio</strong> is <strong>fine</strong> — Visual Studio is only needed to build <em>Windows desktop</em> apps, not WaDesk. What matters is that <strong>Flutter</strong> and the <strong>Android toolchain</strong> both show <code>[√]</code>. The most common real issue is un-accepted Android licenses — fix that with the command below.
+            </div>
+
+            <h3 id="accept-licenses" style="margin-top: 20px;">Accept Android licenses</h3>
+            <p>If <code>flutter doctor</code> reports a license problem under the Android toolchain, run:</p>
+            <pre><code>flutter doctor --android-licenses</code></pre>
+            <p style="margin-top: 12px;">Press <strong>y</strong> and <kbd>Enter</kbd> at each prompt to accept. When finished, you should see <strong>All SDK package licenses accepted</strong>. Then run <code>flutter doctor</code> again — the Android toolchain line should now show <code>[√]</code>.</p>
+            <div class="shot"><img src="../../assets/screenshots/install-05-licenses.png" alt="All SDK package licenses accepted" class="clickable-image" onclick="openLightbox(this.src)"></div>
+
+            <h3 id="check-version" style="margin-top: 20px;">Confirm the exact version</h3>
+            <p>Run this to confirm you are on a supported version:</p>
+            <pre><code>flutter --version</code></pre>
+            <p style="margin-top: 12px;"><strong>What you should see</strong> (the known-good build):</p>
+            <pre><code>Flutter 3.44.4 • channel stable
+Tools • Dart 3.12.2 • DevTools 2.57.0</code></pre>
+            <div class="alert warn" style="margin-top: 12px;">
+              <strong>Important:</strong> The project requires <strong>Dart &gt;=3.3.0</strong> (Flutter <strong>3.19.0</strong> or newer). An older version below this floor will fail <code>flutter pub get</code>. Don't continue until <code>flutter doctor</code> shows no red items (other than Visual Studio).
+            </div>
+          </section>
+
+          <!-- Set up Editor -->
+          <section class="mb-12">
+            <h2 id="setup-editor">Step 5: Set up an Editor</h2>
+            <p><strong>Android Studio is required</strong> for WaDesk development because it provides the Android SDK Manager and required Android build tools. You can write code in Android Studio directly, OR use a lightweight code editor like Visual Studio Code for a better editing experience while still using Android Studio for the SDK.</p>
+
+            <h3 id="required-android-studio" style="margin-top: 20px;">Required: Android Studio</h3>
+            <ul style="margin-left: 20px; line-height: 1.8;">
+              <li><strong>Android Studio</strong> (latest stable) &mdash; required for Android SDK Manager, build tools, and Android emulator.</li>
+              <li>Install the <strong>Flutter</strong> and <strong>Dart</strong> plugins from <em>File &rarr; Settings &rarr; Plugins</em>.</li>
+              <li>Download: <a href="https://developer.android.com/studio" target="_blank">developer.android.com/studio</a></li>
+            </ul>
+
+            <h4 style="margin-top: 20px;">Installing Android Studio — step by step</h4>
+            <ol style="margin-left: 20px; line-height: 1.8;">
+              <li>Download the installer from the Android Studio page and run it.</li>
+            </ol>
+            <div class="shot"><img src="../../assets/screenshots/install-06-studio-download.png" alt="Android Studio download page" class="clickable-image" onclick="openLightbox(this.src)"></div>
+            <ol start="2" style="margin-left: 20px; line-height: 1.8;">
+              <li>On the setup welcome screen, click <strong>Next</strong>.</li>
+            </ol>
+            <div class="shot"><img src="../../assets/screenshots/install-07-studio-welcome.png" alt="Android Studio Setup welcome screen" class="clickable-image" onclick="openLightbox(this.src)"></div>
+            <ol start="3" style="margin-left: 20px; line-height: 1.8;">
+              <li>Choose <strong>Standard</strong> install type (recommended for most users) and click <strong>Next</strong>.</li>
+            </ol>
+            <div class="shot"><img src="../../assets/screenshots/install-08-studio-type.png" alt="Android Studio Setup - choose Standard install type" class="clickable-image" onclick="openLightbox(this.src)"></div>
+            <ol start="4" style="margin-left: 20px; line-height: 1.8;">
+              <li>Review the SDK licenses, select <strong>Accept</strong>, then click <strong>Next</strong> / <strong>Finish</strong>.</li>
+            </ol>
+            <div class="shot"><img src="../../assets/screenshots/install-09-studio-license.png" alt="Android Studio Setup - accept SDK license agreement" class="clickable-image" onclick="openLightbox(this.src)"></div>
+            <ol start="5" style="margin-left: 20px; line-height: 1.8;">
+              <li>When setup completes, click <strong>Finish</strong> to launch Android Studio.</li>
+            </ol>
+            <div class="shot"><img src="../../assets/screenshots/install-10-studio-finish.png" alt="Completing Android Studio Setup" class="clickable-image" onclick="openLightbox(this.src)"></div>
+
+            <h3 id="recommended-vscode" style="margin-top: 20px;">Recommended: Visual Studio Code (for better code editing)</h3>
+            <p>VS Code is lighter and faster than Android Studio for daily code editing. We recommend using VS Code as your primary editor while keeping Android Studio installed for Android SDK and build tools.</p>
+            <ul style="margin-left: 20px; line-height: 1.8;">
+              <li>Install the <strong>Flutter</strong> extension from the VS Code marketplace.</li>
+              <li>The Dart extension installs automatically with Flutter.</li>
+              <li>Download: <a href="https://code.visualstudio.com/" target="_blank">code.visualstudio.com</a></li>
+            </ul>
+
+            <div class="alert info" style="margin-top: 12px;">
+              <strong>Tip:</strong> Many developers use VS Code for editing code and Android Studio for SDK Manager / emulator. Both work seamlessly together.
+            </div>
+            <p style="margin-top: 12px;">Official editor setup guide:
+              <a href="https://docs.flutter.dev/get-started/editor" target="_blank">docs.flutter.dev/get-started/editor</a>
+            </p>
+          </section>
+
+          <!-- IDE & Tooling -->
+          <section class="mb-12">
+            <h2 id="ide-tooling">Step 6: Required IDE &amp; Tools</h2>
+            <p>You also need the following tools installed before building WaDesk:</p>
+            <ul style="margin-left: 20px; line-height: 1.8;">
+              <li><strong>Android Studio (latest stable) &mdash; REQUIRED</strong> with the Flutter and Dart plugins. Used for the Android SDK Manager, build tools, and emulator.</li>
+              <li><strong>Visual Studio Code &mdash; Optional but recommended</strong> for a faster code editing experience. Install the Flutter extension.</li>
+              <li><strong>Android SDK</strong> installed via Android Studio &mdash; the app compiles against a recent Android SDK (API level 34, Android 14) and supports down to API level 24 (Android 7.0).</li>
+              <li><strong>Xcode 15+</strong> (macOS only, required to build for iOS).</li>
+              <li><strong>CocoaPods 1.13+</strong> (macOS only, for iOS dependencies).</li>
+              <li><strong>Java JDK 17+</strong> (required for Android builds).</li>
+            </ul>
+
+            <h3 style="margin-top: 20px;">Open the SDK Manager</h3>
+            <p>In Android Studio's welcome window, click <strong>More Actions &rarr; SDK Manager</strong> (or <em>Settings &rarr; Languages &amp; Frameworks &rarr; Android SDK</em>).</p>
+            <div class="shot"><img src="../../assets/screenshots/install-11-sdk-manager.png" alt="Opening the SDK Manager from Android Studio" class="clickable-image" onclick="openLightbox(this.src)"></div>
+            <p>In the <strong>SDK Tools</strong> tab, make sure <strong>Android SDK Build-Tools</strong>, <strong>Android SDK Command-line Tools</strong>, <strong>Android SDK Platform-Tools</strong> and <strong>Android Emulator</strong> are checked, then click <strong>Apply</strong> to install them.</p>
+            <div class="shot"><img src="../../assets/screenshots/install-12-sdk-tools.png" alt="Android SDK Tools tab with required tools installed" class="clickable-image" onclick="openLightbox(this.src)"></div>
+          </section>
+
+          <!-- Install Dependencies -->
+          <section class="mb-12">
+            <h2 id="install-dependencies">Step 7: Install Project Dependencies</h2>
+            <p>After setting up the Flutter SDK, navigate to the WaDesk Flutter project root and install all required packages:</p>
+            <pre><code>cd path/to/wadesk
+flutter pub get</code></pre>
+            <p style="margin-top: 12px;">This downloads all packages declared in <code>pubspec.yaml</code> (Firebase, Stripe, Razorpay, PayPal, Paystack, Flutterwave, provider, google_sign_in, flutter_facebook_auth, sqflite_sqlcipher, googleapis, and the rest of WaDesk's packages). <strong>What you should see</strong> (ends with a success line):</p>
+            <pre><code>Resolving dependencies...
+Got dependencies!</code></pre>
+            <p style="margin-top: 12px;">Use <code>flutter pub upgrade</code> only if you intentionally want to bump package versions. If this command fails, visit our <a href="../faqs/support.html">Support</a> page for help.</p>
+          </section>
+
+          <!-- Test Drive -->
+          <section class="mb-12">
+            <h2 id="test-drive">Step 8: Test Drive Your First Build</h2>
+            <p>Verify everything works by running the app on an emulator or connected device:</p>
+            <pre><code># List connected devices
+flutter devices
+
+# Run the app in debug mode
+flutter run</code></pre>
+            <p style="margin-top: 12px;"><code>flutter devices</code> lists the emulators/phones Flutter can see. If the list is empty, start an emulator from Android Studio (<em>Device Manager</em>) or plug in a phone with <strong>USB debugging</strong> turned on, then run it again.</p>
+            <p style="margin-top: 12px;"><strong>What you should see</strong> after <code>flutter run</code> — it builds and then launches the app on your device:</p>
+            <pre><code>Launching lib/main.dart on Android SDK built for x86 in debug mode...
+Running Gradle task 'assembleDebug'...
+✓ Built build/app/outputs/flutter-apk/app-debug.apk
+Syncing files to device...</code></pre>
+            <p style="margin-top: 12px;">WaDesk now opens on the device. While it runs, press <kbd>r</kbd> for hot reload or <kbd>R</kbd> for a full restart.</p>
+            <p style="margin-top: 12px;">Detailed test drive guide:
+              <a href="https://docs.flutter.dev/get-started/test-drive" target="_blank">docs.flutter.dev/get-started/test-drive</a>
+            </p>
+          </section>
+
+          <!-- Build Modes -->
+          <section class="mb-12">
+            <h2 id="build-modes">Flutter Build Modes</h2>
+            <p>Flutter supports three build modes for different stages of development:</p>
+            <ul style="margin-left: 20px; line-height: 1.8;">
+              <li><strong>Debug Mode:</strong> Used during development. Includes hot reload and verbose logging. Command: <code>flutter run</code></li>
+              <li><strong>Profile Mode:</strong> Used for analyzing performance. Strips debug overhead but keeps profiling tools. Command: <code>flutter run --profile</code></li>
+              <li><strong>Release Mode:</strong> Used for production builds. Maximum optimization and minified code. Command: <code>flutter build apk --release</code></li>
+            </ul>
+            <p style="margin-top: 12px;">Official build modes documentation:
+              <a href="https://docs.flutter.dev/testing/build-modes" target="_blank">docs.flutter.dev/testing/build-modes</a>
+            </p>
+          </section>
+
+          <!-- Android Release -->
+          <section class="mb-12">
+            <h2 id="prepare-android-release">Preparing Android App for Release</h2>
+            <p>To release your WaDesk Android build to the Google Play Store:</p>
+            <ol style="margin-left: 20px; line-height: 1.8;">
+              <li>Generate a release signing key (keystore)</li>
+              <li>Configure <code>android/key.properties</code> with your keystore credentials</li>
+              <li>Update <code>android/app/build.gradle.kts</code> signing config</li>
+              <li>Run <code>flutter build appbundle --release</code></li>
+              <li>Upload the generated AAB file to Google Play Console</li>
+            </ol>
+            <p style="margin-top: 12px;">Complete Android release guide:
+              <a href="https://docs.flutter.dev/deployment/android" target="_blank">docs.flutter.dev/deployment/android</a>
+            </p>
+            <p>See also our detailed <a href="../app-setup/build-and-run-apk.html">Build &amp; Run APK</a> guide.</p>
+          </section>
+
+          <!-- iOS Release -->
+          <section class="mb-12">
+            <h2 id="prepare-ios-release">Preparing iOS App for Release</h2>
+            <p>To release your WaDesk iOS build to the App Store:</p>
+            <ol style="margin-left: 20px; line-height: 1.8;">
+              <li>Enroll in the <a href="https://developer.apple.com/programs/" target="_blank">Apple Developer Program</a></li>
+              <li>Create an App ID and provisioning profile in Apple Developer portal</li>
+              <li>Configure signing in Xcode (Runner &rarr; Signing &amp; Capabilities)</li>
+              <li>Update version and build numbers in <code>pubspec.yaml</code></li>
+              <li>Run <code>flutter build ios --release</code></li>
+              <li>Archive and upload via Xcode (Product &rarr; Archive)</li>
+            </ol>
+            <p style="margin-top: 12px;">Complete iOS release guide:
+              <a href="https://docs.flutter.dev/deployment/ios" target="_blank">docs.flutter.dev/deployment/ios</a>
+            </p>
+            <p>See also our <a href="../app-setup/ios-setup.html">iOS Setup Instructions</a>.</p>
+          </section>
+
+          <!-- FAQ -->
+          <section class="mb-12">
+            <h2 id="faq">Frequently Asked Questions</h2>
+
+            <h3 style="margin-top: 20px;">Q: What if "flutter doctor" shows errors?</h3>
+            <p>Install any missing tools (Android Studio, Xcode, etc.) reported by <code>flutter doctor</code>. Run <code>flutter doctor --android-licenses</code> to accept Android SDK licenses.</p>
+
+            <h3 style="margin-top: 20px;">Q: Do I need both Android Studio and VS Code?</h3>
+            <p><strong>Android Studio is required</strong> for Android SDK Manager, build tools, and emulator. You cannot build the Android app without it. <strong>Visual Studio Code is optional</strong> &mdash; we recommend it as a lighter, faster code editor. Many developers use both: VS Code for writing code and Android Studio for SDK management.</p>
+
+            <h3 style="margin-top: 20px;">Q: Can I use a different Flutter version?</h3>
+            <p>The project's <code>pubspec.yaml</code> requires <strong>Dart &gt;=3.3.0 &lt;4.0.0</strong>, so use <strong>Flutter 3.19.0 or newer</strong>. It is known-good on <strong>Flutter 3.44.4 / Dart 3.12.2 / DevTools 2.57.0</strong>. Versions below the Dart 3.3.0 floor will fail dependency resolution.</p>
+
+            <h3 style="margin-top: 20px;">Q: Do I need a Mac to build for iOS?</h3>
+            <p>Yes. iOS builds require macOS with Xcode installed.</p>
+
+            <h3 style="margin-top: 20px;">Q: Where can I find Flutter's official FAQ?</h3>
+            <p>Visit <a href="https://docs.flutter.dev/resources/faq" target="_blank">docs.flutter.dev/resources/faq</a> for Flutter's official FAQ.</p>
+          </section>
+
+          <!-- About Flutter -->
+          <section class="mb-12">
+            <h2 id="about-flutter">About Flutter</h2>
+            <p>Flutter is an open-source UI framework created by Google for building natively compiled applications for mobile, web, and desktop from a single codebase. WaDesk uses Flutter to ship one app to both iOS and Android with consistent UI and behavior.</p>
+            <ul style="margin-left: 20px; line-height: 1.8;">
+              <li><strong>Official Website:</strong> <a href="https://flutter.dev/" target="_blank">flutter.dev</a></li>
+              <li><strong>Complete Documentation:</strong> <a href="https://docs.flutter.dev/" target="_blank">docs.flutter.dev</a></li>
+              <li><strong>Source Code:</strong> <a href="https://github.com/flutter/flutter" target="_blank">github.com/flutter/flutter</a></li>
+            </ul>
+          </section>
+
+        </div>
+
+        <div class="page-navigation">
+          <a href="../../pages/installation/environment-setup.html" class="nav-btn prev">
+            <span class="nav-label">Previous</span>
+            <span class="nav-title">Environment Setup</span>
+          </a>
+          <a href="../../pages/web-setup/server-requirements.html" class="nav-btn next">
+            <span class="nav-label">Next</span>
+            <span class="nav-title">Server Requirements</span>
+          </a>
+        </div>
+
+        <footer class="content-footer">
+          <span class="last-updated">Last updated 25/08/2026</span>
+        </footer>
+      </div>
+    </main>
+
+    <aside class="right-sidebar">
+      <div class="toc-container">
+        <div class="toc-title">ON THIS PAGE</div>
+        <ul class="toc-list">
+          <li class="toc-h2"><a href="#required-versions" class="toc-link">Required Flutter Version</a></li>
+          <li class="toc-h2"><a href="#download-flutter-sdk" class="toc-link">Step 1: Download SDK</a></li>
+          <li class="toc-h2"><a href="#extract-sdk" class="toc-link">Step 2: Extract SDK</a></li>
+          <li class="toc-h2"><a href="#add-to-path" class="toc-link">Step 3: Add to PATH</a></li>
+          <li class="toc-h2"><a href="#verify-installation" class="toc-link">Step 4: Verify Installation</a></li>
+          <li class="toc-h2"><a href="#setup-editor" class="toc-link">Step 5: Set up an Editor</a></li>
+          <li class="toc-h2"><a href="#ide-tooling" class="toc-link">Step 6: Required IDE &amp; Tools</a></li>
+          <li class="toc-h2"><a href="#install-dependencies" class="toc-link">Step 7: Install Dependencies</a></li>
+          <li class="toc-h2"><a href="#test-drive" class="toc-link">Step 8: Test Drive</a></li>
+          <li class="toc-h2"><a href="#build-modes" class="toc-link">Flutter Build Modes</a></li>
+          <li class="toc-h2"><a href="#prepare-android-release" class="toc-link">Android Release</a></li>
+          <li class="toc-h2"><a href="#prepare-ios-release" class="toc-link">iOS Release</a></li>
+          <li class="toc-h2"><a href="#faq" class="toc-link">FAQ</a></li>
+          <li class="toc-h2"><a href="#about-flutter" class="toc-link">About Flutter</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <div id="lightbox" class="lightbox" onclick="closeLightbox()">
+    <button class="lightbox-close" onclick="closeLightbox()">&times;</button>
+    <img id="lightbox-img" class="lightbox-content" onclick="event.stopPropagation()">
+  </div>
+
+  <script>
+    function openLightbox(src) {
+      event.stopPropagation();
+      document.getElementById('lightbox').classList.add('active');
+      document.getElementById('lightbox-img').src = src;
+      document.body.style.overflow = 'hidden';
+    }
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('active');
+      document.body.style.overflow = 'auto';
+    }
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLightbox(); });
+  </script>
+  <script>var DOC_BASE = '../../';</script>
+  <script src="../../assets/sidebar.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Third-Party Integration - WaDesk Docs</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/styles.css" />
+  <link rel="icon" type="image/png" href="../../assets/favicon.png" />
+  <script src="../../assets/script.js" defer></script>
+  <style>
+    table.ref { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 13.5px; }
+    table.ref th, table.ref td { border: 1px solid #e1e4e8; padding: 7px 10px; text-align: left; vertical-align: top; }
+    table.ref th { background: #f6f8fa; }
+  </style>
+</head>
+
+<body class="gitbook-theme">
+  <header class="site-header">
+    <div class="header-left">
+      <a href="../../index.html" class="logo-container">
+        <img src="../../assets/logo.png" alt="WaDesk" class="header-logo" onerror="this.style.display='none'" />
+      </a>
+    </div>
+    <div class="header-center">
+      <div class="search-container">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 16 16">
+            <path d="M11.5 7a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM16 14.5L13.5 12a6.5 6.5 0 10-1.5 1.5l2.5 2.5 1-1z" />
+          </svg>
+          <input type="text" id="global-search" placeholder="Search..." />
+          <span class="search-shortcut">Ctrl K</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-right"></div>
+  </header>
+
+  <div class="page-wrapper">
+    <aside class="sidebar"></aside>
+
+    <main class="main-content">
+      <div class="content-body">
+        <div class="content-wrapper">
+
+          <h1>How to Integrate Third-Party Services</h1>
+          <p>WaDesk integrates a focused set of third-party services for authentication, payments, real-time chat, push, and backup. Below is each service, how it's wired, and the steps to connect your own account.</p>
+
+          <div class="alert warn" style="margin:16px 0;"><strong>Additional-costs notice:</strong> The WhatsApp gateway (Meta WABA / Twilio), payment gateways, Firebase, and Google Drive are external services with their own accounts and usage-based billing. They are <strong>not</strong> included in the item price.</div>
+
+          <section class="mb-12">
+            <h2 id="packages">Packages Used</h2>
+            <table class="ref">
+              <tr><th>Package</th><th>Used for</th></tr>
+              <tr><td><code>firebase_core</code>, <code>firebase_auth</code>, <code>firebase_messaging</code></td><td>Firebase init, social auth, FCM push</td></tr>
+              <tr><td><code>flutter_local_notifications</code></td><td>Native WhatsApp-style notification rendering</td></tr>
+              <tr><td><code>google_sign_in</code>, <code>flutter_facebook_auth</code></td><td>Google &amp; Facebook login</td></tr>
+              <tr><td><code>flutter_stripe</code>, <code>razorpay_flutter</code>, <code>flutter_paypal_payment</code>, <code>flutter_paystack_plus</code>, <code>flutterwave_standard</code></td><td>Payment checkouts</td></tr>
+              <tr><td><code>pusher_channels_flutter</code></td><td>Real-time chat (Pusher / Reverb)</td></tr>
+              <tr><td><code>googleapis</code>, <code>googleapis_auth</code>, <code>archive</code></td><td>Google Drive backup + gzip</td></tr>
+            </table>
+          </section>
+
+          <div class="alert info" style="margin:16px 0;"><strong>Golden rule:</strong> secret keys live on the <strong>backend / admin panel</strong>, and the app fetches only <em>public</em> keys at runtime. The only values you edit inside the app source are the backend <code>baseUrl</code> and the Firebase config. Everything else (payment secrets, WhatsApp tokens, AI keys, Pusher secret) is entered in the web admin panel.</div>
+
+          <section class="mb-12">
+            <h2 id="whatsapp">1. WhatsApp Gateway (Devices)</h2>
+            <p>The app sends messages through a connected device. Add one from <strong>Home &rarr; Add device</strong> and pick a channel. Three connection types are supported:</p>
+
+            <h3 id="wa-baileys" style="margin-top:16px;">Option A &mdash; Unofficial (Baileys, QR)</h3>
+            <ol style="margin-left: 20px; line-height: 1.8;">
+              <li>No Meta account needed. QR pairing is done on the <strong>web dashboard</strong> (Devices &rarr; Add device &rarr; Unofficial).</li>
+              <li>Open WhatsApp on the phone &rarr; <em>Linked devices</em> &rarr; <em>Link a device</em>, then scan the QR shown on the web dashboard.</li>
+              <li>Once paired on the web, the device syncs into the app automatically and becomes selectable.</li>
+            </ol>
+
+            <h3 id="wa-waba" style="margin-top:16px;">Option B &mdash; Meta WhatsApp Business API (WABA)</h3>
+            <ol style="margin-left: 20px; line-height: 1.8;">
+              <li>Create a Meta app at <a href="https://developers.facebook.com" target="_blank" rel="noopener">developers.facebook.com</a> and add the <strong>WhatsApp</strong> product.</li>
+              <li>From <em>WhatsApp &rarr; API Setup</em>, copy the <strong>Phone Number ID</strong>, <strong>WhatsApp Business Account (WABA) ID</strong>, and <strong>Business Manager ID</strong>.</li>
+              <li>Generate a permanent <strong>access token</strong> (System User token with <code>whatsapp_business_messaging</code> + <code>whatsapp_business_management</code>).</li>
+              <li>In the app: <em>Add device &rarr; Meta (WABA)</em>, paste those four values, and save. The app calls <code>POST /devices/connect-waba</code> and makes the number your workspace sender.</li>
+            </ol>
+
+            <h3 id="wa-twilio" style="margin-top:16px;">Option C &mdash; Twilio</h3>
+            <ol style="margin-left: 20px; line-height: 1.8;">
+              <li>Create a Twilio account and open the <em>Console</em>. Copy the <strong>Account SID</strong> and <strong>Auth Token</strong>.</li>
+              <li>Enable WhatsApp (Sandbox for testing, or an approved WhatsApp sender for production) and note the <strong>From</strong> number.</li>
+              <li>In the app: <em>Add device &rarr; Twilio</em>, paste SID, Auth Token, and From number, and save (<code>POST /devices/connect-twilio</code>).</li>
+            </ol>
+            <div class="alert info" style="margin:12px 0;">Capabilities differ per channel (templates, reactions, read receipts, reply windows). The app hides actions a channel can't perform and shows a short hint in the composer.</div>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="firebase">2. Firebase (Auth &amp; Push)</h2>
+            <p>Firebase powers Google/Facebook sign-in and push notifications. This is the one service whose config lives inside the app source.</p>
+            <ol style="margin-left: 20px; line-height: 1.8;">
+              <li><strong>Create a project</strong> at <a href="https://console.firebase.google.com" target="_blank" rel="noopener">console.firebase.google.com</a>.</li>
+              <li><strong>Add an Android app</strong> with your package name (e.g. <code>com.yourbrand.app</code>) and add your <strong>SHA-1</strong> (from <code>./gradlew signingReport</code> or <code>keytool</code>) &mdash; required for Google sign-in. Download <code>google-services.json</code> into <code>android/app/</code>.</li>
+              <li><strong>Add an iOS app</strong> with your bundle id, download <code>GoogleService-Info.plist</code>, and add it to <code>ios/Runner/</code> in Xcode.</li>
+              <li><strong>Mirror the values</strong> into <code>lib/service/api_routs.dart</code> (the Firebase section &mdash; API key, App ID, Sender ID, Project ID, Storage bucket for Android and iOS). See <a href="../app-setup/configuration.html">Configuration</a>.</li>
+              <li><strong>Enable providers</strong> under <em>Authentication &rarr; Sign-in method</em>: turn on <em>Google</em> and <em>Facebook</em>. For Google, copy the <strong>Web client ID</strong> into <code>serverClientId</code> in <code>lib/service/social_auth_service.dart</code>. For Facebook, put the <strong>App ID</strong> and <strong>Client Token</strong> in <code>android/app/src/main/res/values/strings.xml</code>.</li>
+              <li><strong>Push (FCM):</strong> add your FCM / Cloud Messaging credentials in the backend admin panel. The backend sends <strong>data-only</strong> messages so the app renders the WhatsApp-style notification itself (works foreground, background, and terminated).</li>
+            </ol>
+            <p style="margin-top:12px;">Full walkthrough with screenshots on the <a href="../app-setup/firebase_setup.html">Firebase Setup</a> page.</p>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="payments">3. Payment Gateways</h2>
+            <p>Five gateways are supported. <strong>You never hard-code payment keys in the app.</strong> Enter them in the web admin panel; the app fetches only the <em>public</em> keys at runtime from <code>GET /payment-gateway-settings</code>, and every PaymentIntent/order is created and verified <strong>server-side</strong> before a plan or wallet top-up is activated.</p>
+            <table class="ref">
+              <tr><th>Gateway</th><th>Get keys from</th><th>Enter in admin</th></tr>
+              <tr><td>Stripe</td><td>Stripe Dashboard &rarr; Developers &rarr; API keys</td><td>Publishable key + <em>Secret key</em> (secret stays server-side)</td></tr>
+              <tr><td>Razorpay</td><td>Razorpay Dashboard &rarr; Settings &rarr; API Keys</td><td>Key ID + Key Secret</td></tr>
+              <tr><td>PayPal</td><td>PayPal Developer &rarr; Apps &amp; Credentials</td><td>Client ID + Secret (Sandbox/Live)</td></tr>
+              <tr><td>Paystack</td><td>Paystack Dashboard &rarr; Settings &rarr; API Keys</td><td>Public + Secret key</td></tr>
+              <tr><td>Flutterwave</td><td>Flutterwave Dashboard &rarr; Settings &rarr; API</td><td>Public + Secret key</td></tr>
+            </table>
+            <div class="alert warn" style="margin:12px 0;"><strong>Common issue:</strong> if a payment returns &ldquo;secret key not configured&rdquo;, the gateway's <em>secret</em> key is missing on the <strong>backend</strong> &mdash; add it in the admin panel (the app only holds the public key by design).</div>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="realtime">4. Real-Time (Pusher / Reverb)</h2>
+            <ol style="margin-left: 20px; line-height: 1.8;">
+              <li>Create a channel app at <a href="https://pusher.com" target="_blank" rel="noopener">pusher.com</a> (or self-host <strong>Laravel Reverb</strong>) and copy the <strong>app key</strong>, <strong>cluster</strong>, and <strong>secret</strong>.</li>
+              <li>Enter the key/cluster/secret in the backend admin (the <strong>secret</strong> stays on the server).</li>
+              <li>The app pulls the public key/cluster from <code>GET /config</code> at launch and authenticates private channels via <code>POST /broadcasting/auth</code>.</li>
+              <li>If real-time is unreachable, the app automatically falls back to a ~4-second polling loop so no message is missed.</li>
+            </ol>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="ai">5. AI Providers (optional)</h2>
+            <ol style="margin-left: 20px; line-height: 1.8;">
+              <li>Get an API key from your provider (OpenAI, Anthropic, Gemini, and other supported providers).</li>
+              <li>Enter the key in the web admin panel (or a workspace can add its own BYOK key).</li>
+              <li>The app's <em>Create agent</em> form loads only the providers/models your keys enable, from <code>GET /ai-agents/models</code> &mdash; nothing is hard-coded.</li>
+            </ol>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="drive">6. Google Drive Backup</h2>
+            <ol style="margin-left: 20px; line-height: 1.8;">
+              <li>In your Firebase / Google Cloud project, enable the <strong>Google Drive API</strong>.</li>
+              <li>Backup reuses the Google Sign-In you configured for login, plus the <code>drive.appdata</code> scope.</li>
+              <li>Backups are stored in a private, app-scoped Drive folder (invisible in the user's Drive, free up to the per-app quota) and gzip-compressed before upload.</li>
+              <li>Users manage it from the in-app <em>Chat backup</em> settings screen (manual + scheduled). See the <a href="annotated-diagrams.html">Flow Diagrams</a>.</li>
+            </ol>
+          </section>
+
+        </div>
+
+        <div class="page-navigation">
+          <a href="../../pages/developer-guide/technical-reference.html" class="nav-btn prev">
+            <span class="nav-label">Previous</span>
+            <span class="nav-title">Technical Reference</span>
+          </a>
+          <a href="../../pages/developer-guide/app-screenshots.html" class="nav-btn next">
+            <span class="nav-label">Next</span>
+            <span class="nav-title">Annotated App Screenshots</span>
+          </a>
+        </div>
+
+        <footer class="content-footer">
+          <span class="last-updated">Last updated 25/08/2026</span>
+        </footer>
+      </div>
+    </main>
+
+    <aside class="right-sidebar">
+      <div class="toc-container">
+        <div class="toc-title">ON THIS PAGE</div>
+        <ul class="toc-list">
+          <li class="toc-h2"><a href="#packages" class="toc-link">Packages Used</a></li>
+          <li class="toc-h2"><a href="#whatsapp" class="toc-link">1. WhatsApp Gateway</a></li>
+          <li class="toc-h2"><a href="#firebase" class="toc-link">2. Firebase</a></li>
+          <li class="toc-h2"><a href="#payments" class="toc-link">3. Payment Gateways</a></li>
+          <li class="toc-h2"><a href="#realtime" class="toc-link">4. Real-Time</a></li>
+          <li class="toc-h2"><a href="#ai" class="toc-link">5. AI Providers</a></li>
+          <li class="toc-h2"><a href="#drive" class="toc-link">6. Google Drive Backup</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <script>var DOC_BASE = '../../';</script>
+  <script src="../../assets/sidebar.js"></script>
+</body>
+
+</html>

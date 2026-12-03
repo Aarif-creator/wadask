@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>App Code Setup - WaDesk Docs</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/styles.css" />
+  <link rel="icon" type="image/png" href="../../assets/favicon.png" />
+  <script src="../../assets/script.js" defer></script>
+</head>
+
+<body class="gitbook-theme">
+  <header class="site-header">
+    <div class="header-left">
+      <a href="../../index.html" class="logo-container">
+        <img src="../../assets/logo.png" alt="WaDesk" class="header-logo" onerror="this.style.display='none'" />
+      </a>
+    </div>
+    <div class="header-center">
+      <div class="search-container">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 16 16">
+            <path d="M11.5 7a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM16 14.5L13.5 12a6.5 6.5 0 10-1.5 1.5l2.5 2.5 1-1z" />
+          </svg>
+          <input type="text" id="global-search" placeholder="Search..." />
+          <span class="search-shortcut">Ctrl K</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-right"></div>
+  </header>
+
+  <div class="page-wrapper">
+    <aside class="sidebar"></aside>
+
+    <main class="main-content">
+      <div class="content-body">
+        <div class="content-wrapper">
+
+          <h1>App Code Setup</h1>
+
+          <div class="alert warn" style="margin: 20px 0;">
+            <strong>Additional Costs Notice:</strong> During setup you will configure third-party services for the <strong>WhatsApp gateway</strong> (Meta WhatsApp Business API, Twilio, or a compatible provider), <strong>AI providers</strong> (OpenAI, Anthropic, Gemini), and <strong>Payment Gateways</strong> (Stripe, Razorpay, PayPal, Paystack, Flutterwave). Each of these providers charges usage-based fees that are <strong>not included</strong> in the purchase price of this item &mdash; you will need separate accounts with each provider.
+          </div>
+
+          <!-- Extract Code Zip -->
+          <section class="mb-12">
+            <h2 id="extract-code-zip">Extract Code Zip</h2>
+            <p>Download the WaDesk code zip file from CodeCanyon and extract it to your desired location on your computer.</p>
+            <ul style="margin-left: 20px; line-height: 1.8;">
+              <li>Download the code zip file from your CodeCanyon downloads</li>
+              <li>Right-click on the zip file and select "Extract All" or use your preferred extraction tool</li>
+              <li>Choose a location where you want to extract the files (avoid paths with spaces or special characters)</li>
+            </ul>
+          </section>
+
+          <!-- Open Terminal -->
+          <section class="mb-12">
+            <h2 id="open-terminal">Open Terminal in Project Directory</h2>
+            <p>Navigate to the extracted <code>WaDesk/</code> project folder and open a terminal/command prompt:</p>
+            <ul style="margin-left: 20px; line-height: 1.8;">
+              <li>Open the extracted <code>WaDesk/</code> folder</li>
+              <li>Right-click inside the folder and select "Open in Terminal" or "Open Command Prompt here"</li>
+              <li>Alternatively, open your terminal and navigate to the project directory using <code>cd</code></li>
+            </ul>
+          </section>
+
+          <!-- Install Dependencies -->
+          <section class="mb-12">
+            <h2 id="install-dependencies">Install Dependencies</h2>
+            <p>Run the following command to install all required Flutter dependencies declared in <code>pubspec.yaml</code>:</p>
+            <div class="code-block">
+              <pre><code>flutter pub get</code></pre>
+              <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+            </div>
+            <p style="margin-top: 12px;">Wait for the dependencies to be downloaded and installed. This pulls Firebase, Stripe, Razorpay, Flutterwave, Paystack, PayPal, provider, google_sign_in, flutter_facebook_auth, and the rest of WaDesk's 40+ packages. May take a few minutes on first run.</p>
+          </section>
+
+          <!-- Setup Base URL -->
+          <section class="mb-12">
+            <h2 id="setup-domain-url">Setup your Base URL and API endpoints</h2>
+            <p>Open <code>lib/service/api_routs.dart</code> and update the <code>baseUrl</code> constant to point to your deployed WaDesk backend. The shipped source contains a local-dev URL that you <strong>must</strong> change:</p>
+            <div class="code-block">
+              <pre><code>class ApiConfig {
+  // Shipped default points at a local dev backend &mdash; replace it!
+  // static const String baseUrl = "http://192.168.1.189:8008/api/app";
+  static const String baseUrl = "https://your-wadesk-backend.com/api/app";
+
+  static const String login    = "$baseUrl/login";
+  static const String register = "$baseUrl/register";
+  // ... every other endpoint in the file is derived from baseUrl
+}</code></pre>
+              <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+            </div>
+            <div class="screenshot-container" style="margin: 20px 0;">
+              <img src="../../assets/baseURL.png" alt="Base URL setup in api_routs.dart" class="img-fluid border-shadow" style="max-width: 100%; height: auto; border-radius: 8px;" />
+            </div>
+            <div class="alert warn" style="margin-top: 16px;">
+              <strong>Important:</strong> Replace the <code>baseUrl</code> value with the actual HTTPS URL where your WaDesk web/backend is deployed. The mobile app will not function without a reachable backend.
+            </div>
+            <div class="alert info" style="margin-top: 12px;">
+              <strong>Cleartext HTTP:</strong> The shipped <code>AndroidManifest.xml</code> already sets
+              <code>android:usesCleartextTraffic="false"</code> for production security. Always use an HTTPS URL for your
+              backend domain. If you need to test against a local HTTP server during development, temporarily set
+              <code>usesCleartextTraffic</code> to <code>true</code> — but revert it before building a release APK.
+              On iOS, plain HTTP requires App Transport Security exceptions in <code>Info.plist</code> &mdash;
+              avoid those by always using HTTPS in production.
+            </div>
+          </section>
+
+          <!-- Change App Name -->
+          <section class="mb-12">
+            <h2 id="change-app-name">Change App Name</h2>
+            <p>The shipped Android label is <code>"WaDesk"</code>. Open <code>android/app/src/main/AndroidManifest.xml</code> and update the <code>android:label</code> attribute:</p>
+            <div class="code-block">
+              <pre><code>&lt;application
+    android:label="Your App Name"
+    android:name="${applicationName}"
+    android:icon="@mipmap/ic_launcher"
+    android:usesCleartextTraffic="false"&gt;</code></pre>
+              <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+            </div>
+            <p style="margin-top: 12px;">Also update the user-visible app name in <code>android/app/src/main/res/values/strings.xml</code> &mdash; the Facebook activity reads <code>@string/app_name</code>:</p>
+            <div class="code-block">
+              <pre><code>&lt;string name="app_name"&gt;Your App Name&lt;/string&gt;</code></pre>
+              <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+            </div>
+            <p style="margin-top: 12px;">For iOS, open <code>ios/Runner/Info.plist</code> and update <code>CFBundleDisplayName</code> (currently <code>"WaDesk"</code>) and <code>CFBundleName</code> (currently <code>"WaDesk"</code>).</p>
+            <div class="screenshot-container" style="margin: 20px 0;">
+              <img src="../../assets/xml_setup.png" alt="AndroidManifest.xml android:label" class="img-fluid border-shadow" style="max-width: 100%; height: auto; border-radius: 8px;" />
+            </div>
+          </section>
+
+          <!-- App Icon -->
+          <section class="mb-12">
+            <h2 id="app-icon">App Icon</h2>
+            <p>The launcher icon is <code>@mipmap/ic_launcher</code>. The <strong>recommended</strong> way to change it is the automated <code>flutter_launcher_icons</code> package &mdash; it generates every Android and iOS size from a single image:</p>
+            <div class="code-block">
+              <pre><code># pubspec.yaml
+dev_dependencies:
+  flutter_launcher_icons: ^0.13.1
+
+flutter_launcher_icons:
+  android: "ic_launcher"
+  ios: true
+  image_path: "assets/icon/app_icon.png"   # your 1024×1024 PNG</code></pre>
+              <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+            </div>
+            <p style="margin-top: 12px;">Then run:</p>
+            <div class="code-block">
+              <pre><code>flutter pub get
+dart run flutter_launcher_icons</code></pre>
+              <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+            </div>
+            <p style="margin-top: 12px;"><strong>Manual alternative:</strong> replace <code>ic_launcher.png</code> in each <code>android/app/src/main/res/mipmap-*</code> folder and the images in <code>ios/Runner/Assets.xcassets/AppIcon.appiconset</code> (generate the sizes with a tool such as <a href="https://makeappicon.com/" target="_blank">makeappicon.com</a>).</p>
+            <p style="margin-top: 12px;">Full walkthrough of every branding element (name, icon, colors, logo, fonts): see <a href="branding-customization.html">Branding &amp; Customization</a>.</p>
+            <div class="screenshot-container" style="margin: 20px 0;">
+              <img src="../../assets/app_logo_update.png" alt="App Icon update" class="img-fluid border-shadow" style="max-width: 100%; height: auto; border-radius: 8px;" />
+            </div>
+          </section>
+
+          <!-- Splash Screen Logo -->
+          <section class="mb-12">
+            <h2 id="splash-screen-logo">Splash Screen and App Bar Logo</h2>
+            <p>The splash screen (<code>lib/screens/splash.dart</code>) shows <code>logo.png</code> in light mode and <code>dark_logo.png</code> in dark mode. To rebrand, replace these assets:</p>
+            <ul style="margin-left: 20px; line-height: 1.8;">
+              <li><code>WaDesk/assets/images/logo.png</code> &mdash; light-mode logo</li>
+              <li><code>WaDesk/assets/images/dark_logo.png</code> &mdash; dark-mode logo</li>
+              <li><code>WaDesk/assets/images/login.png</code> &mdash; login-screen artwork (optional)</li>
+            </ul>
+            <p style="margin-top: 16px;"><strong>Instructions:</strong></p>
+            <ol style="margin-left: 20px; line-height: 1.8;">
+              <li>Navigate to <code>WaDesk/assets/images/</code></li>
+              <li>Replace the files above with your custom logos, keeping the <strong>exact same file names</strong> (or update the asset reference in code)</li>
+              <li>Run the commands below to clean and rebuild the app:</li>
+            </ol>
+            <div class="code-block" style="margin-top: 12px;">
+              <pre><code>flutter clean
+flutter pub get
+flutter run</code></pre>
+              <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+            </div>
+            <p style="margin-top: 12px;">The logo will be automatically used in the splash screen and onboarding after rebuilding.</p>
+            <div class="alert warn" style="margin-top: 16px;">
+              <strong>Important:</strong> Ensure your logo has appropriate dimensions (at minimum 512&times;512 transparent PNG) for optimal display on splash and app-bar.
+            </div>
+          </section>
+
+          <!-- Package Name -->
+          <section class="mb-12">
+            <h2 id="package-name">Package Name / Bundle Identifier</h2>
+            <p>The shipped Android <code>applicationId</code> / <code>namespace</code> and iOS <code>PRODUCT_BUNDLE_IDENTIFIER</code> are all
+              <code>com.wadesk.app</code> (set in <code>android/app/build.gradle.kts</code> and
+              <code>ios/Runner.xcodeproj/project.pbxproj</code>). To change it on Android, add the helper package and
+              run:</p>
+            <div class="code-block">
+              <pre><code>flutter pub add change_app_package_name</code></pre>
+              <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+            </div>
+            <p style="margin-top: 12px;">Then run:</p>
+            <div class="code-block">
+              <pre><code>flutter pub run change_app_package_name:main com.yourcompany.WaDesk</code></pre>
+              <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+            </div>
+            <p style="margin-top: 12px;">For iOS, open <code>ios/Runner.xcworkspace</code> in Xcode and update the <strong>Bundle Identifier</strong> field under Runner &rarr; Signing &amp; Capabilities.</p>
+            <div class="alert warn" style="margin-top: 16px;">
+              <strong>Important:</strong> Replace <span style="font-family: monospace;">yourcompany</span> with your actual reverse-DNS namespace. After changing the package name you must download a fresh <code>google-services.json</code> / <code>GoogleService-Info.plist</code> from Firebase that matches the new package id.
+            </div>
+          </section>
+
+          <!-- Key Properties File -->
+          <section class="mb-12">
+            <h2 id="key-properties-file">Release Signing (key.properties + keystore)</h2>
+            <div class="alert warn">
+              <strong>Current state:</strong> The shipped <code>android/app/build.gradle.kts</code> signs the
+              <code>release</code> build with the <em>debug</em> keystore so <code>flutter run --release</code> works out
+              of the box. <strong>Before publishing to the Play Store you MUST set up a real release keystore</strong> &mdash;
+              Google will refuse uploads signed with the debug key.
+            </div>
+
+            <h3 id="jks-file" style="margin-top: 24px;">Step 1 &mdash; Create the JKS keystore</h3>
+            <p>Run these commands at the project root to generate a release keystore:</p>
+            <div class="code-block" style="margin-top: 12px;">
+              <pre><code>cd android
+cd app
+keytool -genkey -v -keystore WaDesk.jks -storetype JKS -keyalg RSA -keysize 2048 -alias WaDesk</code></pre>
+              <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+            </div>
+            <p style="margin-top: 12px;">Answer the prompts (name, org, country, etc.) and remember the
+              <strong>store password</strong> and <strong>key password</strong> you set.</p>
+
+            <h3 id="key-properties-create" style="margin-top: 32px;">Step 2 &mdash; Create <code>android/key.properties</code></h3>
+            <p>This file does <em>not</em> ship with the source &mdash; you must create it at
+              <code>android/key.properties</code> (NOT inside <code>android/app/</code>):</p>
+            <div class="code-block">
+              <pre><code>storePassword=your_store_password
+keyPassword=your_key_password
+keyAlias=WaDesk
+storeFile=app/WaDesk.jks</code></pre>
+              <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+            </div>
+            <div class="alert info" style="margin-top: 12px;">
+              <strong>NOTE:</strong> Use strong passwords. Keep <code>key.properties</code> and the <code>.jks</code> file
+              out of version control &mdash; both are git-ignored in the default <code>.gitignore</code>.
+            </div>
+
+            <h3 id="wire-signing-config" style="margin-top: 32px;">Step 3 &mdash; Wire the signing config in <code>build.gradle.kts</code></h3>
+            <p>Edit <code>android/app/build.gradle.kts</code>: load <code>key.properties</code> at the top of the file
+              and switch the <code>release</code> buildType from the debug signing config to a real one. Add (at the top
+              of the file) and update the <code>signingConfigs { }</code> + <code>buildTypes { release { ... } }</code>
+              blocks:</p>
+            <div class="code-block">
+              <pre><code>import java.util.Properties
+import java.io.FileInputStream
+
+val keystoreProperties = Properties()
+val keystorePropertiesFile = rootProject.file("key.properties")
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+}
+
+android {
+    // ...
+    signingConfigs {
+        create("release") {
+            keyAlias = keystoreProperties["keyAlias"] as String
+            keyPassword = keystoreProperties["keyPassword"] as String
+            storeFile = keystoreProperties["storeFile"]?.let { file(it) }
+            storePassword = keystoreProperties["storePassword"] as String
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig = signingConfigs.getByName("release")
+            // existing proguardFiles(...) stays as-is
+        }
+    }
+}</code></pre>
+              <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+            </div>
+            <div class="alert info" style="margin-top: 12px;">
+              The shipped file currently has <code>signingConfig = signingConfigs.getByName("debug")</code> on the
+              release buildType &mdash; replace that with the snippet above before building a release APK / AAB for the
+              Play Store.
+            </div>
+          </section>
+
+        </div>
+
+        <div class="page-navigation">
+          <a href="../../pages/web-setup/troubleshooting.html" class="nav-btn prev">
+            <span class="nav-label">Previous</span>
+            <span class="nav-title">Troubleshooting</span>
+          </a>
+          <a href="../../pages/app-setup/connect-backend.html" class="nav-btn next">
+            <span class="nav-label">Next</span>
+            <span class="nav-title">Connect App to Backend</span>
+          </a>
+        </div>
+
+        <footer class="content-footer">
+          <span class="last-updated">Last updated 30/05/2026</span>
+        </footer>
+      </div>
+    </main>
+
+    <aside class="right-sidebar">
+      <div class="toc-container">
+        <div class="toc-title">ON THIS PAGE</div>
+        <ul class="toc-list">
+          <li class="toc-h2"><a href="#extract-code-zip" class="toc-link">Extract Code Zip</a></li>
+          <li class="toc-h2"><a href="#open-terminal" class="toc-link">Open Terminal in Project Directory</a></li>
+          <li class="toc-h2"><a href="#install-dependencies" class="toc-link">Install Dependencies</a></li>
+          <li class="toc-h2"><a href="#setup-domain-url" class="toc-link">Setup your Base URL</a></li>
+          <li class="toc-h2"><a href="#change-app-name" class="toc-link">Change App Name</a></li>
+          <li class="toc-h2"><a href="#app-icon" class="toc-link">App Icon</a></li>
+          <li class="toc-h2"><a href="#splash-screen-logo" class="toc-link">Splash Screen and App Bar Logo</a></li>
+          <li class="toc-h2"><a href="#package-name" class="toc-link">Package Name</a></li>
+          <li class="toc-h2"><a href="#key-properties-file" class="toc-link">Release Signing</a></li>
+          <li class="toc-h3"><a href="#jks-file" class="toc-link">Step 1 &mdash; JKS Keystore</a></li>
+          <li class="toc-h3"><a href="#key-properties-create" class="toc-link">Step 2 &mdash; key.properties</a></li>
+          <li class="toc-h3"><a href="#wire-signing-config" class="toc-link">Step 3 &mdash; Wire signing config</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    function copyCode(btn) {
+      const code = btn.previousElementSibling.innerText;
+      navigator.clipboard.writeText(code).then(() => {
+        btn.textContent = '✅ Copied';
+        setTimeout(() => { btn.innerHTML = '&#128203; Copy'; }, 2000);
+      });
+    }
+  </script>
+
+  <script>var DOC_BASE = '../../';</script>
+  <script src="../../assets/sidebar.js"></script>
+</body>
+
+</html>

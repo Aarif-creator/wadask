@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Configuration - WaDesk Docs</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/styles.css" />
+  <link rel="icon" type="image/png" href="../../assets/favicon.png" />
+  <script src="../../assets/script.js" defer></script>
+</head>
+
+<body class="gitbook-theme">
+  <header class="site-header">
+    <div class="header-left">
+      <a href="../../index.html" class="logo-container">
+        <img src="../../assets/logo.png" alt="WaDesk" class="header-logo" onerror="this.style.display='none'" />
+      </a>
+    </div>
+    <div class="header-center">
+      <div class="search-container">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 16 16">
+            <path d="M11.5 7a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM16 14.5L13.5 12a6.5 6.5 0 10-1.5 1.5l2.5 2.5 1-1z" />
+          </svg>
+          <input type="text" id="global-search" placeholder="Search..." />
+          <span class="search-shortcut">Ctrl K</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-right"></div>
+  </header>
+
+  <div class="page-wrapper">
+    <aside class="sidebar"></aside>
+
+    <main class="main-content">
+      <div class="content-body">
+        <div class="content-wrapper">
+
+          <h1>Configuration</h1>
+          <p>This page covers all configuration points required to run WaDesk: backend URL, Firebase credentials, Facebook login, and WhatsApp / Payment Gateway setup.</p>
+
+          <div class="alert warn" style="margin: 20px 0;">
+            <strong>Additional Costs Notice:</strong> The <strong>WhatsApp gateway</strong> (Meta WhatsApp Business API, Twilio, or a compatible provider), <strong>AI providers</strong> (OpenAI, Anthropic, Gemini), and <strong>Payment Gateway</strong> features rely on third-party paid services that are <strong>not included</strong> in the purchase price of this item. Each service requires a separate account and may charge usage-based fees.
+          </div>
+
+          <!-- Quick Overview -->
+          <section class="mb-12">
+            <h2 id="config-overview">Configuration Overview</h2>
+            <p>WaDesk splits configuration between the mobile app and the backend server. Here is where each type of setting lives:</p>
+
+            <h3 id="env-setup" style="margin-top: 20px;">.env file setup</h3>
+            <p>The Flutter mobile app <strong>does not use a .env file</strong>. All app-side configuration is set in <code>lib/service/api_routs.dart</code> (backend URL and Firebase credentials).</p>
+            <p>The WaDesk <strong>backend (web version)</strong> uses a <code>.env</code> file for its own configuration &mdash; database credentials, WhatsApp gateway keys, payment gateway secrets, SMTP, etc. For backend <code>.env</code> setup, refer to the documentation that ships with the WaDesk web version. See <a href="../required-web-version.html">Required Web Version</a>.</p>
+
+            <h3 id="database-config" style="margin-top: 20px;">Database</h3>
+            <p>The mobile app <strong>has no local database</strong>. All data (devices, contacts, groups, templates, campaigns, queues, plans, billing) is stored on the WaDesk backend server and accessed through the REST API.</p>
+            <p>You only need to configure the database in the <strong>backend</strong> (in its <code>.env</code> file). The mobile app simply connects to the backend via the URL set in <code>lib/service/api_routs.dart</code> &rarr; <code>baseUrl</code>.</p>
+
+            <h3 id="api-keys-overview" style="margin-top: 20px;">API keys &mdash; where each key goes</h3>
+            <table style="width: 100%; border-collapse: collapse; margin-top: 12px;">
+              <thead>
+                <tr style="background: #f3f4f6;">
+                  <th style="padding: 10px; text-align: left; border: 1px solid #d1d5db;">API key type</th>
+                  <th style="padding: 10px; text-align: left; border: 1px solid #d1d5db;">Where to put it</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="padding: 10px; border: 1px solid #d1d5db;">Backend URL</td>
+                  <td style="padding: 10px; border: 1px solid #d1d5db;"><code>lib/service/api_routs.dart</code> &rarr; <code>baseUrl</code></td>
+                </tr>
+                <tr>
+                  <td style="padding: 10px; border: 1px solid #d1d5db;">Firebase API key, App ID, Project ID, etc.</td>
+                  <td style="padding: 10px; border: 1px solid #d1d5db;"><code>lib/service/api_routs.dart</code> (placeholders <code>YOUR_FIREBASE_API_KEY</code> etc.)</td>
+                </tr>
+                <tr>
+                  <td style="padding: 10px; border: 1px solid #d1d5db;">google-services.json (Android)</td>
+                  <td style="padding: 10px; border: 1px solid #d1d5db;"><code>android/app/google-services.json</code> &mdash; replace shipped template with your own</td>
+                </tr>
+                <tr>
+                  <td style="padding: 10px; border: 1px solid #d1d5db;">GoogleService-Info.plist (iOS)</td>
+                  <td style="padding: 10px; border: 1px solid #d1d5db;"><code>ios/Runner/GoogleService-Info.plist</code> &mdash; add your own (not shipped)</td>
+                </tr>
+                <tr>
+                  <td style="padding: 10px; border: 1px solid #d1d5db;">Facebook App ID &amp; Client Token</td>
+                  <td style="padding: 10px; border: 1px solid #d1d5db;"><code>android/app/src/main/res/values/strings.xml</code></td>
+                </tr>
+                <tr>
+                  <td style="padding: 10px; border: 1px solid #d1d5db;">Payment Gateway keys (Stripe, Razorpay, PayPal, Paystack, Flutterwave)</td>
+                  <td style="padding: 10px; border: 1px solid #d1d5db;"><strong>Backend admin panel</strong> &mdash; delivered to the app via the <code>payment-gateway-settings</code> API</td>
+                </tr>
+                <tr>
+                  <td style="padding: 10px; border: 1px solid #d1d5db;">WhatsApp gateway credentials</td>
+                  <td style="padding: 10px; border: 1px solid #d1d5db;"><strong>Backend admin panel</strong> (Channel / Gateway settings)</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+
+          <!-- Backend URL -->
+          <section class="mb-12">
+            <h2 id="backend-url">Backend URL (api_routs.dart)</h2>
+            <p>All API calls are routed through the base URL defined in <code>lib/service/api_routs.dart</code>. Open the file and set the <code>baseUrl</code> constant to the HTTPS URL of your deployed WaDesk web backend:</p>
+            <div class="code-block">
+              <pre><code>class ApiConfig {
+  static const String baseUrl = "https://your-wadesk-backend.com/api/app";
+
+  static const String login    = "$baseUrl/login";
+  static const String register = "$baseUrl/register";
+  // ... all other endpoints derived from baseUrl
+}</code></pre>
+              <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+            </div>
+            <div class="alert info" style="margin-top: 12px;">
+              <strong>Note:</strong> The mobile app does not have its own database. It connects to the WaDesk web/backend server via REST API. You must purchase, install, and configure the WaDesk web version before the mobile app will work. See <a href="../required-web-version.html">Required Web Version</a>.
+            </div>
+          </section>
+
+          <!-- Firebase Credentials -->
+          <section class="mb-12">
+            <h2 id="firebase-credentials">Firebase Credentials</h2>
+            <p>WaDesk uses Firebase Authentication for Google sign-in, alongside Facebook authentication via flutter_facebook_auth.</p>
+
+            <h3 id="how-firebase-keys-work" style="margin-top: 20px;">How the Firebase key files relate</h3>
+            <p>There are two files involved:</p>
+            <ul style="margin-left: 20px; line-height: 1.8;">
+              <li><code>lib/firebase_options.dart</code> &mdash; this file is <strong>not edited directly</strong>. It reads all Firebase values from <code>ApiConfig</code> constants.</li>
+              <li><code>lib/service/api_routs.dart</code> &mdash; this is the <strong>only file you need to edit</strong>. Replace the placeholder strings here with your real Firebase project values.</li>
+            </ul>
+            <div class="alert info" style="margin-top: 12px;">
+              <strong>Important:</strong> Do <strong>not</strong> edit <code>lib/firebase_options.dart</code> directly. All Firebase credentials flow through <code>lib/service/api_routs.dart</code> &rarr; <code>ApiConfig</code> &rarr; <code>lib/firebase_options.dart</code>. Changing <code>api_routs.dart</code> is the single correct place.
+            </div>
+
+            <h3 id="edit-api-config" style="margin-top: 24px;">Step 1 &mdash; Edit lib/service/api_routs.dart</h3>
+            <p>Open <code>lib/service/api_routs.dart</code> and replace each placeholder with the real value from your Firebase project:</p>
+            <div class="code-block">
+              <pre><code>// lib/service/api_routs.dart  — Firebase section
+
+// Android
+static const String apiKeyAndroid            = 'YOUR_FIREBASE_API_KEY';
+static const String appIdAndroid             = 'YOUR_ANDROID_APP_ID';
+static const String messagingSenderIdAndroid = 'YOUR_MESSAGING_SENDER_ID';
+static const String projectIdAndroid         = 'YOUR_PROJECT_ID';
+static const String storageBucketAndroid     = 'YOUR_STORAGE_BUCKET';
+
+// iOS
+static const String apiKeyIos                = 'YOUR_FIREBASE_API_KEY';
+static const String appIdIos                 = 'YOUR_IOS_APP_ID';
+static const String messagingSenderIdIos     = 'YOUR_MESSAGING_SENDER_ID';
+static const String projectIdIos             = 'YOUR_PROJECT_ID';
+static const String storageBucketIos         = 'YOUR_STORAGE_BUCKET';
+static const String iosBundleId              = 'YOUR_IOS_BUNDLE_ID';</code></pre>
+              <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+            </div>
+
+            <h3 id="firebase-options-reference" style="margin-top: 24px;">lib/firebase_options.dart (reference only — do not edit)</h3>
+            <p>For reference, <code>lib/firebase_options.dart</code> reads all its values from <code>ApiConfig</code> like this &mdash; you do not need to change this file:</p>
+            <div class="code-block">
+              <pre><code>// lib/firebase_options.dart — reads from ApiConfig, do NOT edit directly
+
+static const FirebaseOptions android = FirebaseOptions(
+  apiKey:            ApiConfig.apiKeyAndroid,
+  appId:             ApiConfig.appIdAndroid,
+  messagingSenderId: ApiConfig.messagingSenderIdAndroid,
+  projectId:         ApiConfig.projectIdAndroid,
+  storageBucket:     ApiConfig.storageBucketAndroid,
+);
+
+static const FirebaseOptions ios = FirebaseOptions(
+  apiKey:            ApiConfig.apiKeyIos,
+  appId:             ApiConfig.appIdIos,
+  messagingSenderId: ApiConfig.messagingSenderIdIos,
+  projectId:         ApiConfig.projectIdIos,
+  storageBucket:     ApiConfig.storageBucketIos,
+  iosBundleId:       ApiConfig.iosBundleId,
+);</code></pre>
+              <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+            </div>
+
+            <h3 id="find-firebase-values" style="margin-top: 24px;">Step 2 &mdash; Where to get the values</h3>
+            <ol style="margin-left: 20px; line-height: 1.8;">
+              <li>Go to <strong>Firebase Console</strong> &rarr; your project &rarr; <strong>Project Settings</strong>.</li>
+              <li>Under <strong>Your apps</strong>, select the Android app &mdash; the values match those in <code>google-services.json</code> (apiKey, appId, messagingSenderId, projectId, storageBucket).</li>
+              <li>Select the iOS app for the equivalent iOS values and bundle ID.</li>
+              <li>Alternatively, run <code>flutterfire configure</code> to auto-generate these values (see <a href="firebase_setup.html">Firebase Setup</a> for full instructions).</li>
+            </ol>
+
+            <h3 id="replace-google-services" style="margin-top: 24px;">Step 3 &mdash; Replace google-services.json (Android)</h3>
+            <p>The shipped <code>android/app/google-services.json</code> is a <strong>template file with dummy values</strong>. You must replace it with the real file from your Firebase project before the Android build will work with Firebase:</p>
+            <ol style="margin-left: 20px; line-height: 1.8;">
+              <li>In Firebase Console &rarr; Project Settings &rarr; Your apps &rarr; Android app, click <strong>Download google-services.json</strong>.</li>
+              <li>Replace the existing file at <code>android/app/google-services.json</code> with the downloaded one.</li>
+              <li>Make sure the <code>package_name</code> inside the downloaded file matches your app&rsquo;s package name (default is <code>com.wadesk.app</code> &mdash; you should change this to your own before publishing).</li>
+              <li>Run <code>flutter clean &amp;&amp; flutter pub get</code> after replacing the file.</li>
+            </ol>
+
+            <h3 id="replace-ios-plist" style="margin-top: 24px;">Step 4 &mdash; Add GoogleService-Info.plist (iOS)</h3>
+            <p>The iOS Firebase config file <code>GoogleService-Info.plist</code> is <strong>not included</strong> in the source. You must download and add your own:</p>
+            <ol style="margin-left: 20px; line-height: 1.8;">
+              <li>In Firebase Console &rarr; Project Settings &rarr; Your apps &rarr; iOS app, click <strong>Download GoogleService-Info.plist</strong>.</li>
+              <li>Place the file at <code>ios/Runner/GoogleService-Info.plist</code>.</li>
+              <li>Open Xcode, drag the file into the Runner target so it is included in the build.</li>
+            </ol>
+
+            <div class="alert warn" style="margin-top: 12px;">
+              <strong>Security:</strong> Never commit real Firebase credentials to a public repository. Add <code>android/app/google-services.json</code> and <code>ios/Runner/GoogleService-Info.plist</code> to <code>.gitignore</code> before pushing your code anywhere.
+            </div>
+          </section>
+
+          <!-- Facebook Login -->
+          <section class="mb-12">
+            <h2 id="facebook-credentials">Facebook Login Credentials</h2>
+            <p>Facebook sign-in credentials are stored in <code>android/app/src/main/res/values/strings.xml</code>:</p>
+            <div class="code-block">
+              <pre><code>&lt;resources&gt;
+    &lt;string name="app_name"&gt;WaDesk&lt;/string&gt;
+    &lt;string name="facebook_app_id"&gt;YOUR_FACEBOOK_APP_ID&lt;/string&gt;
+    &lt;string name="fb_login_protocol_scheme"&gt;fbYOUR_FACEBOOK_APP_ID&lt;/string&gt;
+    &lt;string name="facebook_client_token"&gt;YOUR_FACEBOOK_CLIENT_TOKEN&lt;/string&gt;
+&lt;/resources&gt;</code></pre>
+              <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+            </div>
+            <p style="margin-top: 12px;">Replace the placeholders with your Facebook App ID and Client Token from the <a href="https://developers.facebook.com/" target="_blank">Meta for Developers</a> dashboard. For full setup steps see <a href="firebase_setup.html">Firebase Setup &rarr; Facebook Login</a>.</p>
+          </section>
+
+          <!-- Payment Gateways -->
+          <section class="mb-12">
+            <h2 id="payment-gateways">Payment Gateways</h2>
+            <p>Payment gateway credentials (Stripe publishable key, Razorpay key ID, PayPal client ID, Paystack public key, Flutterwave public key) are <strong>not stored in the mobile app code</strong>. They are configured in your WaDesk backend admin panel and delivered to the app at runtime via the <code>payment-gateway-settings</code> API endpoint.</p>
+            <p>To enable a payment gateway:</p>
+            <ol style="margin-left: 20px; line-height: 1.8;">
+              <li>Log in to your WaDesk web admin panel.</li>
+              <li>From the sidebar, open <strong>Payment Gateways</strong> (under the <em>Business</em> section).</li>
+              <li>Enter your API keys from the respective gateway dashboard (Stripe, Razorpay, PayPal, Paystack, or Flutterwave).</li>
+              <li>Enable the gateway and save.</li>
+            </ol>
+            <div class="alert warn" style="margin-top: 12px;">
+              <strong>Additional Cost:</strong> Each payment gateway charges transaction fees and may require a paid account. These costs are separate from the purchase price of this item.
+            </div>
+          </section>
+
+          <!-- WhatsApp Gateway -->
+          <section class="mb-12">
+            <h2 id="whatsapp-gateway">WhatsApp Gateway</h2>
+            <p>WaDesk routes every outbound WhatsApp message (quick messages, campaigns, scheduled broadcasts, queues, auto-replies) through the WhatsApp gateway configured in your backend &mdash; not from the mobile app directly. The app calls backend endpoints (e.g. <code>send-quick-message</code>, <code>create-queue</code>, <code>start-sending</code>) which then dispatch the message via your gateway.</p>
+            <p>To connect a WhatsApp gateway:</p>
+            <ol style="margin-left: 20px; line-height: 1.8;">
+              <li>In your WaDesk web admin, go to the <strong>WhatsApp / Gateway</strong> settings section.</li>
+              <li>Add your gateway credentials (Meta WhatsApp Business API token or compatible provider keys).</li>
+              <li>Verify and link a WhatsApp device &mdash; it will then appear in the mobile app&rsquo;s <strong>Device List</strong> screen.</li>
+            </ol>
+            <div class="alert warn" style="margin-top: 12px;">
+              <strong>Additional Cost:</strong> The Meta WhatsApp Business API and most third-party WhatsApp gateways charge per conversation or per message. These costs are not included in the purchase price of this item.
+            </div>
+          </section>
+
+        </div>
+
+        <div class="page-navigation">
+          <a href="../../pages/app-setup/firebase_setup.html" class="nav-btn prev">
+            <span class="nav-label">Previous</span>
+            <span class="nav-title">Firebase Setup</span>
+          </a>
+          <a href="../../pages/app-setup/ios-setup.html" class="nav-btn next">
+            <span class="nav-label">Next</span>
+            <span class="nav-title">iOS Setup Instructions</span>
+          </a>
+        </div>
+
+        <footer class="content-footer">
+          <span class="last-updated">Last updated 09/06/2026</span>
+        </footer>
+      </div>
+    </main>
+
+    <aside class="right-sidebar">
+      <div class="toc-container">
+        <div class="toc-title">ON THIS PAGE</div>
+        <ul class="toc-list">
+          <li class="toc-h2"><a href="#config-overview" class="toc-link">Configuration Overview</a></li>
+          <li class="toc-h3"><a href="#env-setup" class="toc-link">.env file setup</a></li>
+          <li class="toc-h3"><a href="#database-config" class="toc-link">Database</a></li>
+          <li class="toc-h3"><a href="#api-keys-overview" class="toc-link">API keys table</a></li>
+          <li class="toc-h2"><a href="#backend-url" class="toc-link">Backend URL</a></li>
+          <li class="toc-h2"><a href="#firebase-credentials" class="toc-link">Firebase Credentials</a></li>
+          <li class="toc-h3"><a href="#how-firebase-keys-work" class="toc-link">How key files relate</a></li>
+          <li class="toc-h3"><a href="#edit-api-config" class="toc-link">Edit api_routs.dart</a></li>
+          <li class="toc-h3"><a href="#firebase-options-reference" class="toc-link">firebase_options.dart (reference)</a></li>
+          <li class="toc-h3"><a href="#find-firebase-values" class="toc-link">Where to get values</a></li>
+          <li class="toc-h3"><a href="#replace-google-services" class="toc-link">Replace google-services.json</a></li>
+          <li class="toc-h3"><a href="#replace-ios-plist" class="toc-link">Add GoogleService-Info.plist</a></li>
+          <li class="toc-h2"><a href="#facebook-credentials" class="toc-link">Facebook Login Credentials</a></li>
+          <li class="toc-h2"><a href="#payment-gateways" class="toc-link">Payment Gateways</a></li>
+          <li class="toc-h2"><a href="#whatsapp-gateway" class="toc-link">WhatsApp Gateway</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    function copyCode(btn) {
+      const code = btn.previousElementSibling.innerText;
+      navigator.clipboard.writeText(code).then(() => {
+        btn.textContent = '&#10003; Copied';
+        setTimeout(() => { btn.innerHTML = '&#128203; Copy'; }, 2000);
+      });
+    }
+  </script>
+
+  <script>var DOC_BASE = '../../';</script>
+  <script src="../../assets/sidebar.js"></script>
+</body>
+
+</html>

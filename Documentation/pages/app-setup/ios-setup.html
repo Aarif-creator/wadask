@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>iOS Setup Instructions - WaDesk Docs</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/styles.css" />
+  <link rel="icon" type="image/png" href="../../assets/favicon.png" />
+  <script src="../../assets/script.js" defer></script>
+</head>
+
+<body class="gitbook-theme">
+  <header class="site-header">
+    <div class="header-left">
+      <a href="../../index.html" class="logo-container">
+        <img src="../../assets/logo.png" alt="WaDesk" class="header-logo" onerror="this.style.display='none'" />
+      </a>
+    </div>
+    <div class="header-center">
+      <div class="search-container">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 16 16">
+            <path d="M11.5 7a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM16 14.5L13.5 12a6.5 6.5 0 10-1.5 1.5l2.5 2.5 1-1z" />
+          </svg>
+          <input type="text" id="global-search" placeholder="Search..." />
+          <span class="search-shortcut">Ctrl K</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-right"></div>
+  </header>
+
+  <div class="page-wrapper">
+    <aside class="sidebar"></aside>
+
+    <main class="main-content">
+      <div class="content-body">
+        <div class="content-wrapper">
+
+          <h1>iOS Setup Instructions</h1>
+
+          <section class="mb-12">
+            <h2 id="ios-setup-instruction">iOS Setup Instruction</h2>
+
+            <p><strong>Required versions:</strong><br />
+            CocoaPods 1.11.3 or later<br />
+            Xcode 14.0+ (15.x recommended)<br />
+            iOS Deployment Target: <strong>13.0</strong> (required by <code>flutter_stripe</code>)</p>
+
+            <p><strong>iOS Setup Steps:</strong></p>
+
+            <ol style="margin-left: 20px; line-height: 2.2;">
+              <li>
+                Confirm the following files exist in <code>ios/Runner/</code>:
+                <ul style="margin-left: 20px; margin-top: 4px; line-height: 2.0;">
+                  <li><strong>GoogleService-Info.plist</strong> &mdash; if this file already exists, delete the placeholder and add the <code>GoogleService-Info.plist</code> downloaded from your own Firebase project.</li>
+                  <li><strong>Runner-Bridging-Header.h</strong> &mdash; if this file does not exist, right-click on <em>Runner</em> in Xcode &rarr; New File &rarr; Header File &rarr; rename to <code>Runner-Bridging-Header.h</code>.</li>
+                  <li><strong>AppDelegate.swift</strong> &mdash; should already exist; verify it imports Firebase and calls <code>FirebaseApp.configure()</code>.</li>
+                </ul>
+              </li>
+              <li>
+                Set the <strong>iOS Deployment Target</strong> to <strong>13.0</strong> in:
+                <ul style="margin-left: 20px; margin-top: 4px; line-height: 2.0;">
+                  <li>Xcode &rarr; Runner &rarr; General &rarr; Deployment Info &rarr; Minimum Deployments</li>
+                  <li><code>ios/Podfile</code> &mdash; uncomment and set <code>platform :ios, '13.0'</code></li>
+                </ul>
+              </li>
+              <li>
+                <strong>Add required permission strings</strong> to <code>ios/Runner/Info.plist</code>. The shipped
+                <code>Info.plist</code> does <em>not</em> include these &mdash; the app will <strong>crash on iOS</strong>
+                the moment a user taps the attachment / avatar picker. Add the following keys inside the top-level
+                <code>&lt;dict&gt;</code>:
+                <div class="code-block" style="margin-top: 8px;">
+                  <pre><code>&lt;key&gt;NSPhotoLibraryUsageDescription&lt;/key&gt;
+&lt;string&gt;WaDesk needs access to your photos to attach images to WhatsApp messages, templates, and set your avatar.&lt;/string&gt;
+&lt;key&gt;NSCameraUsageDescription&lt;/key&gt;
+&lt;string&gt;WaDesk needs camera access to capture photos for WhatsApp message attachments and your avatar.&lt;/string&gt;
+&lt;key&gt;NSDocumentsFolderUsageDescription&lt;/key&gt;
+&lt;string&gt;WaDesk needs access to files to attach documents to WhatsApp messages and campaigns.&lt;/string&gt;</code></pre>
+                  <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+                </div>
+              </li>
+              <li>
+                <strong>Add URL schemes</strong> for Google &amp; Facebook sign-in &mdash; the shipped
+                <code>Info.plist</code> does NOT include these. Either edit the file directly or use Xcode &rarr; Runner
+                &rarr; Info &rarr; URL Types. Add the following <code>CFBundleURLTypes</code> entry to <code>Info.plist</code>:
+                <div class="code-block" style="margin-top: 8px;">
+                  <pre><code>&lt;key&gt;CFBundleURLTypes&lt;/key&gt;
+&lt;array&gt;
+  &lt;dict&gt;
+    &lt;key&gt;CFBundleTypeRole&lt;/key&gt;
+    &lt;string&gt;Editor&lt;/string&gt;
+    &lt;key&gt;CFBundleURLSchemes&lt;/key&gt;
+    &lt;array&gt;
+      &lt;!-- Google: reversed client id from GoogleService-Info.plist --&gt;
+      &lt;string&gt;com.googleusercontent.apps.YOUR_REVERSED_CLIENT_ID&lt;/string&gt;
+      &lt;!-- Facebook: fb + your Facebook App ID --&gt;
+      &lt;string&gt;fb1591557811936293&lt;/string&gt;
+    &lt;/array&gt;
+  &lt;/dict&gt;
+&lt;/array&gt;
+&lt;key&gt;FacebookAppID&lt;/key&gt;
+&lt;string&gt;1591557811936293&lt;/string&gt;
+&lt;key&gt;FacebookClientToken&lt;/key&gt;
+&lt;string&gt;YOUR_FACEBOOK_CLIENT_TOKEN&lt;/string&gt;
+&lt;key&gt;FacebookDisplayName&lt;/key&gt;
+&lt;string&gt;WaDesk&lt;/string&gt;
+&lt;key&gt;LSApplicationQueriesSchemes&lt;/key&gt;
+&lt;array&gt;
+  &lt;string&gt;fbapi&lt;/string&gt;
+  &lt;string&gt;fb-messenger-share-api&lt;/string&gt;
+&lt;/array&gt;</code></pre>
+                  <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+                </div>
+                Replace the Facebook IDs with your own (the values above are Media City&rsquo;s test credentials, identical to the ones already in <code>android/app/src/main/res/values/strings.xml</code>).
+              </li>
+              <li>The shipped <strong>iOS bundle identifier</strong> is <code>com.wadesk.app</code> and
+                <strong>iOS deployment target</strong> is already set to <strong>13.0</strong> in
+                <code>ios/Runner.xcodeproj/project.pbxproj</code>. Update <strong>Bundle Identifier</strong>,
+                <strong>Display Name</strong> (currently <code>WaDesk</code>), <strong>Version</strong>, and
+                <strong>Build</strong> in Runner &rarr; General as needed.</li>
+              <li>
+                <strong>Initialize CocoaPods.</strong> The shipped source does NOT include <code>ios/Podfile</code> &mdash;
+                Flutter generates it on first build. Run:
+                <div class="code-block" style="margin-top: 8px;">
+                  <pre><code>cd ios
+pod install
+cd ..</code></pre>
+                  <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+                </div>
+                Flutter creates <code>Podfile</code>, then CocoaPods installs Firebase, GoogleSignIn, Stripe, Razorpay, etc.
+              </li>
+            </ol>
+
+            <p>To test on a real device you need an <strong>Apple Developer Account</strong> with a valid signing team.</p>
+
+            <h3 id="ios-build-troubleshoot" style="margin-top: 24px;">If your build fails after running the app, try these commands:</h3>
+            <div class="code-block">
+              <pre><code>cd ios
+pod deintegrate
+pod install
+pod repo update
+cd ..
+flutter clean
+flutter pub get
+cd ios
+pod install</code></pre>
+              <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+            </div>
+
+            <h3 id="ios-clean-build" style="margin-top: 24px;">After that, run these commands in the project directory:</h3>
+            <div class="code-block">
+              <pre><code>flutter clean
+flutter pub get
+cd ios
+pod install --repo-update
+cd ..
+flutter run</code></pre>
+              <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+            </div>
+
+            <h3 id="ios-stripe-note" style="margin-top: 24px;">Stripe-specific note</h3>
+            <p><code>flutter_stripe</code> requires iOS 13+ and uses Swift &mdash; make sure <code>use_frameworks!</code> is enabled in your <code>Podfile</code>:</p>
+            <div class="code-block">
+              <pre><code>target 'Runner' do
+  use_frameworks!
+  use_modular_headers!
+  # ...
+end</code></pre>
+              <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+            </div>
+          </section>
+
+        </div>
+
+        <div class="page-navigation">
+          <a href="../../pages/app-setup/firebase_setup.html" class="nav-btn prev">
+            <span class="nav-label">Previous</span>
+            <span class="nav-title">Firebase Setup</span>
+          </a>
+          <a href="../../pages/app-setup/build-and-run-apk.html" class="nav-btn next">
+            <span class="nav-label">Next</span>
+            <span class="nav-title">Build &amp; Run APK</span>
+          </a>
+        </div>
+
+        <footer class="content-footer">
+          <span class="last-updated">Last updated 30/05/2026</span>
+        </footer>
+      </div>
+    </main>
+
+    <aside class="right-sidebar">
+      <div class="toc-container">
+        <div class="toc-title">ON THIS PAGE</div>
+        <ul class="toc-list">
+          <li class="toc-h2"><a href="#ios-setup-instruction" class="toc-link">iOS Setup Instruction</a></li>
+          <li class="toc-h3"><a href="#ios-build-troubleshoot" class="toc-link">Build Troubleshooting</a></li>
+          <li class="toc-h3"><a href="#ios-clean-build" class="toc-link">Clean Build</a></li>
+          <li class="toc-h3"><a href="#ios-stripe-note" class="toc-link">Stripe-specific note</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    function copyCode(btn) {
+      const code = btn.previousElementSibling.innerText;
+      navigator.clipboard.writeText(code).then(() => {
+        btn.textContent = '✅ Copied';
+        setTimeout(() => { btn.innerHTML = '&#128203; Copy'; }, 2000);
+      });
+    }
+  </script>
+
+  <script>var DOC_BASE = '../../';</script>
+  <script src="../../assets/sidebar.js"></script>
+</body>
+
+</html>

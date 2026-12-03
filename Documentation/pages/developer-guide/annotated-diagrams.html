@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flow Diagrams - WaDesk Docs</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/styles.css" />
+  <link rel="icon" type="image/png" href="../../assets/favicon.png" />
+  <script src="../../assets/script.js" defer></script>
+  <style>
+    pre.diagram { background:#0b1120; color:#d1d9e6; border-radius:8px; padding:16px; overflow-x:auto; font-size:12.5px; line-height:1.5; }
+  </style>
+</head>
+
+<body class="gitbook-theme">
+  <header class="site-header">
+    <div class="header-left">
+      <a href="../../index.html" class="logo-container">
+        <img src="../../assets/logo.png" alt="WaDesk" class="header-logo" onerror="this.style.display='none'" />
+      </a>
+    </div>
+    <div class="header-center">
+      <div class="search-container">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 16 16">
+            <path d="M11.5 7a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM16 14.5L13.5 12a6.5 6.5 0 10-1.5 1.5l2.5 2.5 1-1z" />
+          </svg>
+          <input type="text" id="global-search" placeholder="Search..." />
+          <span class="search-shortcut">Ctrl K</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-right"></div>
+  </header>
+
+  <div class="page-wrapper">
+    <aside class="sidebar"></aside>
+
+    <main class="main-content">
+      <div class="content-body">
+        <div class="content-wrapper">
+
+          <h1>Flow Diagrams</h1>
+          <p>Process and data-flow diagrams for the key parts of WaDesk, so you can see at a glance how data and screens move through the app.</p>
+
+          <section class="mb-12">
+            <h2 id="auth">Login &amp; Session Flow</h2>
+            <pre class="diagram">  App                         Backend (/api/app)
+   │  POST /login (email+pwd) ────►│
+   │  ◄──── access_token + type    │
+   │  store token (secure storage) │
+   │  GET /workspaces ────────────►│
+   │  ◄──── list → pick active     │
+   │  set X-Workspace-Id header     │
+   │  GET /inbox ─────────────────►│  (all subsequent calls scoped)
+   ▼
+ Home / Team Inbox
+
+ Social login: Google/Facebook → Firebase → POST /auth/social/callback → token
+ Persistent session: token re-used on next launch (auto re-login)</pre>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="broadcast">Bulk Broadcast (Campaign &rarr; Queue) Flow</h2>
+            <pre class="diagram">  App                         Backend                 WhatsApp Gateway
+   │  pick template + audience     │                         │
+   │  POST /create-queue ─────────►│                         │
+   │  ◄──── queue_id               │                         │
+   │  POST /start-sending ────────►│  enqueue jobs           │
+   │                               │  ── send per recipient ─►│
+   │  GET /message-status/{id} ───►│  ◄── delivery receipts   │
+   │  ◄──── sent/failed counts     │                         │
+   ▼
+ Queue detail (live per-recipient status; pin / archive / re-send)</pre>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="realtime">Real-Time Chat (Pusher + REST + Fallback)</h2>
+            <pre class="diagram">  Open chat                    Reverb/Pusher            Backend
+   │  subscribe private-conversation.{id} ─►│               │
+   │  send: POST /chats/{id}/messages ──────┼──────────────►│
+   │                                        │  broadcast     │
+   │  ◄──── event: message.received ────────│               │
+   │  GET /chats/{id}?after=... ────────────┼──────────────►│  (fetch body)
+   │  ◄──── new rows → write SQLite → paint  │               │
+   │
+   │  Fallback: socket down/unconfigured → ~4s REST poll keeps chat current</pre>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="push">Push Notification Flow</h2>
+            <pre class="diagram">  Backend ── data-only FCM ──► Device (background isolate)
+                                  │  write message → SQLite
+                                  │  NotificationRenderer → native MessagingStyle
+                                  │  (avatar + bubbles + Reply / Mark-read)
+                                  ▼
+                             user taps → app opens chat instantly (from SQLite)</pre>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="backup">Backup &amp; Restore Flow</h2>
+            <pre class="diagram">  Backup:  encrypted SQLite (or date range) → gzip → Google Drive appdata folder
+           (scheduled: Off/Daily/Weekly/Monthly, optional Wi-Fi-only)
+
+  Restore: Google Sign-In → list backups (newest first)
+           → download + verify → swap DB → next chat open reads restored data</pre>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="payment">Payment / Plan Purchase Flow</h2>
+            <pre class="diagram">  App                         Backend                 Gateway (Stripe/…)
+   │  GET /payment-gateway-settings ─►│  (runtime keys)       │
+   │  POST /create-order ────────────►│  ◄── order + intent   │
+   │  open gateway checkout ──────────┼──────────────────────►│
+   │  ◄──── payment result ───────────┼───────────────────────│
+   │  verify (server-side) ──────────►│  activate plan/credits │
+   ▼
+ Success screen → updated plan / wallet balance</pre>
+          </section>
+
+        </div>
+
+        <div class="page-navigation">
+          <a href="../../pages/developer-guide/admin-dashboard.html" class="nav-btn prev">
+            <span class="nav-label">Previous</span>
+            <span class="nav-title">Annotated Admin Screenshots</span>
+          </a>
+          <a href="../../pages/installation/requirements-to-publish-app.html" class="nav-btn next">
+            <span class="nav-label">Next</span>
+            <span class="nav-title">Requirements to Publish App</span>
+          </a>
+        </div>
+
+        <footer class="content-footer">
+          <span class="last-updated">Last updated 25/08/2026</span>
+        </footer>
+      </div>
+    </main>
+
+    <aside class="right-sidebar">
+      <div class="toc-container">
+        <div class="toc-title">ON THIS PAGE</div>
+        <ul class="toc-list">
+          <li class="toc-h2"><a href="#auth" class="toc-link">Login &amp; Session</a></li>
+          <li class="toc-h2"><a href="#broadcast" class="toc-link">Bulk Broadcast</a></li>
+          <li class="toc-h2"><a href="#realtime" class="toc-link">Real-Time Chat</a></li>
+          <li class="toc-h2"><a href="#push" class="toc-link">Push Notifications</a></li>
+          <li class="toc-h2"><a href="#backup" class="toc-link">Backup &amp; Restore</a></li>
+          <li class="toc-h2"><a href="#payment" class="toc-link">Payment / Plan</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <script>var DOC_BASE = '../../';</script>
+  <script src="../../assets/sidebar.js"></script>
+</body>
+
+</html>

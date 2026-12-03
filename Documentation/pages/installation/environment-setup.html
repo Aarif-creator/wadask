@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Environment Setup - WaDesk Docs</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/styles.css" />
+  <link rel="icon" type="image/png" href="../../assets/favicon.png" />
+  <script src="../../assets/script.js" defer></script>
+</head>
+
+<body class="gitbook-theme">
+  <header class="site-header">
+    <div class="header-left">
+      <a href="../../index.html" class="logo-container">
+        <img src="../../assets/logo.png" alt="WaDesk" class="header-logo" onerror="this.style.display='none'" />
+      </a>
+    </div>
+    <div class="header-center">
+      <div class="search-container">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 16 16">
+            <path d="M11.5 7a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM16 14.5L13.5 12a6.5 6.5 0 10-1.5 1.5l2.5 2.5 1-1z" />
+          </svg>
+          <input type="text" id="global-search" placeholder="Search..." />
+          <span class="search-shortcut">Ctrl K</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-right"></div>
+  </header>
+
+  <div class="page-wrapper">
+    <aside class="sidebar"></aside>
+
+    <main class="main-content">
+      <div class="content-body">
+        <div class="content-wrapper">
+
+          <h1>Environment Setup</h1>
+          <p>Before building the <strong>WaDesk | AI-Powered Omnichannel, Bulk Messaging Flutter App</strong>, set up the development tools below. WaDesk is a cross-platform Flutter client for <strong>Android and iOS</strong>, so you need the Flutter SDK, a Java JDK, Android Studio with the Android SDK, and (for iOS) a Mac with Xcode. After this page, continue to <a href="../installation/flutter-installation.html">Flutter Installation</a>.</p>
+
+          <section class="mb-12">
+            <h2 id="at-a-glance">At a glance &mdash; what you need</h2>
+            <ul style="margin-left: 20px; line-height: 1.8;">
+              <li>Flutter SDK (stable channel) &mdash; 3.19.0 or newer (Dart <code>&gt;=3.3.0 &lt;4.0.0</code>); known-good on Flutter 3.44.4 / Dart 3.12.2 / DevTools 2.57.0</li>
+              <li>Java JDK 17+ (JDK 17 recommended)</li>
+              <li>Android Studio + Android SDK (Platform-Tools, Build-Tools, an SDK Platform)</li>
+              <li>An Android emulator or a real Android device (USB debugging)</li>
+              <li>macOS + Xcode 15+ and CocoaPods 1.13+ (only if you build for iOS)</li>
+              <li>A code editor: Android Studio or VS Code (with the Flutter/Dart plugins)</li>
+            </ul>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="system-requirements">1. System Requirements</h2>
+            <ul style="margin-left: 20px; line-height: 1.8;">
+              <li><strong>OS:</strong> Windows 10/11 (64-bit), macOS, or Linux. (iOS builds require macOS.)</li>
+              <li><strong>Disk:</strong> ~10&nbsp;GB free (Flutter SDK + Android SDK + Android Studio).</li>
+              <li><strong>RAM:</strong> 8&nbsp;GB minimum, 16&nbsp;GB recommended (the emulator is memory-hungry).</li>
+              <li><strong>Internet:</strong> required for the first build (Gradle / pub download dependencies).</li>
+            </ul>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="install-jdk">2. Install the Java JDK</h2>
+            <p>Android's Gradle build needs a Java JDK. Install <strong>JDK 17</strong> (recommended) from <a href="https://adoptium.net/" target="_blank">Adoptium (Temurin)</a> or Oracle, then confirm it:</p>
+            <pre><code>java -version</code></pre>
+            <div class="alert info" style="margin-top: 12px;"><strong>Tip:</strong> Android Studio ships with a bundled JDK (JBR). You can point Flutter at it with <code>flutter config --jdk-dir "&lt;Android Studio&gt;/jbr"</code> to avoid installing a separate JDK.</div>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="install-android-studio">3. Install Android Studio &amp; the Android SDK</h2>
+            <p>Download <a href="https://developer.android.com/studio" target="_blank">Android Studio</a> and run a <strong>Standard</strong> install. Then open <strong>SDK Manager</strong> and make sure these are installed from the <em>SDK Tools</em> tab:</p>
+            <ul style="margin-left: 20px; line-height: 1.8;">
+              <li>Android SDK Platform-Tools</li>
+              <li>Android SDK Build-Tools</li>
+              <li>Android SDK Command-line Tools</li>
+              <li>Android Emulator</li>
+              <li>An SDK Platform (API 34 / Android 14 recommended)</li>
+            </ul>
+            <p style="margin-top: 12px;">Install the <strong>Flutter</strong> and <strong>Dart</strong> plugins from <em>Settings &rarr; Plugins</em>.</p>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="ios-tooling">4. iOS Tooling (macOS only)</h2>
+            <p>If you plan to build the iOS app, install:</p>
+            <ul style="margin-left: 20px; line-height: 1.8;">
+              <li><strong>Xcode 15+</strong> from the Mac App Store.</li>
+              <li><strong>CocoaPods 1.13+</strong> &mdash; <code>sudo gem install cocoapods</code>.</li>
+              <li>Run <code>xcodebuild -runFirstLaunch</code> and accept the Xcode license.</li>
+            </ul>
+            <p style="margin-top: 12px;">See <a href="../app-setup/ios-setup.html">iOS Setup Instructions</a> for the WaDesk-specific bundle-id and signing steps.</p>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="run-target">5. A Way to Run the App</h2>
+            <p>You need at least one target to launch WaDesk on:</p>
+            <ul style="margin-left: 20px; line-height: 1.8;">
+              <li><strong>Android emulator</strong> &mdash; create one in Android Studio's <em>Device Manager</em>.</li>
+              <li><strong>Real Android phone</strong> &mdash; enable <em>Developer options &rarr; USB debugging</em> and connect via USB.</li>
+              <li><strong>iOS Simulator / iPhone</strong> &mdash; macOS only, via Xcode.</li>
+            </ul>
+            <p style="margin-top: 12px;">Confirm your target is visible with <code>flutter devices</code>.</p>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="next">Next Step</h2>
+            <p>With the tools installed, continue to <a href="../installation/flutter-installation.html">Flutter Installation</a> to install the Flutter SDK and run <code>flutter doctor</code>.</p>
+          </section>
+
+        </div>
+
+        <div class="page-navigation">
+          <a href="../../pages/flutter.html" class="nav-btn prev">
+            <span class="nav-label">Previous</span>
+            <span class="nav-title">Flutter</span>
+          </a>
+          <a href="../../pages/installation/flutter-installation.html" class="nav-btn next">
+            <span class="nav-label">Next</span>
+            <span class="nav-title">Flutter Installation</span>
+          </a>
+        </div>
+
+        <footer class="content-footer">
+          <span class="last-updated">Last updated 25/08/2026</span>
+        </footer>
+      </div>
+    </main>
+
+    <aside class="right-sidebar">
+      <div class="toc-container">
+        <div class="toc-title">ON THIS PAGE</div>
+        <ul class="toc-list">
+          <li class="toc-h2"><a href="#at-a-glance" class="toc-link">At a glance</a></li>
+          <li class="toc-h2"><a href="#system-requirements" class="toc-link">1. System Requirements</a></li>
+          <li class="toc-h2"><a href="#install-jdk" class="toc-link">2. Install the Java JDK</a></li>
+          <li class="toc-h2"><a href="#install-android-studio" class="toc-link">3. Android Studio &amp; SDK</a></li>
+          <li class="toc-h2"><a href="#ios-tooling" class="toc-link">4. iOS Tooling</a></li>
+          <li class="toc-h2"><a href="#run-target" class="toc-link">5. A Way to Run the App</a></li>
+          <li class="toc-h2"><a href="#next" class="toc-link">Next Step</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <script>var DOC_BASE = '../../';</script>
+  <script src="../../assets/sidebar.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Annotated App Screenshots - WaDesk Docs</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/styles.css" />
+  <link rel="icon" type="image/png" href="../../assets/favicon.png" />
+  <script src="../../assets/script.js" defer></script>
+  <style>
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; margin: 20px 0; }
+    .shot-ph { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 320px; border: 2px dashed #cbd5e1; border-radius: 8px; background: #f8fafc; color: #64748b; text-align: center; padding: 16px; }
+    .shot-ph .cap { font-weight: 600; color: #334155; }
+    .shot-ph code { background: #eef2f7; padding: 2px 6px; border-radius: 4px; font-size: 12px; }
+    :root[data-theme="dark"] .shot-ph { background:#0b1120; border-color:#334155; color:#94a3b8; }
+    .shot { background:#f6f8fa; border:1px solid #e1e4e8; border-radius:8px; padding:8px; margin:16px 0; }
+    .shot img { display:block; width:100%; height:auto; border-radius:4px; }
+    .shot .cap { text-align:center; font-size:13px; color:#6b7280; margin-top:6px; }
+    .clickable-image { cursor:pointer; transition:opacity .3s; }
+    .clickable-image:hover { opacity:.85; }
+    .lightbox { display:none; position:fixed; z-index:9999; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,.9); justify-content:center; align-items:center; }
+    .lightbox.active { display:flex; }
+    .lightbox-content { max-width:92%; max-height:92%; object-fit:contain; }
+    .lightbox-close { position:absolute; top:20px; right:30px; color:#fff; font-size:40px; font-weight:bold; cursor:pointer; background:none; border:none; }
+    /* Phone screenshot gallery */
+    .phones { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:22px; margin:24px 0; }
+    .phone { border:1px solid #e1e4e8; border-radius:14px; padding:12px; background:#fff; }
+    .phone img { display:block; width:100%; height:auto; border-radius:10px; cursor:pointer; transition:opacity .3s; }
+    .phone img:hover { opacity:.88; }
+    .phone h3 { font-size:15px; margin:12px 0 4px; }
+    .phone p { font-size:13px; color:#5b6470; margin:0; line-height:1.5; }
+    :root[data-theme="dark"] .phone { background:#0b1120; border-color:#334155; }
+  </style>
+</head>
+
+<body class="gitbook-theme">
+  <header class="site-header">
+    <div class="header-left">
+      <a href="../../index.html" class="logo-container">
+        <img src="../../assets/logo.png" alt="WaDesk" class="header-logo" onerror="this.style.display='none'" />
+      </a>
+    </div>
+    <div class="header-center">
+      <div class="search-container">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 16 16">
+            <path d="M11.5 7a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM16 14.5L13.5 12a6.5 6.5 0 10-1.5 1.5l2.5 2.5 1-1z" />
+          </svg>
+          <input type="text" id="global-search" placeholder="Search..." />
+          <span class="search-shortcut">Ctrl K</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-right"></div>
+  </header>
+
+  <div class="page-wrapper">
+    <aside class="sidebar"></aside>
+
+    <main class="main-content">
+      <div class="content-body">
+        <div class="content-wrapper">
+
+          <h1>Annotated App Screenshots</h1>
+          <p>A visual tour of the WaDesk mobile app, in the order a user actually moves through it &mdash; from launch and sign-in, to the home dashboard, then campaigns, bulk messaging, and every other feature. Tap any screenshot to enlarge. The app runs on a 4-tab bottom navigation &mdash; <strong>Chats, Home, Templates, Settings</strong> &mdash; plus a side drawer.</p>
+
+          <section class="mb-12">
+            <h2 id="getting-started">1. Getting Started (Splash, Login &amp; Register)</h2>
+            <div class="phones">
+              <div class="phone">
+                <img src="../../assets/screenshots/app-splash.jpg" alt="Splash screen" onclick="openLightbox(this.src)">
+                <h3>Splash</h3>
+                <p>The branded WaDesk splash shown on launch while the app loads.</p>
+              </div>
+              <div class="phone">
+                <img src="../../assets/screenshots/app-onboarding.jpg" alt="Onboarding / social sign-in" onclick="openLightbox(this.src)">
+                <h3>Onboarding / Social Sign-in</h3>
+                <p>Sign in with <strong>Google</strong> or <strong>Facebook</strong>, continue with email, or <strong>Restore chats from Google Drive</strong> on a fresh install.</p>
+              </div>
+              <div class="phone">
+                <img src="../../assets/screenshots/app-login.jpg" alt="Email login" onclick="openLightbox(this.src)">
+                <h3>Login</h3>
+                <p>Email + password sign-in with show/hide password, <strong>Forget Password?</strong> recovery, and a link to Register.</p>
+              </div>
+              <div class="phone">
+                <img src="../../assets/screenshots/app-register.jpg" alt="Register / create account" onclick="openLightbox(this.src)">
+                <h3>Register</h3>
+                <p>Create an account &mdash; photo, name, phone (with country code), email, password, and an optional <strong>Referral Code</strong>.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="home-inbox">2. Home &amp; Team Inbox</h2>
+            <div class="phones">
+              <div class="phone">
+                <img src="../../assets/screenshots/app-home-no-device.jpg" alt="Home - no device selected" onclick="openLightbox(this.src)">
+                <h3>Home &mdash; No Device Selected</h3>
+                <p>On first open, if no device is connected/selected, the top shows <strong>&ldquo;Please select device to continue&rdquo;</strong> and the whole dashboard &mdash; Plan details, Messaging actions (Bulk Message, Campaigns), and More features &mdash; is <strong>greyed out and locked</strong>. The user must connect or pick a device first.</p>
+              </div>
+              <div class="phone">
+                <img src="../../assets/screenshots/app-home.jpg" alt="Home dashboard" onclick="openLightbox(this.src)">
+                <h3>Home Dashboard (Device Connected)</h3>
+                <p>Once a device is selected, the Home tab unlocks: the active device, a Plan-details <strong>View</strong> shortcut, <strong>Pinned Chats</strong>, quick <strong>Messaging actions</strong> (Bulk Message, Campaigns), and &ldquo;More features&rdquo; links to Customer Groups, WhatsApp Groups, Contacts, and Auto reply.</p>
+              </div>
+              <div class="phone">
+                <img src="../../assets/screenshots/app-chats.jpg" alt="Chats / Team Inbox" onclick="openLightbox(this.src)">
+                <h3>Team Inbox (Chats)</h3>
+                <p>Unified inbox with <strong>All / Chats / WhatsApp Groups</strong> filters and per-channel badges (WhatsApp, SMS). Search by name, refresh, bulk-delete, or start a new chat. Tap a row to open the conversation.</p>
+              </div>
+              <div class="phone">
+                <img src="../../assets/screenshots/app-chat.jpg" alt="Chat detail" onclick="openLightbox(this.src)">
+                <h3>Chat Detail</h3>
+                <p>An open conversation with message bubbles and timestamps (double-tick read receipts). Compose with the text field plus emoji, camera, and attachment buttons; the robot icon assigns an AI agent.</p>
+              </div>
+              <div class="phone">
+                <img src="../../assets/screenshots/app-contact-info.jpg" alt="Contact info" onclick="openLightbox(this.src)">
+                <h3>Contact / Chat Info</h3>
+                <p>Contact name, phone, and conversation details &mdash; status, unread count, archived flag, <strong>engine</strong> (e.g. WhatsApp Business API), last-active/created dates. Actions: Mark as read, Archive chat, Delete chat.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="campaigns">3. Campaign Creation (step by step)</h2>
+            <div class="phones">
+              <div class="phone">
+                <img src="../../assets/screenshots/app-campaigns.jpg" alt="Campaigns list" onclick="openLightbox(this.src)">
+                <h3>Campaigns List</h3>
+                <p>Every campaign with live <strong>Sent / Read / Delivered / Clicked</strong> counts, status (Completed), and channel. Create, edit, or delete from here.</p>
+              </div>
+              <div class="phone">
+                <img src="../../assets/screenshots/app-campaign-step1.jpg" alt="Create campaign step 1" onclick="openLightbox(this.src)">
+                <h3>Step 1 &mdash; Details</h3>
+                <p>Pick the connected device, enter a <strong>Campaign Name</strong> and description, and optionally toggle <strong>A/B Testing</strong>. Tap <em>Create content</em>.</p>
+              </div>
+              <div class="phone">
+                <img src="../../assets/screenshots/app-campaign-step2.jpg" alt="Create campaign step 2" onclick="openLightbox(this.src)">
+                <h3>Step 2 &mdash; Content</h3>
+                <p>Pick a template or write the message &mdash; Title, Body with <code>{{First Name}}</code> / <code>{{Promo Code}}</code> variables, and Footer. <strong>Upload image</strong> or <strong>Add attachment</strong>.</p>
+              </div>
+              <div class="phone">
+                <img src="../../assets/screenshots/app-campaign-step3.jpg" alt="Create campaign step 3" onclick="openLightbox(this.src)">
+                <h3>Step 3 &mdash; Audience</h3>
+                <p>Choose recipients: <strong>Your WhatsApp contacts</strong>, <strong>Select from group</strong>, or <strong>Import from Excel/CSV</strong>. They're added to the sending queue automatically.</p>
+              </div>
+              <div class="phone">
+                <img src="../../assets/screenshots/app-campaign-step4.jpg" alt="Create campaign step 4" onclick="openLightbox(this.src)">
+                <h3>Step 4 &mdash; Review</h3>
+                <p>Review selected queues, available credit, credit used, and total recipients. Send a preview, or tick <strong>Schedule Message</strong> to pick a date/time and timezone, then <strong>Create Campaign</strong>.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="bulk">4. Bulk Message (step by step)</h2>
+            <p>The fastest way to blast a message to many recipients &mdash; reached from Home &rarr; <strong>Bulk Message</strong>.</p>
+            <div class="phones">
+              <div class="phone">
+                <img src="../../assets/screenshots/app-messaging.jpg" alt="Messaging entry screen" onclick="openLightbox(this.src)">
+                <h3>Start &mdash; Messaging</h3>
+                <p>The bulk-messaging home: shows <strong>Delivered</strong> count and <strong>Remaining</strong> credits, per-message pricing, and your recent broadcast lists. Tap <strong>Start Messaging</strong> to begin the flow below.</p>
+              </div>
+              <div class="phone">
+                <img src="../../assets/screenshots/app-bulk-step1.jpg" alt="Create Message step 1" onclick="openLightbox(this.src)">
+                <h3>Step 1 &mdash; Message</h3>
+                <p>Write the message or apply a template (a green &ldquo;Template applied&rdquo; chip confirms it). Add media if needed, then tap <strong>Choose Audience</strong>.</p>
+              </div>
+              <div class="phone">
+                <img src="../../assets/screenshots/app-bulk-step2.jpg" alt="Create Message step 2 - choose audience" onclick="openLightbox(this.src)">
+                <h3>Step 2 &mdash; Choose Audience</h3>
+                <p>Pick <strong>Your WhatsApp contacts</strong>, <strong>Select from group</strong>, or <strong>Import from Excel/CSV</strong>. You can also pin a saved broadcast list. Recipients drop into the sending queue automatically.</p>
+              </div>
+              <div class="phone">
+                <img src="../../assets/screenshots/app-bulk-step4.jpg" alt="Create Message step 4 - review" onclick="openLightbox(this.src)">
+                <h3>Step 4 &mdash; Review &amp; Send</h3>
+                <p>See contacts count, available credit, credit used, and total cost. Send a preview, optionally <strong>Schedule</strong> for later (with timezone), then send &mdash; a &ldquo;Sending&hellip;&rdquo; state confirms it's on its way.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="templates-auto">5. Templates &amp; Auto-Reply</h2>
+            <div class="phones">
+              <div class="phone">
+                <img src="../../assets/screenshots/app-templates.jpg" alt="Templates" onclick="openLightbox(this.src)">
+                <h3>Templates</h3>
+                <p>Create / edit / delete reusable templates with <code>{{name}}</code> variables, categories, and per-channel labels (Unofficial / WhatsApp / Telegram).</p>
+              </div>
+              <div class="phone">
+                <img src="../../assets/screenshots/app-autoreply.jpg" alt="Auto Reply list" onclick="openLightbox(this.src)">
+                <h3>Auto Reply List</h3>
+                <p>All auto-reply rules with the keyword, match type (Exact Match / Custom Reply), and date. Search by keyword, filter by type, add or delete rules.</p>
+              </div>
+              <div class="phone">
+                <img src="../../assets/screenshots/app-autoreply-step1.jpg" alt="Create auto reply step 1" onclick="openLightbox(this.src)">
+                <h3>Auto Reply &mdash; Step 1</h3>
+                <p>Pick the device, add trigger <strong>Keywords</strong>, and choose a matching method: <strong>Fuzzy</strong> (with a similarity slider), <strong>Exact</strong>, or <strong>Contains</strong>.</p>
+              </div>
+              <div class="phone">
+                <img src="../../assets/screenshots/app-autoreply-step2.jpg" alt="Create auto reply step 2" onclick="openLightbox(this.src)">
+                <h3>Auto Reply &mdash; Step 2</h3>
+                <p>Choose the reply type: <strong>Custom Reply</strong> (text, media, or templates) or <strong>Flow Builder</strong> (advanced conditional, multi-step, interactive logic).</p>
+              </div>
+              <div class="phone">
+                <img src="../../assets/screenshots/app-autoreply-step3.jpg" alt="Create auto reply step 3" onclick="openLightbox(this.src)">
+                <h3>Auto Reply &mdash; Step 3</h3>
+                <p>Select the flow to run as the reply &mdash; searchable list of your Published / Active flows &mdash; then <strong>Create</strong>.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="devices-groups">6. Devices, Workspaces &amp; Groups</h2>
+            <div class="phones">
+              <div class="phone">
+                <img src="../../assets/screenshots/app-add-device.jpg" alt="Add Device" onclick="openLightbox(this.src)">
+                <h3>Add Device / Channel</h3>
+                <p>Pick how to connect a number: <strong>Unofficial API</strong> (QR scan), <strong>Meta (WABA)</strong>, or <strong>Twilio</strong>.</p>
+              </div>
+              <div class="phone">
+                <img src="../../assets/screenshots/app-workspaces.jpg" alt="Workspace switcher" onclick="openLightbox(this.src)">
+                <h3>Workspaces</h3>
+                <p>Switch between your workspaces or <strong>Create new workspace</strong> from the top-right menu.</p>
+              </div>
+              <div class="phone">
+                <img src="../../assets/screenshots/app-wa-groups.jpg" alt="WhatsApp Groups" onclick="openLightbox(this.src)">
+                <h3>WhatsApp Groups</h3>
+                <p>List of native WhatsApp groups with member counts and dates. Search, create a group, or delete. Tap a group to open its chat / info.</p>
+              </div>
+              <div class="phone">
+                <img src="../../assets/screenshots/app-customer-groups.jpg" alt="Customer Groups" onclick="openLightbox(this.src)">
+                <h3>Customer Groups</h3>
+                <p>Your own contact segments used as campaign audiences. Create, rename, or delete groups.</p>
+              </div>
+              <div class="phone">
+                <img src="../../assets/screenshots/app-notifications.jpg" alt="Notifications" onclick="openLightbox(this.src)">
+                <h3>Notifications</h3>
+                <p>Activity feed &mdash; template created/deleted, device updated, etc. Mark all read or clear with one tap.</p>
+              </div>
+              <div class="phone">
+                <img src="../../assets/screenshots/app-drawer.jpg" alt="Side drawer menu" onclick="openLightbox(this.src)">
+                <h3>Side Drawer</h3>
+                <p>Quick links: Plan, Blogs, Privacy Policy, Terms &amp; Conditions, FAQ, and Logout.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="plans-billing">7. Plans, Wallet, Payment &amp; Billing</h2>
+            <div class="phones">
+              <div class="phone">
+                <img src="../../assets/screenshots/app-plans.jpg" alt="Choose a Plan" onclick="openLightbox(this.src)">
+                <h3>Choose a Plan</h3>
+                <p>Plan cards (Starter / Growth &hellip;) with price, discount, and feature lists (numbers, contacts, messages/month, flows). Tap <strong>Purchase</strong> or continue free.</p>
+              </div>
+              <div class="phone">
+                <img src="../../assets/screenshots/app-wallet.jpg" alt="Wallet" onclick="openLightbox(this.src)">
+                <h3>Wallet</h3>
+                <p>Dual balance &mdash; message credits and currency reserve &mdash; with <strong>Add money</strong> and a full <strong>Transactions</strong> ledger (top-ups, package purchases, refunds, sends).</p>
+              </div>
+              <div class="phone">
+                <img src="../../assets/screenshots/app-payment.jpg" alt="Payment Options" onclick="openLightbox(this.src)">
+                <h3>Payment Options</h3>
+                <p>Apply a coupon, review price details (price, discount, total), pick a gateway (e.g. Stripe), and <strong>Pay Now</strong>.</p>
+              </div>
+              <div class="phone">
+                <img src="../../assets/screenshots/app-payment-success.jpg" alt="Payment success" onclick="openLightbox(this.src)">
+                <h3>Payment Success</h3>
+                <p>Confirmation screen after a successful payment, with a <strong>Go To Home</strong> action.</p>
+              </div>
+              <div class="phone">
+                <img src="../../assets/screenshots/app-billing.jpg" alt="Billing History" onclick="openLightbox(this.src)">
+                <h3>Billing History</h3>
+                <p>Every order with amount, status (PAID), date, Order ID, payment method, and <strong>Download Receipt</strong>.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="account">8. Profile &amp; Settings</h2>
+            <div class="phones">
+              <div class="phone">
+                <img src="../../assets/screenshots/app-profile.jpg" alt="Profile" onclick="openLightbox(this.src)">
+                <h3>Profile</h3>
+                <p>Name, member-since, wallet credits, share/referral, phone, timezone, plan expiry, and <strong>Upgrade now</strong>.</p>
+              </div>
+              <div class="phone">
+                <img src="../../assets/screenshots/app-settings.jpg" alt="Settings" onclick="openLightbox(this.src)">
+                <h3>Settings (General)</h3>
+                <p>Tabs for General / Privacy &amp; Security / Notifications / Billing. Plan, Languages, <strong>Dark Mode</strong> toggle, <strong>Chat backup</strong>, and Logout.</p>
+              </div>
+              <div class="phone">
+                <img src="../../assets/screenshots/app-language.jpg" alt="Choose Language" onclick="openLightbox(this.src)">
+                <h3>Choose Language</h3>
+                <p>Switch the app language &mdash; English, 中文 (Chinese), हिन्दी (Hindi), Español, Français, العربية (Arabic), Português. The choice persists across launches.</p>
+              </div>
+              <div class="phone">
+                <img src="../../assets/screenshots/app-backup.jpg" alt="Chat backup" onclick="openLightbox(this.src)">
+                <h3>Chat Backup</h3>
+                <p>Encrypted <strong>Google Drive</strong> backup in a private, hidden WaDesk folder. <strong>Take backup</strong> now, set frequency (Off / Daily / Weekly / Monthly), toggle <strong>Wi-Fi-only</strong>, and browse backup files.</p>
+              </div>
+            </div>
+          </section>
+
+
+        </div>
+
+        <div class="page-navigation">
+          <a href="../../pages/developer-guide/third-party-integration.html" class="nav-btn prev">
+            <span class="nav-label">Previous</span>
+            <span class="nav-title">Third-Party Integration</span>
+          </a>
+          <a href="../../pages/developer-guide/admin-dashboard.html" class="nav-btn next">
+            <span class="nav-label">Next</span>
+            <span class="nav-title">Annotated Admin Screenshots</span>
+          </a>
+        </div>
+
+        <footer class="content-footer">
+          <span class="last-updated">Last updated 25/08/2026</span>
+        </footer>
+      </div>
+    </main>
+
+    <aside class="right-sidebar">
+      <div class="toc-container">
+        <div class="toc-title">ON THIS PAGE</div>
+        <ul class="toc-list">
+          <li class="toc-h2"><a href="#home-inbox" class="toc-link">Home &amp; Team Inbox</a></li>
+          <li class="toc-h2"><a href="#campaigns" class="toc-link">Campaign Creation (4-step)</a></li>
+          <li class="toc-h2"><a href="#bulk" class="toc-link">Bulk Message (step by step)</a></li>
+          <li class="toc-h2"><a href="#templates-auto" class="toc-link">Templates &amp; Auto-Reply</a></li>
+          <li class="toc-h2"><a href="#devices-groups" class="toc-link">Devices, Workspaces &amp; Groups</a></li>
+          <li class="toc-h2"><a href="#plans-billing" class="toc-link">Plans, Wallet, Payment &amp; Billing</a></li>
+          <li class="toc-h2"><a href="#account" class="toc-link">Profile &amp; Settings</a></li>
+          <li class="toc-h2"><a href="#getting-started" class="toc-link">Getting Started (Login)</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <div id="lightbox" class="lightbox" onclick="closeLightbox()">
+    <button class="lightbox-close" onclick="closeLightbox()">&times;</button>
+    <img id="lightbox-img" class="lightbox-content" onclick="event.stopPropagation()">
+  </div>
+
+  <script>
+    function openLightbox(src) {
+      event.stopPropagation();
+      document.getElementById('lightbox').classList.add('active');
+      document.getElementById('lightbox-img').src = src;
+      document.body.style.overflow = 'hidden';
+    }
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('active');
+      document.body.style.overflow = 'auto';
+    }
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLightbox(); });
+  </script>
+  <script>var DOC_BASE = '../../';</script>
+  <script src="../../assets/sidebar.js"></script>
+</body>
+
+</html>

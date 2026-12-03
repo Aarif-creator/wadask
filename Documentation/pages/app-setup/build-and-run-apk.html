@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Build &amp; Run APK - WaDesk Docs</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/styles.css" />
+  <link rel="icon" type="image/png" href="../../assets/favicon.png" />
+  <script src="../../assets/script.js" defer></script>
+</head>
+
+<body class="gitbook-theme">
+  <header class="site-header">
+    <div class="header-left">
+      <a href="../../index.html" class="logo-container">
+        <img src="../../assets/logo.png" alt="WaDesk" class="header-logo" onerror="this.style.display='none'" />
+      </a>
+    </div>
+    <div class="header-center">
+      <div class="search-container">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 16 16">
+            <path d="M11.5 7a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM16 14.5L13.5 12a6.5 6.5 0 10-1.5 1.5l2.5 2.5 1-1z" />
+          </svg>
+          <input type="text" id="global-search" placeholder="Search..." />
+          <span class="search-shortcut">Ctrl K</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-right"></div>
+  </header>
+
+  <div class="page-wrapper">
+    <aside class="sidebar"></aside>
+
+    <main class="main-content">
+      <div class="content-body">
+        <div class="content-wrapper">
+
+          <h1>Build &amp; Run APK</h1>
+
+          <p>Make sure you have already completed all <strong>App Code Setup</strong> and <strong>Firebase Setup</strong> steps before proceeding. Also confirm your backend base URL in <code>lib/service/api_routs.dart</code> is reachable.</p>
+
+          <div class="alert warn">
+            <strong>Release signing reminder:</strong> The shipped <code>android/app/build.gradle.kts</code> currently
+            signs the release build with the <em>debug</em> keystore (see the TODO comment on the
+            <code>release { signingConfig = signingConfigs.getByName("debug") }</code> line). That makes
+            <code>flutter run --release</code> work locally but the resulting APK / AAB <strong>cannot be uploaded to
+              the Play Store</strong>. Complete the steps in
+            <a href="./app-code-setup.html#key-properties-file">Release Signing</a> first.
+          </div>
+
+          <!-- Flutter Clean -->
+          <h2 id="flutter-clean">Flutter Clean</h2>
+          <p>Run the following command to clean the project (do this after changing package name, icons, or Firebase config):</p>
+          <div class="code-block">
+            <pre><code>flutter clean</code></pre>
+            <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+          </div>
+
+          <!-- Flutter Pub Get -->
+          <h2 id="flutter-pub-get">Flutter Pub Get</h2>
+          <p>Run the following command to re-install dependencies:</p>
+          <div class="code-block">
+            <pre><code>flutter pub get</code></pre>
+            <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+          </div>
+
+          <!-- Connect Your Device -->
+          <h2 id="connect-device">Connect Your Device</h2>
+          <p>Connect a device via USB or use an emulator/simulator. You can use a <strong>physical device</strong> or an <strong>AVD (Android Virtual Device)</strong> / iOS Simulator.</p>
+          <ul style="margin-left: 20px; line-height: 2.2;">
+            <li><strong>Physical Android Device:</strong> Enable Developer Options and USB Debugging, then connect via USB.</li>
+            <li><strong>Android Emulator:</strong> Open Android Studio &rarr; <strong>Device Manager</strong> &rarr; create or start an AVD with API 21+ (Android 5.0+).</li>
+            <li><strong>Physical iOS Device:</strong> Plug in via USB, trust the computer, and select a signing team in Xcode.</li>
+            <li><strong>iOS Simulator:</strong> Open Xcode &rarr; Window &rarr; Devices &amp; Simulators (must be on macOS).</li>
+          </ul>
+
+          <!-- Flutter Devices -->
+          <h2 id="flutter-devices">Flutter Devices</h2>
+          <p>Run the following command to check connected devices:</p>
+          <div class="code-block">
+            <pre><code>flutter devices</code></pre>
+            <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+          </div>
+          <p>You should see output similar to:</p>
+          <div class="code-block dark">
+            <pre><code>windows (desktop)  • windows  • windows-x64
+sdk gphone64 x86 64 (mobile) • emulator-5554 • android-x64  (Android 14)
+My Phone (mobile)  • ZY123XXXXX  • android-arm64 (Android 13)</code></pre>
+          </div>
+
+          <!-- Flutter Run -->
+          <h2 id="flutter-run">Flutter Run (Debug)</h2>
+          <p>Run the app using the command below, or click the <strong>Run</strong> button in Android Studio / VS Code and select your target device:</p>
+          <div class="code-block">
+            <pre><code>flutter run</code></pre>
+            <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+          </div>
+
+          <!-- Build APK -->
+          <h2 id="build-apk">Build Release APK (Android)</h2>
+          <p>To generate a release APK for distribution / sideloading:</p>
+          <div class="code-block">
+            <pre><code>flutter build apk --release</code></pre>
+            <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+          </div>
+          <p>Output: <code>build/app/outputs/flutter-apk/app-release.apk</code></p>
+
+          <h2 id="build-appbundle">Build Release AAB (Google Play)</h2>
+          <p>For Google Play Store uploads, build an Android App Bundle:</p>
+          <div class="code-block">
+            <pre><code>flutter build appbundle --release</code></pre>
+            <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+          </div>
+          <p>Output: <code>build/app/outputs/bundle/release/app-release.aab</code></p>
+
+          <h2 id="build-ios">Build iOS (App Store)</h2>
+          <p>On macOS with Xcode 14+:</p>
+          <div class="code-block">
+            <pre><code>flutter build ios --release
+open ios/Runner.xcworkspace</code></pre>
+            <button class="copy-btn" onclick="copyCode(this)">&#128203; Copy</button>
+          </div>
+          <p>Then use Xcode &rarr; Product &rarr; Archive to upload to App Store Connect / TestFlight.</p>
+
+          <div class="alert info" style="margin-top: 24px;">
+            <strong>Reminder:</strong> Release builds use the signing config from <code>android/key.properties</code> and the signing team you configured in Xcode. Make sure these are set up before running the release commands above.
+          </div>
+
+        </div>
+
+        <div class="page-navigation">
+          <a href="../../pages/app-setup/ios-setup.html" class="nav-btn prev">
+            <span class="nav-label">Previous</span>
+            <span class="nav-title">iOS Setup Instructions</span>
+          </a>
+          <a href="../../pages/developer-guide/developer-guide.html" class="nav-btn next">
+            <span class="nav-label">Next</span>
+            <span class="nav-title">Developer Guide</span>
+          </a>
+        </div>
+
+        <footer class="content-footer">
+          <span class="last-updated">Last updated 30/05/2026</span>
+        </footer>
+      </div>
+    </main>
+
+    <aside class="right-sidebar">
+      <div class="toc-container">
+        <div class="toc-title">ON THIS PAGE</div>
+        <ul class="toc-list">
+          <li class="toc-h2"><a href="#flutter-clean" class="toc-link">Flutter Clean</a></li>
+          <li class="toc-h2"><a href="#flutter-pub-get" class="toc-link">Flutter Pub Get</a></li>
+          <li class="toc-h2"><a href="#connect-device" class="toc-link">Connect Your Device</a></li>
+          <li class="toc-h2"><a href="#flutter-devices" class="toc-link">Flutter Devices</a></li>
+          <li class="toc-h2"><a href="#flutter-run" class="toc-link">Flutter Run (Debug)</a></li>
+          <li class="toc-h2"><a href="#build-apk" class="toc-link">Build Release APK</a></li>
+          <li class="toc-h2"><a href="#build-appbundle" class="toc-link">Build Release AAB</a></li>
+          <li class="toc-h2"><a href="#build-ios" class="toc-link">Build iOS</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    function copyCode(btn) {
+      const code = btn.previousElementSibling.innerText;
+      navigator.clipboard.writeText(code).then(() => {
+        btn.textContent = '✅ Copied';
+        setTimeout(() => { btn.innerHTML = '&#128203; Copy'; }, 2000);
+      });
+    }
+  </script>
+
+  <script>var DOC_BASE = '../../';</script>
+  <script src="../../assets/sidebar.js"></script>
+</body>
+
+</html>

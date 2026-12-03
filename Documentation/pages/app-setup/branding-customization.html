@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Branding &amp; Customization - WaDesk Docs</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/styles.css" />
+  <link rel="icon" type="image/png" href="../../assets/favicon.png" />
+  <script src="../../assets/script.js" defer></script>
+  <style>
+    table.ref { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 14px; }
+    table.ref th, table.ref td { border: 1px solid #e1e4e8; padding: 8px 12px; text-align: left; vertical-align: top; }
+    table.ref th { background: #f6f8fa; }
+  </style>
+</head>
+
+<body class="gitbook-theme">
+  <header class="site-header">
+    <div class="header-left">
+      <a href="../../index.html" class="logo-container">
+        <img src="../../assets/logo.png" alt="WaDesk" class="header-logo" onerror="this.style.display='none'" />
+      </a>
+    </div>
+    <div class="header-center">
+      <div class="search-container">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 16 16">
+            <path d="M11.5 7a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM16 14.5L13.5 12a6.5 6.5 0 10-1.5 1.5l2.5 2.5 1-1z" />
+          </svg>
+          <input type="text" id="global-search" placeholder="Search..." />
+          <span class="search-shortcut">Ctrl K</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-right"></div>
+  </header>
+
+  <div class="page-wrapper">
+    <aside class="sidebar"></aside>
+
+    <main class="main-content">
+      <div class="content-body">
+        <div class="content-wrapper">
+
+          <h1>Branding &amp; Customization</h1>
+          <p>Make WaDesk your own &mdash; change the app name, package / bundle id, launcher icon, brand colors, logo, splash, and fonts. Everything below is edited in the Flutter project; <strong>no backend change is required</strong>. Follow the steps in order; after each change, re-run the app (Step&nbsp;8) to see it.</p>
+
+          <div class="alert info" style="margin:16px 0;"><strong>Before you start:</strong> open the extracted <code>WaDesk/</code> project in VS Code or Android Studio and make sure <code>flutter pub get</code> has run once. Keep a device or emulator connected so you can preview each change.</div>
+
+          <section class="mb-12">
+            <h2 id="app-name">1. Change the App Display Name</h2>
+            <p>This is the name shown under the icon on the phone's home screen. WaDesk ships as &ldquo;WaDesk&rdquo;.</p>
+            <p><strong>Android &mdash; step by step:</strong></p>
+            <ol style="margin-left:20px; line-height:1.8;">
+              <li>Open <code>android/app/src/main/AndroidManifest.xml</code>.</li>
+              <li>On the <code>&lt;application&gt;</code> tag, change <code>android:label="WaDesk"</code> to your app name, e.g. <code>android:label="My Brand"</code>.</li>
+              <li>Also open <code>android/app/src/main/res/values/strings.xml</code> and set <code>&lt;string name="app_name"&gt;My Brand&lt;/string&gt;</code> (used by the launch activity).</li>
+            </ol>
+            <p style="margin-top:10px;"><strong>iOS &mdash; step by step:</strong></p>
+            <ol style="margin-left:20px; line-height:1.8;">
+              <li>Open <code>ios/Runner/Info.plist</code>.</li>
+              <li>Set the value under <code>CFBundleDisplayName</code> (home-screen name) and <code>CFBundleName</code> to your app name.</li>
+            </ol>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="package-id">2. Change the Package / Bundle ID</h2>
+            <p>WaDesk ships with the id <code>com.wadesk.app</code>. Use a reverse-DNS id you own (e.g. <code>com.yourcompany.yourapp</code>) &mdash; the same id on both platforms.</p>
+            <p><strong>Android &mdash; step by step:</strong></p>
+            <ol style="margin-left:20px; line-height:1.8;">
+              <li>Open <code>android/app/build.gradle.kts</code>.</li>
+              <li>Change <code>namespace = "com.wadesk.app"</code> and <code>applicationId = "com.wadesk.app"</code> to your id.</li>
+              <li>(Optional) rename the Kotlin package folders under <code>android/app/src/main/kotlin/&hellip;</code> to match, or use Android Studio's <em>Refactor &rarr; Rename</em>.</li>
+            </ol>
+            <p style="margin-top:10px;"><strong>iOS &mdash; step by step:</strong></p>
+            <ol style="margin-left:20px; line-height:1.8;">
+              <li>Open <code>ios/Runner.xcworkspace</code> in Xcode.</li>
+              <li>Select <em>Runner &rarr; Signing &amp; Capabilities</em> and set the <strong>Bundle Identifier</strong> to your id.</li>
+              <li>In <code>lib/service/api_routs.dart</code>, update <code>iosBundleId</code> to the same id.</li>
+            </ol>
+            <div class="alert warn" style="margin-top:12px;"><strong>Important:</strong> the bundle id must match the app you register in your Firebase project (see <a href="firebase_setup.html">Firebase Setup</a>), or Google/Facebook login and push notifications will fail.</div>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="app-icon">3. Change the Launcher Icon</h2>
+            <p>The launcher icon is the app icon on the home screen. WaDesk uses <code>@mipmap/ic_launcher</code> on Android.</p>
+            <p><strong>Easiest way (recommended) &mdash; flutter_launcher_icons:</strong></p>
+            <ol style="margin-left:20px; line-height:1.8;">
+              <li>Add the dev dependency in <code>pubspec.yaml</code>:
+                <pre><code>dev_dependencies:
+  flutter_launcher_icons: ^0.13.1
+
+flutter_launcher_icons:
+  android: "ic_launcher"
+  ios: true
+  image_path: "assets/icon/app_icon.png"   # your 1024×1024 PNG</code></pre>
+              </li>
+              <li>Put your <strong>1024&times;1024</strong> PNG at <code>assets/icon/app_icon.png</code>.</li>
+              <li>Run:
+                <pre><code>flutter pub get
+dart run flutter_launcher_icons</code></pre>
+                It generates every Android and iOS size automatically.
+              </li>
+            </ol>
+            <p style="margin-top:10px;"><strong>Manual way:</strong> replace <code>ic_launcher.png</code> in each <code>android/app/src/main/res/mipmap-*</code> folder (mdpi, hdpi, xhdpi, xxhdpi, xxxhdpi), and replace the images in <code>ios/Runner/Assets.xcassets/AppIcon.appiconset</code>.</p>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="colors">4. Change the Brand Colors</h2>
+            <p>All colors, the light/dark themes, and surface/border tokens live in <code>lib/theme/theme.dart</code> in the <code>AppTheme</code> class. Because every screen reads from <code>AppTheme</code> (not hard-coded colors), changing a couple of values re-skins the whole app.</p>
+            <p><strong>Step by step:</strong></p>
+            <ol style="margin-left:20px; line-height:1.8;">
+              <li>Open <code>lib/theme/theme.dart</code>.</li>
+              <li>Change the primary brand green &mdash; find <code>primary</code> and replace both values:
+                <pre><code>static Color get primary =>
+    _isDarkMode ? const Color(0xFF00D058) : const Color(0xFF00D058);
+//                          ^^^^^^^^ your color   ^^^^^^^^ your color</code></pre>
+              </li>
+              <li>The buttons, bottom-nav highlight, date-picker, and status bar use the accent green <code>Color(0xFF43CD66)</code> &mdash; do a find-and-replace of <code>0xFF43CD66</code> with your accent color across the file.</li>
+              <li>The dark text / headings use <code>Color(0xFF113928)</code> &mdash; change it if you want a different dark tone.</li>
+              <li>Save; hot-restart (<kbd>R</kbd>) to see the new palette everywhere.</li>
+            </ol>
+            <div class="alert info" style="margin-top:12px;"><strong>Tip:</strong> a Flutter <code>Color</code> is written as <code>0xFF</code> + the 6-digit hex. For example brand <code>#25D366</code> becomes <code>Color(0xFF25D366)</code>. The light/dark switch is handled by <code>ThemeProvider</code> (<code>lib/provider/theme_provider.dart</code>) and persists across launches.</div>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="logo">5. Change the Logo &amp; Splash Screen</h2>
+            <p>The splash and in-app logo are plain images in <code>assets/images/</code>. The splash screen (<code>lib/screens/splash.dart</code>) shows <code>logo.png</code> in light mode and <code>dark_logo.png</code> in dark mode.</p>
+            <p><strong>Step by step:</strong></p>
+            <ol style="margin-left:20px; line-height:1.8;">
+              <li>Replace <code>assets/images/logo.png</code> with your logo (light background version).</li>
+              <li>Replace <code>assets/images/dark_logo.png</code> with your logo for dark mode.</li>
+              <li>Replace <code>assets/images/login.png</code> (the login-screen artwork) if you use it.</li>
+              <li>Keep the <strong>same file names</strong> so no code changes are needed. Use transparent PNGs at a similar aspect ratio.</li>
+              <li>Hot-restart to see the new splash and logo.</li>
+            </ol>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="fonts">6. Change the Fonts</h2>
+            <p>Fonts are declared in <code>pubspec.yaml</code> under <code>flutter: fonts:</code>. WaDesk ships with <strong>Poppins</strong> (Regular / Medium / SemiBold / Bold) as the main typeface, plus a custom <strong>Wadesk</strong> icon font. To use your own typeface:</p>
+            <ol style="margin-left:20px; line-height:1.8;">
+              <li>Drop your <code>.ttf</code> files into <code>assets/fonts/</code>.</li>
+              <li>Point the <code>Poppins</code> family at your files (simplest &mdash; the app already uses <code>Poppins</code> everywhere), or add a new family:
+                <pre><code>flutter:
+  fonts:
+    - family: Poppins
+      fonts:
+        - asset: assets/fonts/YourFont-Regular.ttf
+        - asset: assets/fonts/YourFont-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/YourFont-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/YourFont-Bold.ttf
+          weight: 700</code></pre>
+              </li>
+              <li>Run <code>flutter pub get</code>, then hot-restart.</li>
+            </ol>
+            <div class="alert warn" style="margin-top:12px;"><strong>Don't remove the <code>Wadesk</code> font family</strong> &mdash; it's a custom icon font used for the in-app icons.</div>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="languages">7. Default Language &amp; Wording</h2>
+            <p>WaDesk is localized into 7 languages (English, Chinese, Hindi, Spanish, French, Arabic, Portuguese) in <code>lib/l10n/</code>.</p>
+            <ol style="margin-left:20px; line-height:1.8;">
+              <li>To change any wording, edit the matching entry in <code>lib/l10n/app_localizations_en.dart</code> (and the other <code>app_localizations_*.dart</code> files).</li>
+              <li>To change the starting language, edit the default locale in <code>lib/provider/language_provider.dart</code>.</li>
+            </ol>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="build">8. Rebuild to See Your Changes</h2>
+            <ol style="margin-left:20px; line-height:1.8;">
+              <li>After editing files, run <code>flutter pub get</code> (needed after any <code>pubspec.yaml</code> change).</li>
+              <li>For code/color changes, a <strong>hot restart</strong> (<kbd>R</kbd>) is enough.</li>
+              <li>For app name, icon, or package-id changes, do a <strong>full rebuild</strong>: stop the app and run <code>flutter run</code> again (or <code>flutter clean</code> then <code>flutter run</code> if the icon doesn't update).</li>
+            </ol>
+            <p style="margin-top:10px;">See <a href="build-and-run-apk.html">Build &amp; Run APK</a> for release builds.</p>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="next">Next Step</h2>
+            <p>Continue to <a href="firebase_setup.html">Firebase Setup</a> to wire up authentication and push notifications for your rebranded app.</p>
+          </section>
+
+        </div>
+
+        <div class="page-navigation">
+          <a href="../../pages/app-setup/connect-backend.html" class="nav-btn prev">
+            <span class="nav-label">Previous</span>
+            <span class="nav-title">Connect App to Backend</span>
+          </a>
+          <a href="../../pages/app-setup/firebase_setup.html" class="nav-btn next">
+            <span class="nav-label">Next</span>
+            <span class="nav-title">Firebase Setup</span>
+          </a>
+        </div>
+
+        <footer class="content-footer">
+          <span class="last-updated">Last updated 25/08/2026</span>
+        </footer>
+      </div>
+    </main>
+
+    <aside class="right-sidebar">
+      <div class="toc-container">
+        <div class="toc-title">ON THIS PAGE</div>
+        <ul class="toc-list">
+          <li class="toc-h2"><a href="#app-name" class="toc-link">1. App Display Name</a></li>
+          <li class="toc-h2"><a href="#package-id" class="toc-link">2. Package / Bundle ID</a></li>
+          <li class="toc-h2"><a href="#app-icon" class="toc-link">3. Launcher Icon</a></li>
+          <li class="toc-h2"><a href="#colors" class="toc-link">4. Brand Colors</a></li>
+          <li class="toc-h2"><a href="#logo" class="toc-link">5. Logo &amp; Splash</a></li>
+          <li class="toc-h2"><a href="#fonts" class="toc-link">6. Fonts</a></li>
+          <li class="toc-h2"><a href="#languages" class="toc-link">7. Default Language</a></li>
+          <li class="toc-h2"><a href="#build" class="toc-link">8. Rebuild</a></li>
+          <li class="toc-h2"><a href="#next" class="toc-link">Next Step</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <script>var DOC_BASE = '../../';</script>
+  <script src="../../assets/sidebar.js"></script>
+</body>
+
+</html>

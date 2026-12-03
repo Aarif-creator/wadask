@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Post-Install Setup - WaDesk Docs</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/styles.css" />
+  <link rel="icon" type="image/png" href="../../assets/favicon.png" />
+  <script src="../../assets/script.js" defer></script>
+</head>
+
+<body class="gitbook-theme">
+  <header class="site-header">
+    <div class="header-left">
+      <a href="../../index.html" class="logo-container">
+        <img src="../../assets/logo.png" alt="WaDesk" class="header-logo" onerror="this.style.display='none'" />
+      </a>
+    </div>
+    <div class="header-center">
+      <div class="search-container">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 16 16">
+            <path d="M11.5 7a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM16 14.5L13.5 12a6.5 6.5 0 10-1.5 1.5l2.5 2.5 1-1z" />
+          </svg>
+          <input type="text" id="global-search" placeholder="Search..." />
+          <span class="search-shortcut">Ctrl K</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-right"></div>
+  </header>
+
+  <div class="page-wrapper">
+    <aside class="sidebar"></aside>
+
+    <main class="main-content">
+      <div class="content-body">
+        <div class="content-wrapper">
+
+          <p style="text-transform:uppercase;letter-spacing:.08em;font-size:12px;color:#6b7280;margin-bottom:4px;">Web Setup &middot; Step 3 of 4</p>
+          <h1>Post-Install Setup</h1>
+          <p>The web installer leaves you with a fully working WaDesk install and an admin account. This page covers what to do after that first screen: logging in, getting the Node helper service running, understanding how background tasks run, adding your AI and payment keys, and connecting your first WhatsApp channel.</p>
+
+          <section class="mb-12">
+            <h2 id="login">Logging In as Admin</h2>
+            <p>Open your site's login page (or click <em>Open admin panel</em> on the installer's final screen) and sign in with the email and password you created in Step&nbsp;5 of the wizard.</p>
+            <ul style="margin-left: 20px; line-height: 1.8;">
+              <li>The <strong>admin panel</strong> (<code>yourdomain.com/admin</code>) is the platform owner's control center: plans, billing, payment gateways, branding, users, global settings.</li>
+              <li>Your <strong>workspace</strong> is the day-to-day operating area (inbox, devices, campaigns, contacts). Your admin account already owns one ready-made workspace.</li>
+            </ul>
+            <div class="alert warn" style="margin-top:12px;"><strong>Enable 2FA early.</strong> The admin account controls the whole platform &mdash; turn on two-factor authentication from your account security settings as soon as you log in.</div>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="node-service">Starting the Node Helper Service (Required)</h2>
+            <div class="alert warn" style="margin-bottom:12px;"><strong>The Node helper service must be running at all times &mdash; it is not optional, on any channel.</strong> Every outbound message goes through it (Unofficial API, WhatsApp Cloud API, Twilio). If it's stopped, nothing sends anywhere &mdash; single messages, broadcasts, campaigns, scheduled and recurring sends all halt until it's back online.</div>
+            <p>The service is a small program in the <code>node/</code> folder. The environment is already configured by the installer's Node Bridge step (shared <code>NODE_WEBHOOK_TOKEN</code>, server URL, CORS) &mdash; there's nothing to edit by hand.</p>
+            <p style="margin-top:12px;"><strong>1. Install dependencies</strong></p>
+            <pre><code>cd node
+npm install</code></pre>
+            <p style="margin-top:12px;"><strong>2. Start it &mdash; and keep it alive.</strong> For a quick test: <code>node index.js</code>. For production, keep the process running across reboots and crashes with PM2:</p>
+            <pre><code>npm install -g pm2
+pm2 start index.js --name wadesk-bridge
+pm2 save
+pm2 startup</code></pre>
+            <p style="margin-top:12px;">Alternatively use a systemd service or Supervisor program that runs <code>node index.js</code> from the <code>node/</code> directory. (On cPanel, use <em>Setup Node.js App</em> &mdash; see the <a href="web-installer.html#cpanel-node">Web Installer Wizard</a>.)</p>
+            <h3 id="env-ref" style="margin-top:16px;">Environment variables reference</h3>
+            <p>You don't need to set these &mdash; the installer wrote them. Listed only so you can verify if needed:</p>
+            <pre><code># WaDesk Laravel .env
+APP_URL=https://app.example.com
+SERVER_URL=http://localhost:8888
+NODE_WEBHOOK_TOKEN=&lt;auto-generated shared secret&gt;
+
+# Bridge node/.env
+PORT=8888
+APP_DOMAIN_NAME=https://app.example.com
+NODE_WEBHOOK_TOKEN=&lt;same shared secret as above&gt;</code></pre>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="background">How Background Tasks Run</h2>
+            <p>WaDesk works on plain shared hosting without a permanent queue worker and without a mandatory cron:</p>
+            <ul style="margin-left: 20px; line-height: 1.8;">
+              <li><strong>Outbound sending</strong> is handled by the Node helper service on every channel &mdash; it must be running for any send to leave the system.</li>
+              <li><strong>Bulk campaigns, scheduled &amp; recurring sends</strong> are paced by the helper service's own scheduler &mdash; which is why it must stay running around the clock.</li>
+              <li><strong>Periodic housekeeping</strong> (inbox SLA escalation, waking snoozed chats, template status refresh) runs automatically while the app is in use, e.g. whenever an operator has the Team Inbox open. No external cron needed.</li>
+            </ul>
+            <div class="alert info" style="margin-top:12px;"><strong>Optional (VPS):</strong> for stricter timing even when no one is online, add a system cron for maintenance commands (e.g. <code>php artisan inbox:escalate</code>, <code>php artisan inbox:wake-snoozed</code>). A standard <code>queue:work</code> worker is <em>not</em> required &mdash; the Node service drives campaign sending here.</div>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="ai-keys">Configuring AI Keys</h2>
+            <p>WaDesk's <strong>AI Agents</strong> feature runs on provider keys you supply &mdash; nothing is hard-coded; if a key isn't set, the feature is simply hidden. As the platform owner, add keys under <strong>Admin &rarr; API Keys</strong>. Supported providers are <strong>OpenAI, Anthropic, and Gemini</strong>. Keys can be changed anytime with no redeploy.</p>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="payments">Configuring Payment Gateways</h2>
+            <p>If you'll run WaDesk as a subscription SaaS, set up gateways under <strong>Admin &rarr; Payment Gateways</strong>. The installer pre-loads the full list &mdash; enable the ones you want and paste their API credentials. Set plans and pricing under the admin Billing &amp; Plans area. Multi-currency, trials, coupons, and wallet credits are all built in.</p>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="branding">Platform Branding</h2>
+            <p>Before inviting customers, set your platform identity under <strong>Admin &rarr; Settings &rarr; General</strong>: app name, logo, favicon, and colors. WaDesk is white-label, so you can override branding and message footers per workspace. Set up outbound email (SMTP) under the admin mail settings so password resets and notifications deliver.</p>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="connect-channel">Connecting Your First WhatsApp Channel</h2>
+            <p>Go to the <strong>Devices</strong> screen in your workspace and choose a channel to connect your first number.</p>
+            <h3 style="margin-top:14px;">Unofficial API (QR pairing)</h3>
+            <ol style="margin-left: 20px; line-height: 1.8;">
+              <li>Make sure the helper service is running (its URL was set by the installer).</li>
+              <li>Enter the WhatsApp number and an optional device label.</li>
+              <li>Click <strong>Generate QR</strong> &mdash; it refreshes automatically every couple of seconds.</li>
+              <li>On that phone, open WhatsApp &rarr; Settings &rarr; Linked Devices &rarr; Link a device, and scan the QR.</li>
+              <li>Once paired, the status flips to connected. Keep that phone online for sends to go out.</li>
+            </ol>
+            <h3 style="margin-top:14px;">WhatsApp Cloud API (Meta)</h3>
+            <p>Connect a verified WhatsApp Business Account via Meta (unlocks official templates; requires Meta approval). Set the shared Meta credentials in admin Providers settings, then complete the connection from the workspace connect step.</p>
+            <h3 style="margin-top:14px;">Twilio WhatsApp</h3>
+            <p>Send through a Twilio WhatsApp sender using Content Templates. Add your Twilio Account SID, Auth Token, and From number in admin Providers settings, then connect the workspace.</p>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="connect-app">Connect the Mobile App</h2>
+            <p>Finally, point the WaDesk Flutter app at your new backend &mdash; open <code>lib/service/api_routs.dart</code> and set <code>baseUrl</code> to <code>https://yourdomain.com/api/app</code> (see <a href="../app-setup/app-code-setup.html">App Code Setup</a>).</p>
+          </section>
+
+          <section class="mb-12">
+            <h2 id="next">Next Step</h2>
+            <p>If anything went wrong during setup, see <a href="../web-setup/troubleshooting.html">Troubleshooting</a>. Otherwise continue to <a href="../app-setup/app-code-setup.html">App Code Setup</a>.</p>
+          </section>
+
+        </div>
+
+        <div class="page-navigation">
+          <a href="../../pages/web-setup/web-installer.html" class="nav-btn prev">
+            <span class="nav-label">Previous</span>
+            <span class="nav-title">Web Installer Wizard</span>
+          </a>
+          <a href="../../pages/web-setup/troubleshooting.html" class="nav-btn next">
+            <span class="nav-label">Next</span>
+            <span class="nav-title">Troubleshooting</span>
+          </a>
+        </div>
+
+        <footer class="content-footer">
+          <span class="last-updated">Last updated 25/08/2026</span>
+        </footer>
+      </div>
+    </main>
+
+    <aside class="right-sidebar">
+      <div class="toc-container">
+        <div class="toc-title">ON THIS PAGE</div>
+        <ul class="toc-list">
+          <li class="toc-h2"><a href="#login" class="toc-link">Logging In as Admin</a></li>
+          <li class="toc-h2"><a href="#node-service" class="toc-link">Node Helper Service</a></li>
+          <li class="toc-h2"><a href="#background" class="toc-link">Background Tasks</a></li>
+          <li class="toc-h2"><a href="#ai-keys" class="toc-link">AI Keys</a></li>
+          <li class="toc-h2"><a href="#payments" class="toc-link">Payment Gateways</a></li>
+          <li class="toc-h2"><a href="#branding" class="toc-link">Platform Branding</a></li>
+          <li class="toc-h2"><a href="#connect-channel" class="toc-link">Connect First Channel</a></li>
+          <li class="toc-h2"><a href="#connect-app" class="toc-link">Connect the Mobile App</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <script>var DOC_BASE = '../../';</script>
+  <script src="../../assets/sidebar.js"></script>
+</body>
+
+</html>
