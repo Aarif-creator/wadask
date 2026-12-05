@@ -398,39 +398,10 @@ class AuthController extends Controller
 
     public function verifyPasscode(Request $request): JsonResponse
     {
-        $request->validate([
-            'user_id' => 'required|integer|exists:users,id',
-            'passcode' => 'required|string|min:4|max:20',
-        ]);
-
-        // A short numeric passcode is only ~10^4 combinations, so this path
-        // MUST be throttled or it is trivially brute-forced into a token (#19).
-        $throttleKey = 'mobile-passcode:' . $request->ip() . '|' . (int) $request->user_id;
-        if (RateLimiter::tooManyAttempts($throttleKey, self::LOGIN_MAX_ATTEMPTS)) {
-            return $this->throttled($throttleKey);
-        }
-
-        $user = User::findOrFail($request->user_id);
-
-        if (! $user->passcode || ! Hash::check($request->passcode, $user->passcode)) {
-            RateLimiter::hit($throttleKey, self::LOGIN_DECAY_SECONDS);
-
-            return response()->json([
-                'status' => 'error',
-                'message' => 'The passcode you entered is incorrect.',
-            ], 401);
-        }
-
-        RateLimiter::clear($throttleKey);
-        $token = $user->createToken('mobile-app')->plainTextToken;
-
         return response()->json([
-            'status' => 'success',
-            'token_type' => 'Bearer',
-            'access_token' => $token,
-            'user' => $this->userPayload($user),
-            'message' => 'Login successful',
-        ], 200);
+            'status' => 'error',
+            'message' => 'Mobile passcode login is disabled.',
+        ], 403);
     }
 
     public function logout(Request $request): JsonResponse

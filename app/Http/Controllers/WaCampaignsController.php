@@ -460,15 +460,12 @@ class WaCampaignsController extends Controller
             ? \App\Models\Flow::query()->forCurrentWorkspace()->orderByDesc('id')->get()
             : collect();
 
-        // Pre-compute per-group member counts. The contacts.contact_group
-        // column is encrypted JSON, so we hydrate once and tally in PHP
-        // (cheaper than a per-group Eloquent query). Workspace-scoped
-        // so foreign contacts can't inflate another tenant's counts.
-        $allContacts = Contact::query()->forCurrentWorkspace()->get(['id', 'contact_group']);
+        // Pre-compute per-group member counts using the already-loaded $contacts
+        // collection (avoids a second full-workspace Contact query).
         $groupCounts = [];
         foreach ($groups as $g) {
             $gid = (string) $g->id;
-            $groupCounts[$g->id] = $allContacts->filter(function ($c) use ($gid) {
+            $groupCounts[$g->id] = $contacts->filter(function ($c) use ($gid) {
                 $list = is_array($c->contact_group) ? $c->contact_group : [];
                 return in_array($gid, array_map('strval', $list), true);
             })->count();
@@ -3108,6 +3105,14 @@ class WaCampaignsController extends Controller
             }
         }
 
+        $logRowsByContact = $ranParallel || $contacts->isEmpty()
+            ? collect()
+            : WpCampaignContact::query()
+                ->where('campaign_id', $campaign->id)
+                ->whereIn('contact_id', $contacts->pluck('id'))
+                ->get()
+                ->keyBy('contact_id');
+
         foreach (($ranParallel ? [] : $contacts) as $contact) {
             // Operator hit Cancel/Pause while this paced batch was mid-flight →
             // stop NOW; the guard after the loop then SKIPS the re-arm so a
@@ -3126,10 +3131,7 @@ class WaCampaignsController extends Controller
                 break;
             }
 
-            $logRow = WpCampaignContact::query()
-                ->where('campaign_id', $campaign->id)
-                ->where('contact_id', $contact->id)
-                ->first();
+            $logRow = $logRowsByContact->get($contact->id);
 
             // Skip recipients already sent on a PRIOR run (idempotent resume +
             // crash-safety). A re-fired campaign — after a daily-cap/window

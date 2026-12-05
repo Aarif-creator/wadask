@@ -123,41 +123,10 @@ class TwoFactorController extends Controller
     /** POST /2fa/verify — verify the WhatsApp OTP → return the login token + payload. */
     public function verifyOtp(Request $request): JsonResponse
     {
-        $request->validate([
-            'email' => 'required|email|exists:users,email',
-            'otp'   => 'required|string|min:4|max:8',
-        ]);
-        $user = User::where('email', $request->email)->first();
-
-        $key = 'mobile-2fa-verify:' . $request->ip() . '|' . $user->id;
-        if (RateLimiter::tooManyAttempts($key, 6)) {
-            return response()->json(['success' => false, 'message' => 'Too many attempts. Try again shortly.'], 429);
-        }
-
-        $row = UserOtp::where('user_id', $user->id)->first();
-        if (! $row || ! hash_equals((string) $row->otp, (string) $request->otp)) {
-            RateLimiter::hit($key, 60);
-
-            return response()->json(['success' => false, 'message' => 'Invalid OTP.'], 400);
-        }
-        if ($row->isExpired()) {
-            return response()->json(['success' => false, 'message' => 'OTP expired — request a new one.'], 400);
-        }
-        RateLimiter::clear($key);
-        $row->delete();
-
-        // Same token + payload a normal login returns — this COMPLETES the sign-in.
-        $abilities = strtolower((string) $user->role) === 'admin' ? ['admin'] : ['*'];
-        $token = $user->createToken('mobile-app', $abilities)->plainTextToken;
-
         return response()->json([
-            'status'       => 'success',
-            'token_type'   => 'Bearer',
-            'access_token' => $token,
-            'token'        => $token,   // back-compat alias
-            'user'         => $this->userPayload($user),
-            'message'      => 'Login successful',
-        ]);
+            'success' => false,
+            'message' => 'Mobile OTP login is disabled.',
+        ], 403);
     }
 
     /** POST /2fa/disable — turn 2FA OFF, confirmed with the account PASSWORD. */
