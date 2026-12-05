@@ -357,6 +357,12 @@
                         <div id="vc-error-box" class="hidden rounded-lg bg-accent-coral/15 text-accent-coral px-3 py-2 text-[12.5px]"></div>
                     </div>
 
+                    {{-- Error Banner for Step Validation --}}
+                    <div id="vc-step-error" class="hidden rounded-xl border border-accent-coral/35 bg-accent-coral/10 px-3.5 py-2.5 text-[12.5px] text-accent-coral flex items-center gap-2">
+                        <x-lucide name="shield" class="w-4 h-4 shrink-0" />
+                        <span id="vc-step-error-text"></span>
+                    </div>
+
                     {{-- Footer Navigation --}}
                     <div class="pt-4 border-t border-paper-200 flex items-center justify-between">
                         <button type="button" id="vc-prev" class="hidden inline-flex items-center gap-1 px-4 py-2 rounded-full border border-paper-200 text-[12.5px] font-medium text-ink-700">
@@ -383,51 +389,59 @@
             </div>
 
             {{-- Right Live Preview Phone Mockup --}}
-            <aside class="rounded-2xl border border-paper-200 bg-paper-0 p-4 shadow-card space-y-3 lg:sticky lg:top-6">
+            <aside class="rounded-2xl border border-paper-200 bg-paper-0 p-4 shadow-card space-y-3.5 lg:sticky lg:top-6">
                 <div class="flex items-center justify-between">
                     <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-500 flex items-center gap-1.5">
-                        <span class="w-1.5 h-1.5 rounded-full bg-wa-green"></span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-wa-green animate-pulse"></span>
                         {{ __('LIVE PREVIEW') }}
                     </span>
                     <span class="px-2 py-0.5 rounded-full bg-wa-mint/50 text-wa-deep text-[10.5px] font-semibold" id="preview-strategy-pill">{{ __('AI Voice Bot') }}</span>
                 </div>
 
-                <div class="rounded-2xl bg-[#0b1f1a] text-paper-0 p-5 space-y-5 text-center">
-                    <div class="w-12 h-12 rounded-full border border-wa-green/40 bg-wa-deep/40 mx-auto flex items-center justify-center">
-                        <x-lucide name="phone" class="w-5 h-5 text-wa-green" />
+                <div class="rounded-2xl bg-gradient-to-b from-[#0b1f1a] to-[#112d25] text-paper-0 p-4 space-y-4 border border-wa-deep/30 shadow-lg">
+                    <div class="flex items-center justify-between text-[10px] font-mono text-paper-0/60">
+                        <span id="preview-caller-badge">{{ __('No caller selected') }}</span>
+                        <span class="px-1.5 py-0.5 rounded bg-paper-0/10 text-wa-green" id="preview-amd-pill">AMD: Hang Up</span>
                     </div>
-                    <div>
-                        <div class="font-semibold text-[15px]" id="preview-name">{{ __('WhatsApp Voice Call') }}</div>
-                        <div class="text-[11px] text-paper-0/65 mt-0.5">{{ __('+1 (Provisioned)') }}</div>
-                        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-paper-0/10 text-[10.5px] font-mono text-wa-green mt-2">
+
+                    <div class="text-center space-y-1">
+                        <div class="w-11 h-11 rounded-full border border-wa-green/40 bg-wa-deep/50 mx-auto flex items-center justify-center">
+                            <x-lucide name="phone" class="w-4 h-4 text-wa-green" />
+                        </div>
+                        <div class="font-semibold text-[14.5px] truncate" id="preview-name">{{ __('Untitled Voice Campaign') }}</div>
+                        <div class="text-[11px] text-paper-0/65" id="preview-sub">{{ __('Select an AI Voice Assistant') }}</div>
+                        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-paper-0/10 text-[10px] font-mono text-wa-green mt-1">
                             <span class="w-1.5 h-1.5 rounded-full bg-wa-green"></span>
-                            {{ __('Connected · 00:04') }}
+                            {{ __('Live Call · 00:04') }}
                         </div>
                     </div>
 
-                    <div class="rounded-xl bg-paper-0/5 border border-paper-0/10 p-3 text-left space-y-1">
-                        <div class="flex items-center justify-between font-mono text-[9.5px] uppercase tracking-[0.1em] text-paper-0/50">
-                            <span>{{ __('SPOKEN GREETING') }}</span>
-                            <span>{{ __('AMD ACTIVE') }}</span>
+                    <div class="rounded-xl bg-paper-0/10 border border-paper-0/10 p-3 text-left space-y-1.5">
+                        <div class="flex items-center justify-between font-mono text-[9.5px] uppercase tracking-[0.1em] text-paper-0/55">
+                            <span id="preview-bubble-label">{{ __('SPOKEN GREETING') }}</span>
+                            <span id="preview-window-pill">09:00–18:00</span>
                         </div>
-                        <p class="text-[11.5px] text-paper-0/90 leading-snug" id="preview-greeting">
-                            {{ __('"Hi there, this is Sarah from customer support. I noticed your recent inquiry—do you have a quick minute to chat?"') }}
+                        <p class="text-[11.5px] text-paper-0/95 leading-snug" id="preview-greeting">
+                            {{ __('"Hi Alex, this is Sarah from customer support. I noticed your recent inquiry—do you have a quick minute to chat?"') }}
                         </p>
                     </div>
 
-                    <div class="flex items-center justify-center gap-3 pt-1">
+                    <div class="flex items-center justify-center gap-3">
                         <span class="w-8 h-8 rounded-full bg-paper-0/10 inline-flex items-center justify-center"><x-lucide name="mic" class="w-3.5 h-3.5" /></span>
-                        <span class="w-10 h-10 rounded-full bg-accent-coral inline-flex items-center justify-center"><x-lucide name="phone" class="w-4 h-4" /></span>
+                        <span class="w-9 h-9 rounded-full bg-accent-coral inline-flex items-center justify-center"><x-lucide name="phone" class="w-4 h-4" /></span>
                         <span class="w-8 h-8 rounded-full bg-paper-0/10 inline-flex items-center justify-center"><x-lucide name="volume-2" class="w-3.5 h-3.5" /></span>
                     </div>
                 </div>
 
-                <div class="pt-1 flex items-center justify-between text-[12px]">
-                    <span class="text-ink-500">{{ __('Estimated Spend:') }}</span>
-                    <span class="font-mono font-semibold text-ink-900" id="preview-cost">$0.00</span>
-                </div>
-                <div class="text-[11px] font-mono text-ink-400">
-                    <span id="preview-contacts-rate">0 {{ __('contacts') }}</span> @ ${{ number_format($ratePerMinMinor / 100, 2) }}/min avg
+                <div class="rounded-xl border border-paper-200 bg-paper-50 px-3 py-2.5 space-y-1">
+                    <div class="flex items-center justify-between text-[12px]">
+                        <span class="text-ink-500">{{ __('Estimated Spend') }}</span>
+                        <span class="font-mono font-semibold text-ink-900" id="preview-cost">$0.00</span>
+                    </div>
+                    <div class="text-[11px] font-mono text-ink-400 flex items-center justify-between">
+                        <span id="preview-contacts-rate">0 {{ __('recipients') }}</span>
+                        <span>${{ number_format($ratePerMinMinor / 100, 2) }}/min</span>
+                    </div>
                 </div>
             </aside>
         </form>
@@ -444,10 +458,63 @@
             const btnLaunch = document.getElementById('vc-launch');
             const indicator = document.getElementById('vc-step-indicator');
             const errBox = document.getElementById('vc-error-box');
+            const stepErr = document.getElementById('vc-step-error');
+            const stepErrText = document.getElementById('vc-step-error-text');
             const ratePerMin = {{ (int) $ratePerMinMinor }};
             let step = 1;
 
+            function showStepError(msg, focusEl) {
+                if (!stepErr || !stepErrText) return;
+                stepErrText.textContent = msg;
+                stepErr.classList.remove('hidden');
+                if (focusEl && typeof focusEl.focus === 'function') focusEl.focus();
+            }
+
+            function clearStepError() {
+                if (stepErr) stepErr.classList.add('hidden');
+            }
+
+            function validateStep(n) {
+                clearStepError();
+                if (n === 1) {
+                    const nameEl = form.elements.name;
+                    const callerEl = form.elements.caller_key;
+                    if (!nameEl.value.trim()) {
+                        showStepError('{{ __("Please enter a campaign name before continuing.") }}', nameEl);
+                        return false;
+                    }
+                    if (!callerEl.value) {
+                        showStepError('{{ __("Please select an Outbound Caller ID (connect a WABA or SIP number first).") }}', callerEl);
+                        return false;
+                    }
+                } else if (n === 2) {
+                    const strat = form.querySelector('input[name="strategy"]:checked')?.value || 'ai_agent';
+                    if (strat === 'ai_agent' && !form.elements.assistant_id.value) {
+                        showStepError('{{ __("Please select an AI Voice Assistant before continuing.") }}', form.elements.assistant_id);
+                        return false;
+                    }
+                    if (strat === 'audio_blast' && !form.elements.audio_file.files?.length) {
+                        showStepError('{{ __("Please upload an MP3/WAV audio file before continuing.") }}', form.elements.audio_file);
+                        return false;
+                    }
+                } else if (n === 3) {
+                    const { manual, tagsChecked, groupsChecked } = countManualAndSelections();
+                    const hasCsv = !!form.elements.csv_file?.files?.length;
+                    if (manual + tagsChecked + groupsChecked === 0 && !hasCsv) {
+                        showStepError('{{ __("Please select at least one Contact Group, Tag, CSV file, or enter a valid phone number.") }}', form.elements.manual_numbers);
+                        return false;
+                    }
+                } else if (n === 4) {
+                    if (!form.elements.window_start.value || !form.elements.window_end.value || !form.elements.timezone.value.trim()) {
+                        showStepError('{{ __("Please fill in calling window start, end, and timezone.") }}', form.elements.window_start);
+                        return false;
+                    }
+                }
+                return true;
+            }
+
             function showStep(n) {
+                clearStepError();
                 step = n;
                 panels.forEach(p => p.classList.toggle('hidden', Number(p.dataset.vcPanel) !== step));
                 pills.forEach(b => {
@@ -531,22 +598,58 @@
                 `;
             }
 
-            form.addEventListener('input', () => {
-                document.getElementById('preview-name').textContent = form.elements.name.value || '{{ __("WhatsApp Voice Call") }}';
+            function updateLivePreview() {
+                document.getElementById('preview-name').textContent = form.elements.name.value.trim() || '{{ __("Untitled Voice Campaign") }}';
+                const callerOpt = form.elements.caller_key?.selectedOptions?.[0];
+                document.getElementById('preview-caller-badge').textContent = (callerOpt && callerOpt.value) ? callerOpt.textContent.slice(0, 26) : '{{ __("No caller selected") }}';
+
                 const strat = form.querySelector('input[name="strategy"]:checked')?.value || 'ai_agent';
                 document.getElementById('preview-strategy-pill').textContent = strat === 'ai_agent' ? '{{ __("AI Voice Bot") }}' : '{{ __("Audio Blast") }}';
                 document.getElementById('vc-ai-wrap').classList.toggle('hidden', strat !== 'ai_agent');
                 document.getElementById('vc-audio-wrap').classList.toggle('hidden', strat !== 'audio_blast');
-                document.getElementById('preview-greeting').textContent = form.elements.greeting_text.value || '{{ __("\"Hi there, this is Sarah from customer support. I noticed your recent inquiry—do you have a quick minute to chat?\"") }}';
-                const { manual, tagsChecked, groupsChecked } = countManualAndSelections();
-                document.getElementById('preview-cost').textContent = '$' + ((manual * ratePerMin) / 100).toFixed(2);
-                document.getElementById('preview-contacts-rate').textContent = `${manual} {{ __("contacts") }}`;
-                document.getElementById('vc-selected-count').textContent = `${manual} {{ __("manual") }} · ${groupsChecked} {{ __("groups") }} · ${tagsChecked} {{ __("tags") }}`;
-                document.getElementById('vc-picked-status').textContent = (manual + groupsChecked + tagsChecked) > 0 ? '{{ __("ready") }}' : '{{ __("nothing picked yet") }}';
-            });
 
-            pills.forEach(p => p.addEventListener('click', () => showStep(Number(p.dataset.vcTab))));
-            btnNext.addEventListener('click', () => showStep(Math.min(5, step + 1)));
+                if (strat === 'ai_agent') {
+                    const asstOpt = form.elements.assistant_id?.selectedOptions?.[0];
+                    document.getElementById('preview-sub').textContent = (asstOpt && asstOpt.value) ? asstOpt.textContent : '{{ __("Select an AI Voice Assistant") }}';
+                    document.getElementById('preview-bubble-label').textContent = '{{ __("SPOKEN GREETING") }}';
+                } else {
+                    const audioName = form.elements.audio_file?.files?.[0]?.name;
+                    document.getElementById('preview-sub').textContent = audioName ? ('MP3/WAV: ' + audioName) : '{{ __("Upload MP3/WAV audio drop") }}';
+                    document.getElementById('preview-bubble-label').textContent = '{{ __("AUDIO DROP") }}';
+                }
+
+                const amdMap = { hangup: 'AMD: Hang Up', voicemail: 'AMD: Voicemail', retry: 'AMD: Retry' };
+                const amdVal = form.querySelector('input[name="amd_policy"]:checked')?.value || 'hangup';
+                document.getElementById('preview-amd-pill').textContent = amdMap[amdVal] || 'AMD: Hang Up';
+                document.getElementById('preview-window-pill').textContent = `${form.elements.window_start.value || '09:00'}–${form.elements.window_end.value || '18:00'}`;
+
+                const rawGreeting = form.elements.greeting_text.value.trim();
+                const renderedGreeting = rawGreeting
+                    ? rawGreeting.replace(/\{\{\s*name\s*\}\}/gi, 'Alex').replace(/\{\{\s*phone\s*\}\}/gi, '+15550142890')
+                    : '{{ __("\"Hi Alex, this is Sarah from customer support. I noticed your recent inquiry—do you have a quick minute to chat?\"") }}';
+                document.getElementById('preview-greeting').textContent = renderedGreeting;
+
+                const { manual, tagsChecked, groupsChecked } = countManualAndSelections();
+                const estTotal = manual + tagsChecked + groupsChecked;
+                document.getElementById('preview-cost').textContent = '$' + ((manual * ratePerMin) / 100).toFixed(2);
+                document.getElementById('preview-contacts-rate').textContent = `${estTotal} {{ __("selected") }}`;
+                document.getElementById('vc-selected-count').textContent = `${manual} {{ __("manual") }} · ${groupsChecked} {{ __("groups") }} · ${tagsChecked} {{ __("tags") }}`;
+                document.getElementById('vc-picked-status').textContent = (estTotal > 0 || form.elements.csv_file?.files?.length) ? '{{ __("ready") }}' : '{{ __("nothing picked yet") }}';
+            }
+
+            form.addEventListener('input', updateLivePreview);
+            form.addEventListener('change', updateLivePreview);
+            updateLivePreview();
+
+            pills.forEach(p => p.addEventListener('click', () => {
+                const target = Number(p.dataset.vcTab);
+                if (target > step && !validateStep(step)) return;
+                showStep(target);
+            }));
+            btnNext.addEventListener('click', () => {
+                if (!validateStep(step)) return;
+                showStep(Math.min(5, step + 1));
+            });
             btnPrev.addEventListener('click', () => showStep(Math.max(1, step - 1)));
 
             async function submitCampaign(launch) {

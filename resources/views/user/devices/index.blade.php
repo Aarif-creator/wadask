@@ -196,7 +196,17 @@
         <script>
             document.addEventListener('DOMContentLoaded', function () {
                 var chooser = document.getElementById('add-device-chooser');
-                if (chooser) { chooser.classList.remove('hidden'); chooser.classList.add('flex'); }
+                if (chooser) {
+                    chooser.classList.remove('hidden');
+                    chooser.classList.add('flex');
+                    // Non-Meta channel cards that link to their own settings page (e.g. /line,
+                    // /telegram, /tiktok, /threads/posts) must break out of the embed iframe
+                    // so the user lands directly on that channel's full settings page instead
+                    // of loading a mini website inside the Connect-device popup.
+                    chooser.querySelectorAll('a[href]').forEach(function (a) {
+                        a.setAttribute('target', '_top');
+                    });
+                }
                 document.querySelectorAll('[data-chooser-close]').forEach(function (b) {
                     b.addEventListener('click', function () {
                         try { window.parent.postMessage({ type: 'wadesk:connect-close' }, '*'); } catch (e) {}
@@ -748,13 +758,13 @@
                         <button type="button"
                             @if ($instagramNative && $igLoginOwnApp)
                                 {{-- Own Instagram-Login app → Instagram-Login OAuth (DMs work) --}}
-                                onclick="window.location.href='{{ url('/instagram/connect') }}'"
+                                onclick="(window.top || window).location.href='{{ url('/instagram/connect') }}'"
                             @elseif ($instagramNative && $metaOwnApp)
                                 {{-- Own Meta app (Facebook-Login) → paste-token modal --}}
                                 data-instagram-native-connect data-add-card
                             @elseif ($instagramNative)
                                 {{-- Platform-app mode → Continue with Facebook (OAuth) --}}
-                                onclick="window.location.href='{{ url('/instagram/connect') }}'"
+                                onclick="(window.top || window).location.href='{{ url('/instagram/connect') }}'"
                             @else
                                 data-instagram-connect data-add-card
                             @endif

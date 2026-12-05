@@ -1069,8 +1069,13 @@ export default function init() {
             btn.addEventListener('click', (e) => {
                 e.preventDefault();
                 const mode = btn.dataset.wabaConnect;
-                if (mode === 'embedded' && embedded) open(embedded);
-                else open(manual);
+                if (mode === 'embedded' && embedded) {
+                    close(manual);
+                    open(embedded);
+                } else {
+                    close(embedded);
+                    open(manual);
+                }
             });
         });
 
