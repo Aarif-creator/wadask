@@ -343,6 +343,35 @@ class Package extends Model
         return (float) $this->plan_amount;
     }
 
+    /**
+     * Authoritative price in a specific target currency: honours any admin-set
+     * per-currency override in grants_json['currency_prices'][CODE] first (e.g.
+     * ₹2,500 INR vs $50 USD on the same plan), falling back to exchange-rate
+     * conversion from the package's base currency.
+     */
+    public function chargeableAmountIn(?string $targetCurrency = null): float
+    {
+        if ($this->free || (float) $this->plan_amount <= 0) {
+            return 0.0;
+        }
+        $baseCurrency = strtoupper(trim((string) ($this->currency ?: 'USD')));
+        $code = strtoupper(trim((string) ($targetCurrency ?: $baseCurrency)));
+        $overrides = is_array($this->grants_json['currency_prices'] ?? null)
+            ? $this->grants_json['currency_prices']
+            : [];
+
+        if ($code !== '' && array_key_exists($code, $overrides) && $overrides[$code] !== null && $overrides[$code] !== '' && is_numeric($overrides[$code])) {
+            return (float) $overrides[$code];
+        }
+
+        $base = $this->chargeableAmount();
+        if ($code === '' || $code === $baseCurrency) {
+            return $base;
+        }
+
+        return \App\Support\FormatSettings::convert($base, $baseCurrency, $code);
+    }
+
     public function getCurrencySymbolAttribute(): string
     {
         return match (strtoupper((string) $this->currency)) {
@@ -418,10 +447,7 @@ class Package extends Model
             $priceYearly = $price;
             $period = $this->lifetime ? __('forever') : __('/month');
         } else {
-            $amount = (float) $this->chargeableAmount();
-            if ($this->currency && strtoupper((string) $this->currency) !== $displayCcy) {
-                $amount = \App\Support\FormatSettings::convert($amount, $this->currency, $displayCcy);
-            }
+            $amount = $this->chargeableAmountIn($displayCcy);
             $price = \App\Support\FormatSettings::formatIn($amount, $displayCcy);
             // Yearly = the discounted monthly-equivalent, EXACTLY like /account/plans
             // ($amount × (1 − pct/100)). Lifetime plans never discount.
@@ -564,7 +590,7 @@ class Package extends Model
                     'yearly_total' => '',
                 ];
             } else {
-                $convMonthly = \App\Support\FormatSettings::convert($baseAmount, $baseCurrency, $c->code);
+                $convMonthly = $this->chargeableAmountIn($c->code);
                 $convYearlyTotal = $this->isNativelyYearly() ? $convMonthly : round($convMonthly * 12 * (1 - $yearlyDiscountPct / 100), 2);
                 $convYearlyEq = $this->isNativelyYearly() ? round($convMonthly / 12, 2) : round($convYearlyTotal / 12, 2);
                 $map[$c->code] = [

@@ -641,7 +641,7 @@ class InstallController extends Controller
             'MAIL_MAILER'      => 'log',
             'SERVER_URL'       => $serverUrl,
             'NODE_WEBHOOK_TOKEN' => $nodeToken,
-            'META_GRAPH_VERSION' => 'v23.0',
+            'META_GRAPH_VERSION' => 'v26.0',
         ];
 
         foreach ($updates as $key => $value) {

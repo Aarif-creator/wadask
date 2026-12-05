@@ -273,13 +273,9 @@ class CheckoutController extends Controller
         if (!in_array($currency, $available, true)) { array_unshift($available, $currency); }
         $gateways = $this->manager->activeGateways($currency);
 
-        // Convert from the package's own currency into the workspace currency.
-        // Use chargeableAmount() so the discounted offer price is honoured —
-        // NOT the raw plan_amount (that bug charged full price at checkout).
-        $amount = $package->chargeableAmount();
-        if ($package->currency && strtoupper($package->currency) !== strtoupper($currency)) {
-            $amount = FormatSettings::convert($amount, $package->currency, $currency);
-        }
+        // Resolve in target currency (honouring per-currency overrides first,
+        // then exchange-rate conversion, and offer_price).
+        $amount = $package->chargeableAmountIn($currency);
 
         // Yearly billing charges 12 months up front at the admin's yearly
         // discount. The pricing page advertises that rate, so checkout must
@@ -400,12 +396,9 @@ class CheckoutController extends Controller
         $currency = strtoupper($data['currency'] ?: ($package->currency ?: $ws->currency ?: 'USD'));
         if (!$gateway->acceptsCurrency($currency)) return back()->with('error', $gateway->name . ' does not support ' . $currency . '.');
 
-        // Convert package price into the order's currency. chargeableAmount()
-        // honours the discounted offer price — the raw plan_amount overcharged.
-        $amount = $package->chargeableAmount();
-        if ($package->currency && strtoupper($package->currency) !== $currency) {
-            $amount = FormatSettings::convert($amount, $package->currency, $currency);
-        }
+        // Resolve in order currency (honouring per-currency overrides first,
+        // then exchange-rate conversion, and offer_price).
+        $amount = $package->chargeableAmountIn($currency);
         // Yearly = 12 months up front at the yearly discount. Recompute the
         // authoritative amount here — never trust the client — using the same
         // maths as show() and the pricing page.

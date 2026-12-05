@@ -122,7 +122,7 @@ class WaFormController extends Controller implements HasMiddleware
             return back()->with('error', 'No WABA provider configured — connect Meta first.');
         }
 
-        $version = (string) (env('META_GRAPH_VERSION') ?: 'v21.0');
+        $version = \App\Support\MetaGraphVersion::get('waba_graph_api_version');
         $base = "https://graph.facebook.com/{$version}";
 
         $totalSynced = 0;
@@ -490,7 +490,7 @@ class WaFormController extends Controller implements HasMiddleware
             $form->provider_config_id = $selectedCfg->id;
             $form->save();
         }
-        $version = (string) (env('META_GRAPH_VERSION') ?: 'v21.0');
+        $version = \App\Support\MetaGraphVersion::get('waba_graph_api_version');
         $base = "https://graph.facebook.com/{$version}";
 
         try {

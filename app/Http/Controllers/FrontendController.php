@@ -106,17 +106,8 @@ class FrontendController extends Controller
     {
         $availableCurrencies = \App\Models\Currency::active()->orderBy('name')->get();
         $defaultCurrency = strtoupper((string) \App\Models\SystemSetting::get('default_currency', 'INR'));
-        $requestedCurrency = strtoupper(trim((string) $request->get('currency', session('pricing_currency', ''))));
-
-        if ($requestedCurrency && $availableCurrencies->contains('code', $requestedCurrency)) {
-            $selectedCurrency = $requestedCurrency;
-            session(['pricing_currency' => $selectedCurrency]);
-        } else {
-            $selectedCurrency = optional(auth()->user()?->currentWorkspace)->currency ?: $defaultCurrency;
-            if (!$availableCurrencies->contains('code', $selectedCurrency) && $availableCurrencies->isNotEmpty()) {
-                $selectedCurrency = $availableCurrencies->first()->code;
-            }
-        }
+        $fallbackCurrency = optional(auth()->user()?->currentWorkspace)->currency ?: $defaultCurrency;
+        $selectedCurrency = \App\Support\FormatSettings::resolvePricingCurrency($request, $availableCurrencies, $fallbackCurrency);
 
         return view($this->fv('pricing'), [
             'selectedCurrency'    => $selectedCurrency,

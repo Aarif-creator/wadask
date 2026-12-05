@@ -1265,6 +1265,26 @@ class AdminPagesController extends Controller
         // `packages` column so a half-installed extension can never break admin
         // package / add-on editing. (The migration adds access_unofficial_api;
         // this keeps future extension columns from doing the same.)
+        // Optional per-currency price overrides (stored inside grants_json.currency_prices)
+        // so admins can set exact regional prices (e.g. $50 USD and ₹2,500 INR).
+        $rawCurrencyPrices = $request->input('currency_prices', []);
+        $currencyPrices = [];
+        if (is_array($rawCurrencyPrices)) {
+            foreach ($rawCurrencyPrices as $code => $amt) {
+                $code = strtoupper(trim((string) $code));
+                if ($code !== '' && $amt !== null && $amt !== '' && is_numeric($amt) && (float) $amt >= 0) {
+                    $currencyPrices[$code] = round((float) $amt, 2);
+                }
+            }
+        }
+        $existingGrants = ($package && is_array($package->grants_json)) ? $package->grants_json : [];
+        if ($currencyPrices !== []) {
+            $existingGrants['currency_prices'] = $currencyPrices;
+        } else {
+            unset($existingGrants['currency_prices']);
+        }
+        $payload['grants_json'] = $existingGrants !== [] ? $existingGrants : null;
+
         $packageCols = \Illuminate\Support\Facades\Schema::getColumnListing('packages');
         $payload     = array_intersect_key($payload, array_flip($packageCols));
 

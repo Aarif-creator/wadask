@@ -42,6 +42,7 @@
                     </div>
                 @endif
             </div>
+        </div>
 
         @if (session('success'))
             <div
@@ -126,12 +127,7 @@
                         // the workspace currency differed from the plan's, printed a $
                         // amount for an IDR plan. Display now matches checkout exactly.
                         $planCurrency = $currency ?: ($p->currency ?: 'USD');
-                        $baseCurrency = $p->currency ?: 'USD';
-                        $baseAmount = (float) $p->chargeableAmount();
-
-                        $convAmount = ($baseCurrency && $baseCurrency !== $planCurrency)
-                            ? \App\Support\FormatSettings::convert($baseAmount, $baseCurrency, $planCurrency)
-                            : $baseAmount;
+                        $convAmount = $p->chargeableAmountIn($planCurrency);
 
                         $yearlyAmount = $p->isNativelyYearly()
                             ? round($convAmount, 2)
@@ -293,7 +289,7 @@
             @if (!empty($addons) && $addons->count())
                 @php $addonCatalog = \App\Models\Package::featureCatalog(); @endphp
                 <div class="mt-10">
-                    <div class="flex items-end justify-between mb-3">
+                    <div class="flex flex-wrap items-end justify-between gap-2 mb-3">
                         <h2 class="font-serif text-[22px] leading-tight">{{ __('Add-ons') }}</h2>
                         <span class="font-mono text-[10.5px] text-ink-500">{{ __('Unlock extra features without changing your plan') }}</span>
                     </div>

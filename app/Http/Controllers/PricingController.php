@@ -64,20 +64,10 @@ class PricingController extends Controller
 
         $availableCurrencies = \App\Models\Currency::active()->orderBy('name')->get();
 
-        // Workspace currency, falling back to the platform default, or chosen via currency switcher.
+        // Workspace currency, falling back to the platform default; geo-detected on first visit.
         $wsCurrency = optional(auth()->user()?->currentWorkspace)->currency
             ?? strtoupper((string) SystemSetting::get('default_currency', 'USD'));
-        $requestedCurrency = strtoupper(trim((string) $request->get('currency', session('pricing_currency', ''))));
-
-        if ($requestedCurrency && $availableCurrencies->contains('code', $requestedCurrency)) {
-            $currency = $requestedCurrency;
-            session(['pricing_currency' => $currency]);
-        } else {
-            $currency = $wsCurrency;
-            if (!$availableCurrencies->contains('code', $currency) && $availableCurrencies->isNotEmpty()) {
-                $currency = $availableCurrencies->first()->code;
-            }
-        }
+        $currency = \App\Support\FormatSettings::resolvePricingCurrency($request, $availableCurrencies, $wsCurrency);
 
         // All admin-editable from /admin/checkout-settings and /admin/pricing-faqs.
         $yearlyEnabled     = (bool) SystemSetting::get('pricing.yearly_toggle_enabled', true);

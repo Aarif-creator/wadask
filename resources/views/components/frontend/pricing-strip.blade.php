@@ -119,10 +119,8 @@
     // Currency configuration
     $currencies = $currencies ?: \App\Models\Currency::active()->orderBy('name')->get();
     $defaultCurrency = strtoupper((string) \App\Models\SystemSetting::get('default_currency', 'INR'));
-    $selectedCurrency = $selectedCurrency ?: strtoupper(trim((string) (request('currency') ?: session('pricing_currency') ?: (optional(auth()->user()?->currentWorkspace)->currency ?: $defaultCurrency))));
-    if ($currencies->isNotEmpty() && !$currencies->contains('code', $selectedCurrency)) {
-        $selectedCurrency = $currencies->first()->code;
-    }
+    $fallbackCurrency = optional(auth()->user()?->currentWorkspace)->currency ?: $defaultCurrency;
+    $selectedCurrency = $selectedCurrency ?: \App\Support\FormatSettings::resolvePricingCurrency(request(), $currencies, $fallbackCurrency);
 
     // Real, admin-managed plans drive the cards. Only fall back to the
     // prototype tiers when no $plans prop was passed and there are no packages.

@@ -285,7 +285,7 @@ class FlowsCommerceController extends Controller
         if ($phoneId === '' || $accessToken === '') {
             return response()->json(['ok' => false, 'error' => 'waba_creds_missing'], 422);
         }
-        $version = (string) (env('META_GRAPH_VERSION') ?: 'v21.0');
+        $version = \App\Support\MetaGraphVersion::get('waba_graph_api_version');
 
         try {
             $resp = \Illuminate\Support\Facades\Http::withToken($accessToken)

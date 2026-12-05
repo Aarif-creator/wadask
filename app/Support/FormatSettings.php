@@ -173,4 +173,101 @@ class FormatSettings
             Cache::forget('currency_by_code_' . strtoupper($code));
         }
     }
+
+    /**
+     * Resolve the active pricing currency for /pricing and /account/plans:
+     *   1. Explicit ?currency= query param (persists to session)
+     *   2. Previously selected / detected session('pricing_currency')
+     *   3. First-visit GeoIP via CDN country headers (CF-IPCountry, etc.)
+     *   4. Fallback (workspace currency -> platform default -> first active)
+     */
+    public static function resolvePricingCurrency(
+        \Illuminate\Http\Request $request,
+        \Illuminate\Support\Collection $availableCurrencies,
+        ?string $fallback = null,
+    ): string {
+        $hasCode = fn (string $code): bool => $code !== '' && $availableCurrencies->contains(
+            fn ($c) => strtoupper((string) $c->code) === $code
+        );
+
+        $queryCode = strtoupper(trim((string) $request->query('currency', '')));
+        if ($hasCode($queryCode)) {
+            session(['pricing_currency' => $queryCode]);
+            return $queryCode;
+        }
+
+        $sessionCode = strtoupper(trim((string) session('pricing_currency', '')));
+        if ($hasCode($sessionCode)) {
+            return $sessionCode;
+        }
+
+        $geoCode = self::currencyFromCountryHeader($request);
+        if ($geoCode !== null && $hasCode($geoCode)) {
+            session(['pricing_currency' => $geoCode]);
+            return $geoCode;
+        }
+
+        $fb = strtoupper(trim((string) ($fallback ?: SystemSetting::get('default_currency', 'USD'))));
+        if ($hasCode($fb)) {
+            return $fb;
+        }
+
+        return $availableCurrencies->isNotEmpty()
+            ? strtoupper((string) $availableCurrencies->first()->code)
+            : ($fb ?: 'USD');
+    }
+
+    /** Map CDN geo country header (CF-IPCountry, etc.) to an ISO-4217 currency code. */
+    public static function currencyFromCountryHeader(\Illuminate\Http\Request $request): ?string
+    {
+        $country = '';
+        foreach (['CF-IPCountry', 'CloudFront-Viewer-Country', 'X-Vercel-IP-Country', 'X-Country-Code'] as $hdr) {
+            $val = strtoupper(trim((string) $request->header($hdr, '')));
+            if ($val !== '' && !in_array($val, ['XX', 'T1'], true)) {
+                $country = $val;
+                break;
+            }
+        }
+        if ($country === '') {
+            return null;
+        }
+
+        return match ($country) {
+            'US', 'PR', 'GU', 'VI', 'AS', 'MP', 'EC', 'SV', 'PA' => 'USD',
+            'IN' => 'INR',
+            'GB', 'UK', 'IM', 'JE', 'GG' => 'GBP',
+            'AT', 'BE', 'CY', 'EE', 'FI', 'FR', 'DE', 'GR', 'HR', 'IE',
+            'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PT', 'SK', 'SI', 'ES' => 'EUR',
+            'AE' => 'AED',
+            'SA' => 'SAR',
+            'SG' => 'SGD',
+            'AU', 'NZ' => $country === 'NZ' ? 'NZD' : 'AUD',
+            'CA' => 'CAD',
+            'ID' => 'IDR',
+            'MY' => 'MYR',
+            'PH' => 'PHP',
+            'TH' => 'THB',
+            'VN' => 'VND',
+            'JP' => 'JPY',
+            'KR' => 'KRW',
+            'CN' => 'CNY',
+            'HK' => 'HKD',
+            'BR' => 'BRL',
+            'MX' => 'MXN',
+            'ZA' => 'ZAR',
+            'NG' => 'NGN',
+            'KE' => 'KES',
+            'EG' => 'EGP',
+            'PK' => 'PKR',
+            'BD' => 'BDT',
+            'LK' => 'LKR',
+            'TR' => 'TRY',
+            'CH' => 'CHF',
+            'SE' => 'SEK',
+            'NO' => 'NOK',
+            'DK' => 'DKK',
+            'PL' => 'PLN',
+            default => null,
+        };
+    }
 }

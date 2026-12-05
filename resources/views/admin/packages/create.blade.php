@@ -516,6 +516,29 @@
                                     @endforelse
                                 </select>
                             </div>
+                            @if ($currencies->isNotEmpty())
+                                <div class="sm:col-span-2 lg:col-span-3 rounded-xl border border-paper-200 bg-paper-50/60 p-3.5">
+                                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                                        <span class="text-[11.5px] font-semibold text-ink-700">{{ __('Custom prices by currency (optional)') }}</span>
+                                        <span class="text-[10.5px] text-ink-500">{{ __('Leave blank to auto-convert from base price. E.g. $50 USD base + 2500 INR.') }}</span>
+                                    </div>
+                                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
+                                        @php
+                                            $savedCurrencyPrices = old('currency_prices', is_array($package?->grants_json['currency_prices'] ?? null) ? $package->grants_json['currency_prices'] : []);
+                                        @endphp
+                                        @foreach ($currencies as $c)
+                                            <label class="block">
+                                                <span class="text-[10.5px] font-mono text-ink-600 block mb-1">{{ $c->code }} ({{ $c->symbol ?: $c->code }})</span>
+                                                <input type="number" step="0.01" min="0"
+                                                    name="currency_prices[{{ $c->code }}]"
+                                                    value="{{ $savedCurrencyPrices[$c->code] ?? '' }}"
+                                                    placeholder="{{ __('auto') }}"
+                                                    class="w-full px-2.5 py-1.5 border border-paper-200 rounded-lg bg-white text-[12px] font-mono focus:outline-none focus:border-wa-deep">
+                                            </label>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
                             <div>
                                 <label
                                     class="text-[11.5px] font-semibold text-ink-700 mb-1.5 block">{{ __('Billing period') }}

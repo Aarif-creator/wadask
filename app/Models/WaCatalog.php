@@ -48,7 +48,7 @@ class WaCatalog extends Model
     {
         return match ($this->provider) {
             self::PROVIDER_DIALOG_360 => 'https://waba-v2.360dialog.io',
-            default                    => 'https://graph.facebook.com/v22.0',
+            default                    => \App\Support\MetaGraphVersion::base('waba_graph_api_version'),
         };
     }
 

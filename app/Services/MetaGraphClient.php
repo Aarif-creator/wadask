@@ -54,7 +54,7 @@ class MetaGraphClient
     public function __construct(?WaProviderConfig $cfg = null)
     {
         $this->cfg = $cfg;
-        $this->version = (string) SystemSetting::get('meta_ads_graph_api_version', 'v23.0');
+        $this->version = \App\Support\MetaGraphVersion::get('meta_ads_graph_api_version');
 
         if ($cfg) {
             $creds = $cfg->creds();

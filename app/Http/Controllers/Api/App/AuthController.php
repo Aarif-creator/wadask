@@ -380,7 +380,7 @@ class AuthController extends Controller
             }
         }
 
-        $u = Http::timeout(15)->get('https://graph.facebook.com/v19.0/me', [
+        $u = Http::timeout(15)->get(\App\Support\MetaGraphVersion::base('fb_graph_version') . '/me', [
             'fields'       => 'id,name,email,picture.width(256)',
             'access_token' => $token,
         ]);

@@ -47,11 +47,14 @@ class FacebookPageClient
 
     // ── Shared credential resolution (reuse the WhatsApp Meta app) ──────────
 
-    /** Graph API version — Facebook override, else the WhatsApp app's version, else v23.0. */
+    /** Graph API version — Facebook override, else the WhatsApp app's version, else config/meta.php. */
     public static function version(): string
     {
-        return (string) (SystemSetting::get('fb_graph_version', '')
-            ?: (SystemSetting::get('waba_graph_api_version', '') ?: 'v23.0'));
+        $fb = trim((string) SystemSetting::get('fb_graph_version', ''));
+        if ($fb !== '') {
+            return 'v' . ltrim($fb, 'v');
+        }
+        return \App\Support\MetaGraphVersion::get('waba_graph_api_version');
     }
 
     /**
