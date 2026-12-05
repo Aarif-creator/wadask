@@ -38,6 +38,14 @@ class ContactGroup extends Model
     ];
 
     /**
+     * Alias `$group->name` to the decrypted `user_group` column.
+     */
+    public function getNameAttribute(): ?string
+    {
+        return $this->user_group;
+    }
+
+    /**
      * Count contacts whose JSON `contact_group` array contains this group's id
      * (mirrors the old whereRaw JSON_CONTAINS query, but kept in PHP so it
      * works on both MySQL and SQLite). Scoped to the group's own

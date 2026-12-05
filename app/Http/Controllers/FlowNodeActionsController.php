@@ -257,10 +257,12 @@ class FlowNodeActionsController extends Controller
             'channel'      => 'required|string|max:32',
             'to'           => 'nullable|string|max:256',
             'text'         => 'nullable|string|max:4000',
+            'subject'      => 'nullable|string|max:255',
         ]);
         $channel = strtolower(trim($data['channel']));
         $to      = trim((string) ($data['to'] ?? ''));
         $text    = trim((string) ($data['text'] ?? ''));
+        $subject = trim((string) ($data['subject'] ?? '')) ?: __('Update from :brand', ['brand' => brand_name()]);
 
         $trace = substr(md5($data['workspace_id'] . $channel . $to . microtime(true)), 0, 6);
         Log::info("[flow-node/cross-channel][$trace] IN ws={$data['workspace_id']} channel=$channel to=" . substr($to, 0, 4) . '… len=' . mb_strlen($text));
@@ -278,20 +280,84 @@ class FlowNodeActionsController extends Controller
             return response()->json(['ok' => (bool) ($r['ok'] ?? false), 'error' => $r['error'] ?? null, 'message' => $r['message'] ?? null]);
         }
 
-        if (!in_array($channel, \App\Services\Api\ChannelOutboundSender::CHANNELS, true)) {
+        $supported = array_merge(\App\Services\Api\ChannelOutboundSender::CHANNELS, ['email', 'sms', 'whatsapp']);
+        if (!in_array($channel, $supported, true)) {
             Log::warning("[flow-node/cross-channel][$trace] unsupported channel=$channel");
             return response()->json(['ok' => false, 'error' => 'unsupported_channel',
-                'message' => "Cross-channel send supports: " . implode(', ', \App\Services\Api\ChannelOutboundSender::CHANNELS) . '.'], 200);
+                'message' => 'Cross-channel send supports: ' . implode(', ', $supported) . '.'], 200);
         }
-        if ($to === '') {
-            return response()->json(['ok' => false, 'error' => 'recipient_required'], 200);
+
+        // Missing-field rule: if the contact is missing an email address or
+        // phone number (or has an unresolved {{var}}), skip cleanly without
+        // failing the flow so execution continues to the next node.
+        if ($to === '' || preg_match('/\{\{[^}]+\}\}/', $to)) {
+            Log::info("[flow-node/cross-channel][$trace] skipped — missing recipient for channel=$channel");
+            return response()->json(['ok' => true, 'skipped' => true, 'reason' => 'missing_contact_field'], 200);
+        }
+        if ($channel === 'email' && !filter_var($to, FILTER_VALIDATE_EMAIL)) {
+            Log::info("[flow-node/cross-channel][$trace] skipped — invalid/missing email");
+            return response()->json(['ok' => true, 'skipped' => true, 'reason' => 'missing_or_invalid_email'], 200);
+        }
+        if (in_array($channel, ['sms', 'whatsapp'], true) && strlen((string) preg_replace('/\D+/', '', $to)) < 7) {
+            Log::info("[flow-node/cross-channel][$trace] skipped — invalid/missing phone for $channel");
+            return response()->json(['ok' => true, 'skipped' => true, 'reason' => 'missing_or_invalid_phone'], 200);
         }
         if ($text === '') {
             return response()->json(['ok' => false, 'error' => 'empty_message'], 200);
         }
 
+        $wsId = (int) $data['workspace_id'];
+
+        if ($channel === 'email') {
+            $box = \App\Models\EmailAccount::where('workspace_id', $wsId)->where('active', true)->first();
+            if (!$box) {
+                return response()->json(['ok' => false, 'error' => 'no_email_account', 'message' => 'No active email mailbox connected.'], 200);
+            }
+            $res = (new \App\Services\Email\MailSender($box))->send($to, $subject, $text);
+            return response()->json([
+                'ok'      => !empty($res['ok']),
+                'error'   => $res['error'] ?? null,
+                'message' => !empty($res['ok']) ? 'Email sent' : ($res['error'] ?? 'Email send failed'),
+            ]);
+        }
+
+        if ($channel === 'sms') {
+            $sender = \App\Services\Sms\SmsSender::firstForWorkspace($wsId);
+            if (!$sender) {
+                return response()->json(['ok' => false, 'error' => 'no_sms_sender', 'message' => 'No SMS number connected.'], 200);
+            }
+            $res = (new \App\Services\Sms\SmsClient($sender))->send($to, $text);
+            return response()->json([
+                'ok'      => !empty($res['ok']),
+                'error'   => $res['error'] ?? null,
+                'message' => !empty($res['ok']) ? 'SMS sent' : ($res['error'] ?? 'SMS send failed'),
+            ]);
+        }
+
+        if ($channel === 'whatsapp') {
+            $digits = (string) preg_replace('/\D+/', '', $to);
+            $convo = \App\Services\Inbox\ConversationResolver::findOrCreate($wsId, $digits, [
+                'title'    => $digits,
+                'platform' => 'W',
+                'origin'   => 'flow',
+            ]);
+            $msg = \App\Models\InboxMessage::create([
+                'conversation_id' => $convo->id,
+                'direction'       => 'out',
+                'to_number'       => $digits,
+                'body'            => $text,
+                'status'          => 'queued',
+            ]);
+            $res = app(\App\Services\InboxDispatcher::class)->send($convo, $msg);
+            return response()->json([
+                'ok'      => !empty($res['ok']),
+                'error'   => $res['error'] ?? null,
+                'message' => !empty($res['ok']) ? 'WhatsApp sent' : ($res['error'] ?? 'WhatsApp send failed'),
+            ]);
+        }
+
         $r = app(\App\Services\Api\ChannelOutboundSender::class)
-            ->send((int) $data['workspace_id'], $channel, $to, $text);
+            ->send($wsId, $channel, $to, $text);
 
         Log::info("[flow-node/cross-channel][$trace] OUT ok=" . (($r['ok'] ?? false) ? '1' : '0')
             . ' error=' . ($r['error'] ?? '-'));

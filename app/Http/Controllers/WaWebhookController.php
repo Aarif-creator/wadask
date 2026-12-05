@@ -263,100 +263,18 @@ class WaWebhookController extends Controller
                         'creds_keys'       => array_keys($cr),
                         'has_access_token' => (string) ($cr['access_token'] ?? '') !== '',
                         'has_app_secret'   => (string) ($cr['app_secret'] ?? '') !== '',
-                        'waba_verify_by_ownership' => (bool) \App\Models\SystemSetting::get('waba_verify_by_ownership', true),
+                        'waba_verify_by_ownership' => false,
                     ]);
                 }
             } catch (\Throwable $e) {
                 \Log::warning('[WA-webhook] deep creds trace failed: ' . $e->getMessage());
             }
 
-            // OWNERSHIP FALLBACK — for WABAs connected with override_callback_uri.
-            //
-            // Those numbers stay subscribed to the CUSTOMER's Meta App, so Meta
-            // signs their webhooks with the customer's App Secret. We do not hold
-            // it (and Meta exposes no API that returns one), so the HMAC above can
-            // never pass for them — every inbound message is rejected while
-            // outbound keeps working, because outbound uses the access token.
-            //
-            // Instead of trusting the payload's self-declared ids, we ask Meta:
-            // using the access token WE already hold for that config, fetch the
-            // phone_number_id the payload claims. Meta only answers if that token
-            // really governs that number, so a 200 proves the number is ours.
-            //
-            // This is WEAKER than the signature and deliberately so — it proves
-            // "this number belongs to us", not "Meta sent this exact POST". An
-            // attacker who knows the webhook URL AND a live phone_number_id could
-            // still inject a message. It is enabled by default because inbound is
-            // otherwise dead for these numbers; set waba_verify_by_ownership=false
-            // to enforce signature-only.
-            if (!$passed
-                && $knownCfg
-                && (bool) \App\Models\SystemSetting::get('waba_verify_by_ownership', true)) {
-
-                if ($this->confirmsOwnership($knownCfg, $pidTop)) {
-                    $passed = true;
-                    \Log::warning('[WA-webhook] ACCEPTED via ownership check — signature could NOT be verified', [
-                        'workspace_id'    => $knownCfg->workspace_id,
-                        'waba_id'         => $wabaTop ?: '(none)',
-                        'phone_number_id' => $pidTop ?: '(none)',
-                        'why'             => 'no app_secret stored for this WABA; token-confirmed number ownership instead',
-                    ]);
-                }
-            }
+            // Ownership fallback (waba_verify_by_ownership) is intentionally disabled:
+            // unsigned or unverified WhatsApp webhooks must always fail closed (401).
         }
 
         if (!$passed) {
-            // FAIL CLOSED. The X-Hub-Signature-256 HMAC is the ONLY authentication
-            // on this POST route: it is CSRF-exempt, unauthenticated, and the
-            // verify-token is checked ONLY on the GET handshake — NOT here. The
-            // waba_id / phone_number_id in the body are semi-public Meta numeric
-            // identifiers, not secrets, so a "known WABA" match proves nothing
-            // about the caller. Previously we processed unverified payloads for a
-            // known WABA, which let an unauthenticated attacker forge inbound
-            // messages + fake orders and trigger the victim workspace's outbound
-            // sends. We now reject whenever the signature does not verify against
-            // a configured app secret — for known AND unknown WABAs alike.
-            //
-            // If verification is failing for a LEGITIMATE number, the fix is to
-            // store the correct App Secret (admin panel → waba_app_secret, or the
-            // override_callback_uri config's app_secret) — the diagnostics above
-            // pinpoint which secret is missing/wrong. We never trust unsigned data.
-            // STATUS-ONLY RESCUE. Inbound messages must NOT be trusted when the
-            // signature can't be verified (an attacker could forge them) — those
-            // are still rejected below. But delivery / read STATUS events are
-            // matched ONLY against wamids WE generated and recorded at send time
-            // (globally unique, never exposed to anyone else), so a status-only
-            // payload cannot be forged into anything meaningful — and processing
-            // it is the difference between a campaign showing real DELIVERED /
-            // READ vs sitting frozen at 0 for every number whose signing app
-            // secret we don't hold (customer-app / override-callback WABAs). So
-            // when the payload carries ONLY statuses (no inbound messages), apply
-            // them by wamid and ack; anything with an inbound message still 401s.
-            $unverifiedBody = json_decode($content, true) ?: [];
-            $hasInbound = false;
-            $statusOnlyList = [];
-            foreach (data_get($unverifiedBody, 'entry', []) as $en) {
-                foreach (data_get($en, 'changes', []) as $ch) {
-                    if (!empty(data_get($ch, 'value.messages'))) $hasInbound = true;
-                    foreach (data_get($ch, 'value.statuses', []) ?? [] as $stx) $statusOnlyList[] = $stx;
-                }
-            }
-            if (!$hasInbound && !empty($statusOnlyList)) {
-                $wsForStatus = (int) ($knownCfg->workspace_id ?? 0);
-                foreach ($statusOnlyList as $stx) {
-                    // Never let one bad status make Meta retry the whole batch.
-                    try { $this->applyStatus($wsForStatus, $stx); } catch (\Throwable $e) {
-                        \Log::warning('[WA-webhook] status-only apply failed: ' . $e->getMessage());
-                    }
-                }
-                \Log::info('[WA-webhook] unverified STATUS-ONLY payload applied by wamid (inbound would still be rejected)', [
-                    'statuses'        => count($statusOnlyList),
-                    'waba_id'         => $wabaTop ?: '-',
-                    'phone_number_id' => $pidTop ?: '-',
-                ]);
-                return response()->json(['ok' => true, 'note' => 'status-only'], 200);
-            }
-
             \Log::warning('[WA-webhook] signature unverified — REJECTING (store the correct App Secret to restore inbound)', [
                 'known_waba_config' => (bool) $knownCfg,
                 'workspace_id'      => $knownCfg->workspace_id ?? null,
@@ -1485,6 +1403,7 @@ class WaWebhookController extends Controller
                 // reply routed back over WABA instead of Twilio.
                 'provider'         => $provider,
                 'origin'           => 'inbox',
+                'inbox_status'     => 'open',
                 'recipients_count' => 1,
                 'last_message_at'  => now(),
             ]);
@@ -2215,6 +2134,7 @@ class WaWebhookController extends Controller
                 'platform'         => 'W',
                 'provider'         => $provider,
                 'origin'           => 'inbox',
+                'inbox_status'     => 'open',
                 'recipients_count' => 1,
                 'last_message_at'  => now(),
                 'last_outbound_at' => now(),
@@ -2287,13 +2207,17 @@ class WaWebhookController extends Controller
             }
         }
 
-        // Update conversation pointers — but explicitly NOT unread_count
-        // or inbox_status (operator just replied; nothing to action).
-        $convo->update([
+        // Update conversation pointers — reopen if previously resolved/closed,
+        // without bumping unread_count or flipping to pending.
+        $echoUpdate = [
             'preview'          => mb_substr($body !== '' ? $body : ('📎 ' . ($mediaType ?: 'message')), 0, 191),
             'last_message_at'  => now(),
             'last_outbound_at' => now(),
-        ]);
+        ];
+        if (in_array((string) $convo->inbox_status, ['resolved', 'closed', ''], true)) {
+            $echoUpdate['inbox_status'] = 'open';
+        }
+        $convo->update($echoUpdate);
 
         // Auto-capture the RECIPIENT as a Contact. A NEW number the operator
         // messaged FIRST from their own phone (this coexistence echo) must also
@@ -2545,6 +2469,7 @@ class WaWebhookController extends Controller
                 'platform'         => 'W',
                 'provider'         => 'waba',
                 'origin'           => 'inbox',
+                'inbox_status'     => 'open',
                 'recipients_count' => 1,
                 'last_message_at'  => isset($msg['timestamp']) ? \Carbon\Carbon::createFromTimestamp((int) $msg['timestamp'], config('app.timezone')) : now(),
             ]);

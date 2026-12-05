@@ -67,9 +67,9 @@ class AiTrainingController extends Controller
         // blade) so the variable is always bound even when a host serves a
         // stale-compiled view from OPcache (shared hosting can't flush it).
         $modes = [
-            'wadesk_only'             => [__('Our AI answers'), __(':brand AI + keyword auto-replies handle chats (default).', ['brand' => brand_name()])],
-            'meta_agent_only'         => [__('Meta agent answers'), __('Meta’s Business Agent replies. We only log the thread — our AI stays silent.')],
-            'meta_agent_then_handoff' => [__('Meta agent, then handoff'), __('Meta fronts tier-1; when it escalates, the chat lands in your Team Inbox for a human. Our auto-AI stays silent.')],
+            'meta_agent_only'         => [__('Yield to Meta Agent'), __('Meta’s Business Agent replies. All conversation threads remain logged to the CRM — our AI stays silent.')],
+            'wadesk_only'             => [__('Our AI Answers First'), __(':brand AI + keyword auto-replies handle chats. All conversation threads remain logged to the CRM.', ['brand' => brand_name()])],
+            'meta_agent_then_handoff' => [__('Keyword / Escalation Handoff'), __('Meta fronts tier-1; on keyword match or escalation, the chat lands in your Team Inbox for a human. All threads remain logged to the CRM.')],
         ];
 
         // Current responder mode + Meta-agent toggle — passed from here (not
@@ -268,7 +268,7 @@ class AiTrainingController extends Controller
 
         $data = $request->validate([
             'assistant_id' => 'nullable|integer',
-            'kind'         => 'required|in:url,text,qa,catalog',
+            'kind'         => 'required|in:url,text,qa,catalog,sitemap',
             'label'        => 'required|string|max:200',
             'url'          => 'nullable|string|max:1024',
             'content'      => 'nullable|string|max:200000',
@@ -315,6 +315,20 @@ class AiTrainingController extends Controller
             }
             $src->status = 'ready';
             $src->tokens_estimate = (int) ceil((mb_strlen($data['question']) + mb_strlen($data['answer'])) / 4);
+        } elseif ($data['kind'] === 'sitemap') {
+            if (empty($data['url'])) {
+                return response()->json(['ok' => false, 'error' => 'url_required'], 422);
+            }
+            [$ok, $text, $err] = app(\App\Services\Ai\RagService::class)->crawlSitemap($data['url']);
+            if ($ok && $text) {
+                $src->content = $text;
+                $src->status  = 'ready';
+                $src->tokens_estimate = (int) ceil(mb_strlen($text) / 4);
+            } else {
+                $src->content = null;
+                $src->status  = 'failed';
+                $src->error   = $err;
+            }
         } elseif ($data['kind'] === 'catalog') {
             // Live products — no body to store; renderedText() pulls them fresh.
             // One catalog source per scope (assistant, or workspace-wide) is
@@ -332,6 +346,9 @@ class AiTrainingController extends Controller
         }
 
         $src->save();
+        if ($src->status === 'ready') {
+            app(\App\Services\Ai\RagService::class)->indexSource($src);
+        }
         return response()->json(['ok' => true, 'id' => $src->id, 'status' => $src->status, 'error' => $src->error]);
     }
 
@@ -352,17 +369,19 @@ class AiTrainingController extends Controller
             'file'         => 'required|file|max:10240',  // 10 MB — PDFs/DOCX run larger than plain text
             'label'        => 'required|string|max:200',
             'assistant_id' => 'nullable|integer',
+            'caption'      => 'nullable|string|max:500',
         ]);
 
         $file = $request->file('file');
         $ext = strtolower($file->getClientOriginalExtension());
-        $allowed = ['txt', 'md', 'markdown', 'text', 'csv', 'log', 'html', 'htm', 'pdf', 'docx'];
+        $imageExts = ['jpg', 'jpeg', 'png', 'webp'];
+        $allowed = array_merge(['txt', 'md', 'markdown', 'text', 'csv', 'log', 'html', 'htm', 'pdf', 'docx'], $imageExts);
         if (!in_array($ext, $allowed, true)) {
             return response()->json([
                 'ok' => false,
                 'error' => $ext === 'doc'
                     ? 'Legacy .doc files aren\'t supported — re-save as .docx (or export to .pdf) and upload again.'
-                    : 'Accepted file types: TXT, Markdown, CSV, HTML, PDF, DOCX. For anything else, paste the text into a Text source.',
+                    : 'Accepted file types: TXT, Markdown, CSV, HTML, PDF, DOCX, JPG, PNG, WEBP.',
             ], 422);
         }
 
@@ -373,6 +392,24 @@ class AiTrainingController extends Controller
             if (!$ok) return response()->json(['ok' => false, 'error' => 'assistant_not_in_workspace'], 422);
         } else {
             $assistantId = null;
+        }
+
+        if (in_array($ext, $imageExts, true)) {
+            $caption = trim((string) $request->input('caption', '')) ?: trim((string) $request->input('label'));
+            $pubPath = $file->store("training-images/{$wsId}", 'public');
+            $src = AiTrainingSource::create([
+                'workspace_id'    => $wsId,
+                'assistant_id'    => $assistantId,
+                'user_id'         => $user->id,
+                'kind'            => 'image',
+                'label'           => $request->input('label'),
+                'file_path'       => $pubPath,
+                'content'         => $caption,
+                'status'          => 'ready',
+                'tokens_estimate' => (int) ceil(mb_strlen($caption) / 4),
+            ]);
+            app(\App\Services\Ai\RagService::class)->indexSource($src, $pubPath, $caption);
+            return response()->json(['ok' => true, 'id' => $src->id]);
         }
 
         // Extract plain text per file type. PDFs use smalot/pdfparser;
@@ -410,6 +447,7 @@ class AiTrainingController extends Controller
             'status'          => 'ready',
             'tokens_estimate' => (int) ceil(mb_strlen($content) / 4),
         ]);
+        app(\App\Services\Ai\RagService::class)->indexSource($src);
         return response()->json(['ok' => true, 'id' => $src->id]);
     }
 
@@ -419,6 +457,12 @@ class AiTrainingController extends Controller
         $src = AiTrainingSource::where('workspace_id', $wsId)->findOrFail($id);
         if ($src->file_path && Storage::disk('local')->exists($src->file_path)) {
             Storage::disk('local')->delete($src->file_path);
+        }
+        if ($src->file_path && Storage::disk('public')->exists($src->file_path)) {
+            Storage::disk('public')->delete($src->file_path);
+        }
+        if (\Illuminate\Support\Facades\Schema::hasTable('ai_knowledge_chunks')) {
+            \App\Models\AiKnowledgeChunk::where('source_id', $src->id)->delete();
         }
         $src->delete();
         return response()->json(['ok' => true]);
@@ -448,6 +492,141 @@ class AiTrainingController extends Controller
     /**
      * Convenience for the chat-widget builder picker.
      */
+    /**
+     * GET /ai-training/{id}/playground — RAG Playground showing retrieved passages,
+     * cosine similarity scores, token/cost estimates, and downvote-to-review-queue.
+     */
+    public function playground(int $id): View
+    {
+        $wsId = (int) (Auth::user()?->current_workspace_id ?? 0);
+        $assistant = AiChatAssistant::where('workspace_id', $wsId)->findOrFail($id);
+
+        return view('user.ai-training.playground', compact('assistant'));
+    }
+
+    /**
+     * POST /ai-training/{id}/playground/ask — Run MySQL RAG retrieval + generate test reply.
+     */
+    public function playgroundAsk(Request $request, int $id): JsonResponse
+    {
+        $wsId = (int) (Auth::user()?->current_workspace_id ?? 0);
+        $assistant = AiChatAssistant::where('workspace_id', $wsId)->findOrFail($id);
+
+        $data = $request->validate([
+            'question'  => 'required|string|max:2000',
+            'top_k'     => 'nullable|integer|min:1|max:20',
+            'threshold' => 'nullable|numeric|min:0|max:1',
+        ]);
+
+        $topK = (int) ($data['top_k'] ?? 5);
+        $threshold = (float) ($data['threshold'] ?? 0.05);
+
+        $passages = app(\App\Services\Ai\RagService::class)
+            ->search($wsId, $assistant->id, $data['question'], $topK, $threshold);
+
+        $images = [];
+        $contextTokens = 0;
+        foreach ($passages as $p) {
+            $contextTokens += (int) ($p['tokens'] ?? 0);
+            if (!empty($p['image_path'])) {
+                $images[] = [
+                    'url'     => asset('storage/' . ltrim($p['image_path'], '/')),
+                    'caption' => $p['image_caption'] ?? '',
+                ];
+            }
+        }
+
+        if (empty($passages)) {
+            $answer = $assistant->fallback_message ?: __('No matching knowledge passages found.');
+        } else {
+            // If top passage is an override or Q&A, surface its answer cleanly; otherwise summarize top passages.
+            $top = $passages[0]['content'];
+            if (preg_match('/\bA:\s*(.+)$/s', $top, $m)) {
+                $answer = trim($m[1]);
+            } else {
+                $answer = mb_substr($top, 0, 600);
+            }
+        }
+
+        $totalTokens = $contextTokens + (int) ceil(mb_strlen($data['question'] . $answer) / 4);
+        $costUsd = round(($totalTokens / 1000) * 0.002, 6);
+
+        return response()->json([
+            'ok'              => true,
+            'answer'          => $answer,
+            'passages'        => $passages,
+            'images'          => $images,
+            'tokens_estimate' => $totalTokens,
+            'cost_estimate'   => '$' . number_format($costUsd, 5),
+        ]);
+    }
+
+    /**
+     * POST /ai-training/review-queue/downvote — Queue a downvoted reply for admin correction.
+     */
+    public function downvote(Request $request): JsonResponse
+    {
+        $wsId = (int) (Auth::user()?->current_workspace_id ?? 0);
+        $data = $request->validate([
+            'assistant_id'    => 'nullable|integer',
+            'question'        => 'required|string|max:2000',
+            'original_answer' => 'required|string|max:10000',
+            'source'          => 'nullable|in:playground,live',
+        ]);
+
+        $item = \App\Models\AiReviewItem::create([
+            'workspace_id'    => $wsId,
+            'assistant_id'    => $data['assistant_id'] ?? null,
+            'user_id'         => Auth::id(),
+            'source'          => $data['source'] ?? 'playground',
+            'question'        => $data['question'],
+            'original_answer' => $data['original_answer'],
+            'status'          => 'pending',
+        ]);
+
+        return response()->json(['ok' => true, 'id' => $item->id]);
+    }
+
+    /**
+     * GET /ai-training/review-queue — Admin Review Queue for downvoted replies.
+     */
+    public function reviewQueue(): View
+    {
+        $wsId = (int) (Auth::user()?->current_workspace_id ?? 0);
+        $items = \Illuminate\Support\Facades\Schema::hasTable('ai_review_queue')
+            ? \App\Models\AiReviewItem::where('workspace_id', $wsId)->with('assistant')->orderByDesc('id')->paginate(30)
+            : collect();
+
+        return view('user.ai-training.review-queue', compact('items'));
+    }
+
+    /**
+     * POST /ai-training/review-queue/{id}/resolve — Save corrected answer as high-priority override.
+     */
+    public function resolveReview(Request $request, int $id): \Illuminate\Http\RedirectResponse
+    {
+        $wsId = (int) (Auth::user()?->current_workspace_id ?? 0);
+        $item = \App\Models\AiReviewItem::where('workspace_id', $wsId)->findOrFail($id);
+
+        $data = $request->validate([
+            'corrected_answer' => 'required|string|max:10000',
+        ]);
+
+        $item->update([
+            'corrected_answer' => $data['corrected_answer'],
+            'status'           => 'resolved',
+        ]);
+
+        app(\App\Services\Ai\RagService::class)->indexOverride(
+            $wsId,
+            $item->assistant_id,
+            $item->question,
+            $data['corrected_answer']
+        );
+
+        return back()->with('status', __('Corrected answer saved as high-priority RAG override.'));
+    }
+
     public function apiListAssistants(): JsonResponse
     {
         $wsId = (int) (Auth::user()?->current_workspace_id ?? 0);

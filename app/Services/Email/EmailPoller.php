@@ -162,7 +162,7 @@ class EmailPoller
     /** Has enough time passed since the last finished pass? */
     public function isDue(EmailAccount $box, ?int $intervalSeconds = null): bool
     {
-        if (! $box->active) {
+        if (! $box->active || trim((string) $box->imap_host) === '') {
             return false;
         }
         if ($box->last_polled_at === null) {
@@ -179,6 +179,10 @@ class EmailPoller
      */
     public function pollMailbox(EmailAccount $box): array
     {
+        if (trim((string) $box->imap_host) === '') {
+            return ['ok' => false, 'imported' => 0, 'error' => 'Send-only (SMTP) mailbox has no IMAP server.', 'has_more' => false];
+        }
+
         // Exactly one caller wins; everyone else returns rather than duplicating
         // the IMAP round trips and racing the inserts.
         if (! $box->claimForPoll()) {

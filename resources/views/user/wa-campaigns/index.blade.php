@@ -183,6 +183,10 @@
                         </p>
                     </div>
                     <div class="flex items-center gap-2">
+                        <a href="{{ route('user.wa-voice-campaigns.index') }}"
+                            class="px-4 py-2 border border-paper-200 rounded-full bg-paper-0 hover:border-wa-deep text-[12px] font-medium flex items-center gap-2">
+                            {{ __('Voice Campaigns') }}
+                        </a>
                         <button id="wac-refresh" type="button"
                             class="px-4 py-2 border border-paper-200 rounded-full bg-paper-0 hover:bg-paper-50 text-[12px] font-medium flex items-center gap-2">
                             <svg viewBox="0 0 16 16" class="w-3.5 h-3.5" fill="none" stroke="currentColor"

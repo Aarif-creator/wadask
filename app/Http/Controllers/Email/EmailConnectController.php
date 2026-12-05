@@ -68,10 +68,10 @@ class EmailConnectController extends Controller
         $imapPort = (int) ($data['imap_port'] ?? 0) ?: (int) ($presets['imap_port'] ?? 993);
         $smtpPort = (int) ($data['smtp_port'] ?? 0) ?: (int) ($presets['smtp_port'] ?? 465);
 
-        if ($imapHost === '' || $smtpHost === '') {
+        if ($smtpHost === '') {
             return response()->json([
                 'ok' => false,
-                'error' => 'Enter the IMAP and SMTP server hostnames for this mailbox.',
+                'error' => 'Enter the SMTP server hostname for this mailbox.',
             ], 422);
         }
 
@@ -114,10 +114,12 @@ class EmailConnectController extends Controller
             }
         }
 
-        // 1) IMAP — can we read?
-        $imap = (new MailReader($box))->verify();
-        if (! $imap['ok']) {
-            return response()->json(['ok' => false, 'error' => $imap['error'] ?? 'Could not sign in to the IMAP server.'], 422);
+        // 1) IMAP — can we read? Skipped when imap_host is blank (send-only SMTP).
+        if ($imapHost !== '') {
+            $imap = (new MailReader($box))->verify();
+            if (! $imap['ok']) {
+                return response()->json(['ok' => false, 'error' => $imap['error'] ?? 'Could not sign in to the IMAP server.'], 422);
+            }
         }
 
         // 2) SMTP — can we send? (Separate credentials path on many hosts.)
@@ -135,7 +137,9 @@ class EmailConnectController extends Controller
 
         return response()->json([
             'ok'      => true,
-            'message' => 'Mailbox ' . $box->email_address . ' connected.',
+            'message' => $imapHost === ''
+                ? 'Mailbox ' . $box->email_address . ' connected (send-only SMTP).'
+                : 'Mailbox ' . $box->email_address . ' connected.',
             'account' => [
                 'id'            => $box->id,
                 'email_address' => $box->email_address,
@@ -152,6 +156,13 @@ class EmailConnectController extends Controller
         if (! $box) {
             return response()->json(['ok' => false, 'error' => 'Mailbox not found.'], 404);
         }
+        if (trim((string) $box->imap_host) === '') {
+            return response()->json([
+                'ok'      => false,
+                'error'   => 'This mailbox is configured for send-only (SMTP) and has no IMAP server.',
+                'message' => 'Send-only (SMTP) mailbox — incoming mail polling is disabled.',
+            ], 422);
+        }
 
         $box->active = ! $box->active;
         $box->save();
@@ -166,6 +177,13 @@ class EmailConnectController extends Controller
         $box = $this->owned($id);
         if (! $box) {
             return response()->json(['ok' => false, 'error' => 'Mailbox not found.'], 404);
+        }
+        if (trim((string) $box->imap_host) === '') {
+            return response()->json([
+                'ok'      => false,
+                'error'   => 'This mailbox is configured for send-only (SMTP) and has no IMAP server.',
+                'message' => 'Send-only (SMTP) mailbox — incoming mail polling is disabled.',
+            ], 422);
         }
 
         // Best effort: Google can genuinely revoke, Microsoft cannot. Either way
@@ -192,6 +210,13 @@ class EmailConnectController extends Controller
         $box = $this->owned($id);
         if (! $box) {
             return response()->json(['ok' => false, 'error' => 'Mailbox not found.'], 404);
+        }
+        if (trim((string) $box->imap_host) === '') {
+            return response()->json([
+                'ok'      => false,
+                'error'   => 'This mailbox is configured for send-only (SMTP) and has no IMAP server.',
+                'message' => 'Send-only (SMTP) mailbox — incoming mail polling is disabled.',
+            ], 422);
         }
 
         $res = app(\App\Services\Email\EmailPoller::class)->pollMailbox($box);

@@ -591,11 +591,15 @@ class WaInboundController extends Controller
         // touch last_outbound_at + last_message_at so the queue ordering
         // and "Last reply was at" still work.
         if ($direction === 'out') {
-            $convo->update([
+            $outUpdate = [
                 'preview'          => mb_substr($previewText, 0, 191),
                 'last_message_at'  => now(),
                 'last_outbound_at' => now(),
-            ]);
+            ];
+            if (in_array((string) $convo->inbox_status, ['resolved', 'closed', ''], true)) {
+                $outUpdate['inbox_status'] = 'open';
+            }
+            $convo->update($outUpdate);
         } else {
             $convo->update([
                 'preview'         => mb_substr($previewText, 0, 191),

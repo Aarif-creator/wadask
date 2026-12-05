@@ -184,8 +184,8 @@
 
             <div class="grid sm:grid-cols-2 gap-3">
                 <label class="block space-y-1.5">
-                    <span class="text-[11.5px] font-semibold">{{ __('IMAP server') }} <span class="text-accent-coral">*</span></span>
-                    <input name="imap_host" data-field="imap" required maxlength="191" class="w-full rounded-lg border border-paper-200 bg-paper-0 px-3 py-2 text-[13px] font-mono">
+                    <span class="text-[11.5px] font-semibold">{{ __('IMAP server') }} <span class="text-[10.5px] font-normal text-ink-300">({{ __('optional') }})</span></span>
+                    <input name="imap_host" data-field="imap" maxlength="191" placeholder="{{ __('Blank for send-only SMTP') }}" class="w-full rounded-lg border border-paper-200 bg-paper-0 px-3 py-2 text-[13px] font-mono">
                 </label>
                 <label class="block space-y-1.5">
                     <span class="text-[11.5px] font-semibold">{{ __('IMAP port') }}</span>

@@ -3262,8 +3262,11 @@ async function executeCrossChannelNode(
   const appDomain   = String(appLocals?.appDomainName || '').replace(/\/+$/, '');
   // Publishing channels (X / LinkedIn / Threads) publish a POST — no recipient.
   const needsRecipient = !['x', 'linkedin', 'threads'].includes(channel);
-  if (!channel || (needsRecipient && !to) || !workspaceId || !appDomain) {
-    console.log(`[FLOW] cross_channel node=${node.id} missing channel/to/ws — advancing`);
+  const unresolvedVar = /\{\{[^}]+\}\}/.test(to);
+  const missingEmail = channel === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to);
+  const missingPhone = (channel === 'sms' || channel === 'whatsapp') && to.replace(/\D+/g, '').length < 7;
+  if (!channel || (needsRecipient && (!to || unresolvedVar || missingEmail || missingPhone)) || !workspaceId || !appDomain) {
+    console.log(`[FLOW] cross_channel node=${node.id} skipped (missing channel/required field) — advancing`);
     return advance();
   }
   try {
