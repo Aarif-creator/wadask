@@ -144,6 +144,8 @@
                             <span class="w-1.5 h-1.5 rounded-full bg-wa-green"></span>
                             {{ $stats['active'] }} {{ __('active') }}
                         </span>
+                        <a href="{{ route('user.ai-training.review-queue') }}"
+                            class="px-4 py-2 rounded-full border border-paper-200 bg-paper-0 hover:border-wa-deep text-[12px] font-medium">{{ __('Review Queue') }}</a>
                         <a href="{{ url('/ai-training/create') }}"
                             class="px-4 py-2 rounded-full bg-wa-deep text-paper-0 text-[12px] font-semibold hover:bg-wa-teal flex items-center gap-2">
                             <svg viewBox="0 0 16 16" class="w-3.5 h-3.5" fill="none" stroke="currentColor"
@@ -259,7 +261,9 @@
                                     </span>
                                     <div class="min-w-0">
                                         <div class="flex items-center gap-1.5">
-                                            <a href="{{ url('/ai-training/' . $a->id . '/edit') }}"
+                                            <a href="{{ route('user.ai-training.playground', $a->id) }}"
+                                        class="px-3 py-1 rounded-full border border-paper-200 hover:border-wa-deep text-[12px] font-medium">{{ __('Playground') }}</a>
+                                    <a href="{{ url('/ai-training/' . $a->id . '/edit') }}"
                                                 class="font-semibold text-ink-900 text-[12.5px] truncate hover:text-wa-deep">{{ $a->name }}</a>
                                             <span data-status-badge="{{ $a->id }}"
                                                 class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded font-mono text-[9.5px] uppercase tracking-[0.14em] {{ $status['bg'] }} {{ $status['text'] }}">
@@ -305,6 +309,8 @@
                                                 class="absolute cursor-pointer inset-0 bg-paper-200 rounded-full transition before:content-[''] before:absolute before:h-4 before:w-4 before:left-0.5 before:bottom-0.5 before:bg-paper-0 before:rounded-full before:transition peer-checked:bg-wa-deep peer-checked:before:translate-x-[14px]"></span>
                                         </span>
                                     </label>
+                                    <a href="{{ route('user.ai-training.playground', $a->id) }}"
+                                        class="px-3 py-1 rounded-full border border-paper-200 hover:border-wa-deep text-[12px] font-medium">{{ __('Playground') }}</a>
                                     <a href="{{ url('/ai-training/' . $a->id . '/edit') }}"
                                         class="w-7 h-7 rounded-full hover:bg-wa-mint text-wa-deep inline-flex items-center justify-center"
                                         title="{{ __('Edit agent') }}">
@@ -337,7 +343,9 @@
                                 <p class="text-[12.5px] text-ink-500 mb-4">
                                     {{ __('Build your first agent — the 5-step builder walks you through identity, persona, brain, safety, and the knowledge it should know.') }}
                                 </p>
-                                <a href="{{ url('/ai-training/create') }}"
+                                <a href="{{ route('user.ai-training.review-queue') }}"
+                            class="px-4 py-2 rounded-full border border-paper-200 bg-paper-0 hover:border-wa-deep text-[12px] font-medium">{{ __('Review Queue') }}</a>
+                        <a href="{{ url('/ai-training/create') }}"
                                     class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-wa-deep text-paper-0 text-[12px] font-semibold hover:bg-wa-teal">
                                     <svg viewBox="0 0 16 16" class="w-3.5 h-3.5" fill="none"
                                         stroke="currentColor" stroke-width="2">

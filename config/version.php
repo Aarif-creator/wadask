@@ -8,8 +8,8 @@ return [
     | Bumped by each update package. The admin Updater compares the version
     | inside an uploaded ZIP against this before applying.
     */
-    'version' => '1.9.0',
-    'build'   => 25,
+    'version' => '1.10.0',
+    'build'   => 26,
 
     /*
     |--------------------------------------------------------------------------

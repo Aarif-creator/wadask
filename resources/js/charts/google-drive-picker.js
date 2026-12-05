@@ -55,7 +55,10 @@ function loadPickerApi() {
         s.onerror = () => reject(new Error('Could not reach apis.google.com'));
         document.head.appendChild(s);
     });
-    return _gapiLoading;
+    return _gapiLoading.catch((err) => {
+        _gapiLoading = null;
+        throw err;
+    });
 }
 
 async function fetchToken() {
@@ -93,7 +96,6 @@ export async function openGoogleDrivePicker(kind) {
 
     return new Promise((resolve) => {
         const view = new google.picker.DocsView(google.picker.ViewId[viewId])
-            .setOwnedByMe(false)   // include files shared with the user
             .setIncludeFolders(false)
             .setSelectFolderEnabled(false);
 

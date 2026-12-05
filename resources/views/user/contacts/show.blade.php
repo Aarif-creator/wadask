@@ -46,6 +46,13 @@
                     @endif
                 </div>
             </div>
+            @if ($phone)
+                <a href="{{ route('user.voice.calls', ['to' => '+' . $phone, 'contact_id' => $contact->id]) }}"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-wa-deep hover:bg-wa-teal text-paper-0 text-[12.5px] font-semibold shrink-0">
+                    <svg viewBox="0 0 16 16" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 3h2l1.4 3.4L5 8a8 8 0 0 0 3 3l1.6-1.4L13 11v2a1 1 0 0 1-1 1A11 11 0 0 1 2 4a1 1 0 0 1 1-1Z"/></svg>
+                    {{ __('Call via Softphone') }}
+                </a>
+            @endif
         </div>
 
         {{-- Rollup --}}

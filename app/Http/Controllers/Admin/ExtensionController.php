@@ -8,6 +8,7 @@ use App\Models\SystemSetting;
 use App\Services\ExtensionService;
 use App\Services\Mailtrixy\MailtrixyClient;
 use App\Support\Audit;
+use App\Support\PlatformPermissions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,6 +24,27 @@ use Illuminate\Support\Facades\Http;
  */
 class ExtensionController extends Controller
 {
+    /**
+     * Restrict extension/add-on code uploads and lifecycle actions strictly to Super Admin.
+     */
+    private function requireSuperAdmin(Request $request): ?JsonResponse
+    {
+        if (PlatformPermissions::isSuperAdmin($request->user())) {
+            return null;
+        }
+
+        Audit::log('admin.extension.denied', [
+            'subject_type' => 'extension',
+            'result'       => 'failure',
+            'meta'         => ['route' => $request->route()?->getName(), 'reason' => 'requires_super_admin'],
+        ]);
+
+        return response()->json([
+            'ok'      => false,
+            'message' => 'Only a Super Admin can upload or manage add-on packages.',
+        ], 403);
+    }
+
     public function __construct(private ExtensionService $extensions) {}
 
     public function index(Request $request)
@@ -274,6 +296,10 @@ class ExtensionController extends Controller
     /** Step 1 — licence check. Same code that unlocks the Updater. */
     public function verify(Request $request): JsonResponse
     {
+        if ($denied = $this->requireSuperAdmin($request)) {
+            return $denied;
+        }
+
         $code = trim((string) $request->input('purchase_code', ''));
         $res  = $this->extensions->verifyPurchase($code);
 
@@ -296,6 +322,10 @@ class ExtensionController extends Controller
      */
     public function upload(Request $request): JsonResponse
     {
+        if ($denied = $this->requireSuperAdmin($request)) {
+            return $denied;
+        }
+
         $request->validate([
             'extension'         => 'required|file|mimes:zip|max:102400',   // 100 MB
             'purchase_code' => 'nullable|string|max:191',
@@ -398,6 +428,10 @@ class ExtensionController extends Controller
     /** Switch an extension off without deleting its files. */
     public function toggle(Request $request, int $id): JsonResponse
     {
+        if ($denied = $this->requireSuperAdmin($request)) {
+            return $denied;
+        }
+
         $extension = Extension::findOrFail($id);
         $extension->status = $extension->isActive() ? Extension::STATUS_DISABLED : Extension::STATUS_ACTIVE;
         $extension->save();
@@ -414,6 +448,10 @@ class ExtensionController extends Controller
 
     public function destroy(Request $request, int $id): JsonResponse
     {
+        if ($denied = $this->requireSuperAdmin($request)) {
+            return $denied;
+        }
+
         $extension = Extension::findOrFail($id);
         $slug  = $extension->slug;
 
@@ -444,6 +482,10 @@ class ExtensionController extends Controller
      */
     public function moduleToggle(Request $request, string $slug): JsonResponse
     {
+        if ($denied = $this->requireSuperAdmin($request)) {
+            return $denied;
+        }
+
         // Only a real module folder may be toggled — never an arbitrary path.
         if (! preg_match('/^[a-z0-9_-]+$/i', $slug) || \App\Services\ModuleLoader::dirForSlug($slug) === null) {
             return response()->json(['ok' => false, 'message' => 'Unknown module.'], 404);

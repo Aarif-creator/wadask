@@ -143,6 +143,17 @@ class UserNav
                 ],
             ],
             [
+                'label' => __('Voice & Telephony'),
+                'items' => [
+                    ['key' => 'voice-numbers', 'tier' => 'admin', 'href' => url('/voice/numbers'), 'label' => __('Phone Numbers'),
+                        'icon' => '<path d="M3 3h2l1.4 3.4L5 8a8 8 0 0 0 3 3l1.6-1.4L13 11v2a1 1 0 0 1-1 1A11 11 0 0 1 2 4a1 1 0 0 1 1-1Z"/>', 'sw' => 1.4],
+                    ['key' => 'voice-calls', 'tier' => 'admin', 'href' => url('/voice/calls'), 'label' => __('Call Logs'),
+                        'icon' => '<path d="M3 4h10M3 8h7M3 12h5"/><circle cx="12" cy="11" r="2.5"/>', 'sw' => 1.4],
+                    ['key' => 'voice-settings', 'tier' => 'admin', 'href' => url('/voice/settings'), 'label' => __('Voice Settings'),
+                        'icon' => '<circle cx="8" cy="8" r="2.5"/><path d="M8 2v2M8 12v2M2 8h2M12 8h2"/>', 'sw' => 1.4],
+                ],
+            ],
+            [
                 'label' => __('Audience'),
                 'items' => [
                     ['key' => 'contacts', 'tier' => 'manager', 'href' => url('/contacts'), 'label' => __('Contacts'),
@@ -162,6 +173,8 @@ class UserNav
                 'items' => [
                     ['key' => 'wa-campaigns', 'tier' => 'admin', 'href' => url('/wa-campaigns'), 'label' => __('Campaigns'),
                         'icon' => '<path d="M3 4.5A2.5 2.5 0 0 1 5.5 2h5A2.5 2.5 0 0 1 13 4.5v4A2.5 2.5 0 0 1 10.5 11H8l-3.5 2v-2A2.5 2.5 0 0 1 2 8.5v-4Z"/><path d="M5.5 6.5h5M5.5 8.5h3"/>', 'sw' => 1.5],
+                    ['key' => 'wa-voice-campaigns', 'tier' => 'admin', 'href' => url('/wa-voice-campaigns'), 'label' => __('Voice Campaigns'),
+                        'icon' => '<path d="M3 3h2l1.4 3.4L5 8a8 8 0 0 0 3 3l1.6-1.4L13 11v2a1 1 0 0 1-1 1A11 11 0 0 1 2 4a1 1 0 0 1 1-1Z"/>', 'sw' => 1.4],
                     ['key' => 'broadcasts', 'tier' => 'admin', 'href' => url('/broadcasts'), 'label' => __('Broadcasts'),
                         'icon' => '<path d="M2.5 6.5v3l7 3V3.5l-7 3Z"/><path d="M9.5 5.5a3 3 0 0 1 0 5"/><path d="M4.5 10v2.5"/>', 'sw' => 1.5],
                     ['key' => 'scheduled', 'tier' => 'admin', 'href' => url('/scheduled'), 'label' => __('Scheduled'),

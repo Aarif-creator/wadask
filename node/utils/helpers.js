@@ -788,7 +788,7 @@ export async function updateStatusInLaravel(status, percent, wid, appDomainName,
     if (qrCode) {
       payload.qr = qrCode;
     }
-    await axios.post(appDomainName + "/api/update-status", payload, { headers: laravelHeaders() });
+    await axios.post(appDomainName + "/api/update-status", payload, { headers: laravelHeaders(), timeout: 15000 });
     console.log(`Status updated: ${status} (${percent}%)`);
   } catch (error) {
     console.error("Error updating status:", error.message);
@@ -803,7 +803,7 @@ export async function updateScheduleStatusInLaravel(scheduleId, status, phoneNum
       status: status,
       phoneNumber: phoneNumber,
       timestamp: moment().format(),
-    }, { headers: laravelHeaders() });
+    }, { headers: laravelHeaders(), timeout: 15000 });
     console.log(
       `Schedule status updated in Laravel: ${scheduleId} - ${status}`
     );
@@ -840,7 +840,7 @@ export async function updateBulkScheduleStatus(
   };
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
-      await axios.post(appDomainName + "/api/update-schedule-status", payload, { headers: laravelHeaders() });
+      await axios.post(appDomainName + "/api/update-schedule-status", payload, { headers: laravelHeaders(), timeout: 15000 });
       console.log(`Bulk schedule status updated: ${scheduleId} - ${status}${attempt > 1 ? ` (attempt ${attempt})` : ""}`);
       return;
     } catch (error) {
@@ -861,7 +861,7 @@ export async function fetchQueueRecipients(queueIds, appDomainName) {
       {
         queueIds: queueIds,
       },
-      { headers: laravelHeaders() }
+      { headers: laravelHeaders(), timeout: 15000 }
     );
     return response.data.recipients || [];
   } catch (error) {

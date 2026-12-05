@@ -267,6 +267,35 @@ class WorkspaceMembersController extends Controller
             ->where('user_id', $userId)
             ->delete();
 
+        // Clear current_workspace_id if it pointed at the removed workspace,
+        // and immediately revoke active API tokens & web sessions so the removed
+        // member cannot continue making authenticated requests.
+        $removedUser = User::find($userId);
+        if ($removedUser) {
+            if ((int) $removedUser->current_workspace_id === $wsId) {
+                $nextWsId = DB::table('workspace_user')
+                    ->where('user_id', $userId)
+                    ->value('workspace_id');
+                $removedUser->forceFill([
+                    'current_workspace_id' => $nextWsId ? (int) $nextWsId : null,
+                ])->save();
+            }
+
+            try {
+                $removedUser->tokens()->delete();
+            } catch (\Throwable $e) {
+                Log::warning('Failed to revoke Sanctum tokens for removed member: ' . $e->getMessage(), ['user_id' => $userId]);
+            }
+        }
+
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('sessions')) {
+                DB::table('sessions')->where('user_id', $userId)->delete();
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Failed to revoke web sessions for removed member: ' . $e->getMessage(), ['user_id' => $userId]);
+        }
+
         AuditLogger::workspace('member.removed', $request->user()->id, $wsId, 'user', $userId);
 
         return response()->json(['ok' => true]);

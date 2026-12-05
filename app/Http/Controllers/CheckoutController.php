@@ -422,7 +422,7 @@ class CheckoutController extends Controller
 
         // ── Tax — admin's on/off switch + rate from SystemSetting.
         $taxEnabled = (bool) \App\Models\SystemSetting::get('checkout.tax_enabled', true);
-        $taxRate    = $taxEnabled ? (float) \App\Models\SystemSetting::get('checkout.tax_rate', 0) : 0.0;
+        $taxRate    = $taxEnabled ? (float) \App\Models\SystemSetting::get('checkout.tax_rate', 18) : 0.0;
         $taxBase    = max(0, $amount - $discount);
         $taxAmount  = round($taxBase * $taxRate / 100, 2);
         $total      = round($taxBase + $taxAmount, 2);
@@ -630,7 +630,7 @@ class CheckoutController extends Controller
             $amount = round((float) FormatSettings::convert($amount, $baseCur, $currency), 2);
         }
         $taxEnabled = (bool) \App\Models\SystemSetting::get('checkout.tax_enabled', true);
-        $taxRate    = $taxEnabled ? (float) \App\Models\SystemSetting::get('checkout.tax_rate', 0) : 0.0;
+        $taxRate    = $taxEnabled ? (float) \App\Models\SystemSetting::get('checkout.tax_rate', 18) : 0.0;
         $taxAmount  = round($amount * $taxRate / 100, 2);
         $total      = round($amount + $taxAmount, 2);
         $baseUsd    = round((float) FormatSettings::convert($total, $currency, 'USD'), 2);
@@ -808,7 +808,7 @@ class CheckoutController extends Controller
             $amount = round((float) FormatSettings::convert($amount, $baseCur, $currency), 2);
         }
         $taxEnabled = (bool) \App\Models\SystemSetting::get('checkout.tax_enabled', true);
-        $taxRate    = $taxEnabled ? (float) \App\Models\SystemSetting::get('checkout.tax_rate', 0) : 0.0;
+        $taxRate    = $taxEnabled ? (float) \App\Models\SystemSetting::get('checkout.tax_rate', 18) : 0.0;
         $taxAmount  = round($amount * $taxRate / 100, 2);
         $total      = round($amount + $taxAmount, 2);
         $baseUsd    = round((float) FormatSettings::convert($total, $currency, 'USD'), 2);
@@ -967,7 +967,10 @@ class CheckoutController extends Controller
             'failure_reason'  => $result->error,
             'gateway_payload' => array_merge((array) $order->gateway_payload, (array) $result->payload),
         ]);
-        return redirect()->route('user.account', ['tab' => 'orders'])->with('error', 'Payment did not complete: ' . ($result->error ?: 'unknown'));
+        $isWalletTopup = (bool) $order->credit_package_id
+            || (int) data_get($order->gateway_payload, 'wallet_topup_minor', 0) > 0;
+        return redirect()->route('user.account', ['tab' => $isWalletTopup ? 'wallet' : 'orders'])
+            ->with('error', 'Payment did not complete: ' . ($result->error ?: 'unknown'));
     }
 
     /**

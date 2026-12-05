@@ -2116,6 +2116,9 @@ export default function init() {
                 : html`Send a message on ANOTHER channel to a specific recipient id. Instagram uses the person's IGSID, Facebook their PSID, Telegram their chat id — use a <b>{{variable}}</b> you captured earlier, or paste an id.<div className="mt-1 text-[10.5px]">Note: Instagram/Facebook only allow a message to someone who messaged you in the last 24h — you can't cold-DM a new account.</div>`}
             </div>
             ${Field('Channel', Sel('channel', [
+              { v:'whatsapp',  l:'WhatsApp (recipient = phone)' },
+              { v:'email',     l:'Email (recipient = email address)' },
+              { v:'sms',       l:'SMS (recipient = phone)' },
               { v:'instagram', l:'Instagram DM (recipient = IGSID)' },
               { v:'facebook',  l:'Facebook Messenger (recipient = PSID)' },
               { v:'telegram',  l:'Telegram (recipient = chat id)' },
@@ -2123,7 +2126,7 @@ export default function init() {
               { v:'linkedin',  l:'LinkedIn (publish a post)' },
               { v:'threads',   l:'Threads (publish a post)' },
             ]))}
-            ${ccPublish ? null : Field('Recipient id', Txt('to', '{{igsid}}'), 'The target user id on that channel. A {{variable}} captured earlier, or a literal id.')}
+            ${ccPublish ? null : Field('Recipient id', Txt('to', d.channel === 'email' ? '{{email}}' : (d.channel === 'sms' || d.channel === 'whatsapp' ? '{{phone}}' : '{{igsid}}')), 'If the contact is missing the required email/phone, this step is skipped cleanly and the flow continues.')}
             ${Field(ccPublish ? 'Post text' : 'Message', Ta('text', ccPublish ? 'New update from our team!' : 'Hi {{name}}!', 4), 'Supports {{variables}}.')}
           `;
           break;

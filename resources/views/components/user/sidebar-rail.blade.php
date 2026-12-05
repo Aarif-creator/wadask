@@ -220,8 +220,9 @@
         $iconMap = [
             'dashboard' => ['l' => 'layout-dashboard'], 'analytics' => ['l' => 'chart-column'], 'notifications' => ['l' => 'bell'],
             'team-inbox' => ['l' => 'inbox'], 'chat' => ['l' => 'message-circle'], 'call-logs' => ['l' => 'phone'], 'team-members' => ['l' => 'users'],
+            'voice-numbers' => ['l' => 'phone'], 'voice-calls' => ['l' => 'activity'], 'voice-settings' => ['l' => 'settings'],
             'contacts' => ['l' => 'contact-round'], 'attributes' => ['l' => 'tags'], 'lead-finder' => ['l' => 'user-search'], 'deals' => ['l' => 'handshake'],
-            'wa-campaigns' => ['l' => 'megaphone'], 'broadcasts' => ['l' => 'send'], 'scheduled' => ['l' => 'calendar-clock'], 'drip' => ['l' => 'droplets'],
+            'wa-campaigns' => ['l' => 'megaphone'], 'wa-voice-campaigns' => ['l' => 'mic'], 'broadcasts' => ['l' => 'send'], 'scheduled' => ['l' => 'calendar-clock'], 'drip' => ['l' => 'droplets'],
             'templates' => ['l' => 'layout-template'], 'wa-forms' => ['l' => 'clipboard-list'], 'waba-groups' => ['l' => 'users-round'], 'message-history' => ['l' => 'history'],
             'flows' => ['l' => 'workflow'], 'flow-analytics' => ['l' => 'chart-line'], 'ai-assistants' => ['l' => 'bot'], 'auto-reply' => ['l' => 'reply'],
             'appointments' => ['l' => 'calendar-check'], 'ai-training' => ['l' => 'brain'], 'ai-usage' => ['l' => 'gauge'], 'chatbot-widgets' => ['l' => 'message-square-text'], 'warmer' => ['l' => 'flame'],

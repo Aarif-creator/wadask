@@ -1290,7 +1290,7 @@ class DevicesController extends Controller
 
         $hasSecret       = (string) ($cfg->creds()['app_secret'] ?? '') !== '';
         $adminSecret     = (string) (\App\Models\SystemSetting::get('waba_app_secret', '') ?: env('META_APP_SECRET', ''));
-        $ownershipVerify = (bool) \App\Models\SystemSetting::get('waba_verify_by_ownership', true);
+        $ownershipVerify = false;
 
         $out = [
             'ok'                 => true,

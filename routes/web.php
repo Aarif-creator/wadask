@@ -1432,6 +1432,32 @@ Route::middleware('auth')->group(function () {
                 Route::get('/call-logs/{id}',     [$clc, 'show'])->whereNumber('id')->name('call-logs.show');
             });
 
+            // ── Voice & Telephony (/voice/numbers, /voice/settings, /voice/calls)
+            $vc = \App\Http\Controllers\VoiceController::class;
+            Route::prefix('voice')->name('voice.')->group(function () use ($vc) {
+                Route::get('/numbers',              [$vc, 'numbers'])->name('numbers');
+                Route::post('/numbers',             [$vc, 'storeNumber'])->name('numbers.store');
+                Route::post('/numbers/{id}/toggle', [$vc, 'toggleNumber'])->whereNumber('id')->name('numbers.toggle');
+                Route::delete('/numbers/{id}',      [$vc, 'destroyNumber'])->whereNumber('id')->name('numbers.destroy');
+                Route::get('/settings',             [$vc, 'settings'])->name('settings');
+                Route::post('/settings/check',      [$vc, 'checkHealth'])->name('settings.check');
+                Route::get('/calls',                [$vc, 'calls'])->name('calls');
+                Route::post('/calls/dial',          [$vc, 'dial'])->name('calls.dial');
+                Route::post('/calls/{id}/monitor',  [$vc, 'monitor'])->whereNumber('id')->name('calls.monitor');
+                Route::post('/calls/{id}/hangup',   [$vc, 'hangup'])->whereNumber('id')->name('calls.hangup');
+            });
+
+            // ── Voice Campaigns (/wa-voice-campaigns)
+            $vcc = \App\Http\Controllers\WaVoiceCampaignsController::class;
+            Route::prefix('wa-voice-campaigns')->name('wa-voice-campaigns.')->group(function () use ($vcc) {
+                Route::get('/',             [$vcc, 'index'])->name('index');
+                Route::get('/create',       [$vcc, 'create'])->name('create');
+                Route::post('/',            [$vcc, 'store'])->name('store');
+                Route::get('/{id}',         [$vcc, 'show'])->whereNumber('id')->name('show');
+                Route::post('/{id}/toggle', [$vcc, 'toggle'])->whereNumber('id')->name('toggle');
+                Route::post('/{id}/harvest',[$vcc, 'harvest'])->whereNumber('id')->name('harvest');
+            });
+
             // ── WhatsApp Cloud API groups. Separate surface from
             // /store/groups (Unofficial API): a Cloud API group is owned by a
             // WABA number and addressed by an opaque group id, never a jid.
@@ -1508,6 +1534,11 @@ Route::middleware('auth')->group(function () {
                 Route::post('/ai-training/responder-mode',          [$aitc, 'saveResponderMode'])->name('ai-training.responder-mode');
                 Route::get('/ai-training/create',                   [$aitc, 'create'])->name('ai-training.create');
                 Route::get('/ai-training/{id}/edit',                [$aitc, 'edit'])->whereNumber('id')->name('ai-training.edit');
+                Route::get('/ai-training/{id}/playground',          [$aitc, 'playground'])->whereNumber('id')->name('ai-training.playground');
+                Route::post('/ai-training/{id}/playground/ask',     [$aitc, 'playgroundAsk'])->whereNumber('id')->name('ai-training.playground.ask');
+                Route::get('/ai-training/review-queue',             [$aitc, 'reviewQueue'])->name('ai-training.review-queue');
+                Route::post('/ai-training/review-queue/downvote',   [$aitc, 'downvote'])->name('ai-training.review-queue.downvote');
+                Route::post('/ai-training/review-queue/{id}/resolve', [$aitc, 'resolveReview'])->whereNumber('id')->name('ai-training.review-queue.resolve');
                 Route::post('/ai-training/{id}/duplicate',          [$aitc, 'duplicate'])->whereNumber('id')->name('ai-training.duplicate');
                 Route::post('/ai-training/api/assistant',           [$aitc, 'apiSaveAssistant'])->name('ai-training.api.assistant.save');
                 Route::post('/ai-training/api/assistant/{id}/toggle-status', [$aitc, 'apiToggleAssistantStatus'])->whereNumber('id')->name('ai-training.api.assistant.toggle-status');

@@ -367,6 +367,14 @@ class Flow extends Model
         'published_at' => 'datetime',
     ];
 
+    /**
+     * Alias `$flow->name` to the decrypted `flow_name` column.
+     */
+    public function getNameAttribute(): ?string
+    {
+        return $this->flow_name;
+    }
+
     public const TRIGGER_KINDS = [
         'keyword', 'tag_added', 'group_join', 'manual_enroll',
         // Event triggers (hook existing observers/handlers)

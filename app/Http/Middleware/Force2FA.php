@@ -72,7 +72,7 @@ class Force2FA
         $role     = strtolower((string) ($user->role ?? ''));
         $isAdmin  = in_array($role, ['admin', 'super_admin', 'super-admin', 'support_admin', 'support-admin'], true);
         $isOwner  = false;
-        if (method_exists($user, 'ownedWorkspaces')) {
+        if ($forOwners && method_exists($user, 'ownedWorkspaces')) {
             try { $isOwner = $user->ownedWorkspaces()->exists(); } catch (\Throwable) {}
         }
 
