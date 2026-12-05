@@ -213,8 +213,8 @@ class WidgetFlowNodeController extends Controller
         $node = (array) $request->input('node', []);
         $vars = (array) $request->input('vars', []);
         $url  = $this->subst(trim((string) ($node['url'] ?? '')), $vars);
-        if ($url === '' || ! preg_match('#^https?://#i', $url)) {
-            return response()->json(['ok' => false, 'type' => 'webhook', 'error' => 'invalid url']);
+        if ($url === '' || ! \App\Support\UrlSafety::isPublicHttpUrl($url)) {
+            return response()->json(['ok' => false, 'type' => 'webhook', 'error' => 'invalid or non-public url']);
         }
 
         $method  = strtolower((string) ($node['method'] ?? 'post'));
@@ -226,7 +226,7 @@ class WidgetFlowNodeController extends Controller
         }
 
         try {
-            $r = Http::timeout(20)->acceptJson();
+            $r = Http::timeout(20)->withoutRedirecting()->acceptJson();
             $resp = $method === 'get' ? $r->get($url, $payload) : $r->post($url, $payload);
 
             return response()->json([

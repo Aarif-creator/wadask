@@ -42,23 +42,7 @@ class CheckoutPagesController extends Controller
      */
     public function complete(Request $request): RedirectResponse
     {
-        $data = $request->validate([
-            'package_slug' => 'required|string|max:96',
-            'payment_ref'  => 'nullable|string|max:191',
-        ]);
-
-        $package = CreditPackage::where('slug', $data['package_slug'])
-            ->where('is_active', true)
-            ->firstOrFail();
-
-        $user = Auth::user();
-        $tx = $this->wallet->topupViaPackage($user, $package, $data['payment_ref'] ?? null);
-
-        return redirect()->route('checkout.success')->with([
-            'status'         => 'Top-up complete · ' . number_format($package->credits) . ' credits added.',
-            'topup_credits'  => $package->credits,
-            'topup_package'  => $package->name,
-        ]);
+        abort(403, 'Direct unverified credit checkout is disabled. Please complete payment through a verified payment gateway.');
     }
 
     public function success(): View

@@ -52,7 +52,7 @@
          (e.g. blog posts emit Article schema). The shared partial covers the
          meta/OG/Twitter tags; JSON-LD is page-specific so it lives here. --}}
     @if ($jsonLd)
-        <script type="application/ld+json">{!! json_encode($jsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+        <script type="application/ld+json">{!! json_encode($jsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
     @endif
 
     {{-- Favicon — same uploaded asset the admin/app uses (Site logo & favicon

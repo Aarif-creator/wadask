@@ -533,7 +533,7 @@ function _mediaIpBlocked(ip) {
   if (a >= 224) return true;                                       // multicast / reserved
   return false;
 }
-async function assertPublicMediaUrl(rawUrl) {
+export async function assertPublicMediaUrl(rawUrl) {
   let u;
   try { u = new URL(String(rawUrl)); } catch { throw new Error("Invalid media URL"); }
   if (u.protocol !== "http:" && u.protocol !== "https:") throw new Error("Blocked media URL scheme");

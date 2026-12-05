@@ -84,7 +84,7 @@ class TiktokWebhookController extends Controller
         // configured; the exact header name is confirmed at integration time.
         if ($secret !== '') {
             $sig = (string) ($request->header('TikTok-Signature', '') ?: $request->header('X-Tt-Signature', ''));
-            if ($sig !== '' && ! $this->verifySignature($raw, $sig, $secret)) {
+            if ($sig === '' || ! $this->verifySignature($raw, $sig, $secret)) {
                 Log::warning('[TT-BM-HOOK] signature verification failed');
 
                 return response('invalid signature', 403);
@@ -139,7 +139,7 @@ class TiktokWebhookController extends Controller
         $raw = $request->getContent();
         if ($secret !== '') {
             $sig = (string) ($request->header('TikTok-Signature', '') ?: $request->header('X-Tt-Signature', ''));
-            if ($sig !== '' && ! $this->verifySignature($raw, $sig, $secret)) {
+            if ($sig === '' || ! $this->verifySignature($raw, $sig, $secret)) {
                 return response('invalid signature', 403);
             }
         }

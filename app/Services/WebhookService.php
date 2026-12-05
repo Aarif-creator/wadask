@@ -162,8 +162,13 @@ class WebhookService
             $errorText  = null;
             $body       = null;
 
+            if (! \App\Support\UrlSafety::isPublicHttpUrl((string) $hook->webhook_url)) {
+                $errorText = 'Blocked non-public webhook URL.';
+                break;
+            }
+
             try {
-                $resp = Http::timeout(10)->withHeaders($headers)->post($hook->webhook_url, $payload);
+                $resp = Http::timeout(10)->withoutRedirecting()->withHeaders($headers)->post($hook->webhook_url, $payload);
                 $statusCode = $resp->status();
                 $body       = (string) $resp->body();
             } catch (\Throwable $e) {

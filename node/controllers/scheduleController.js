@@ -8,6 +8,7 @@ import moment from "moment-timezone";
 import axios from "axios";
 import { executeBulkScheduledMessage, executeRecurringSchedule } from "../services/scheduleService.js";
 import {
+  assertPublicMediaUrl,
   formatPhoneNumber,
   logLaravelError,
   // Multi-engine: a single scheduled message pinned to WABA/Twilio must route
@@ -803,8 +804,12 @@ async function executeScheduledMessage(scheduleId, app) {
 
         
         // Download media from URL
+        await assertPublicMediaUrl(mediaUrl);
         const mediaResponse = await axios.get(mediaUrl, { 
-          responseType: 'arraybuffer' 
+          responseType: 'arraybuffer',
+          timeout: 30000,
+          maxRedirects: 0,
+          maxContentLength: 25 * 1024 * 1024,
         });
         const mediaBuffer = Buffer.from(mediaResponse.data);
         
@@ -846,8 +851,12 @@ async function executeScheduledMessage(scheduleId, app) {
 
         
         // Download media from URL
+        await assertPublicMediaUrl(mediaUrl);
         const mediaOnlyResponse = await axios.get(mediaUrl, { 
-          responseType: 'arraybuffer' 
+          responseType: 'arraybuffer',
+          timeout: 30000,
+          maxRedirects: 0,
+          maxContentLength: 25 * 1024 * 1024,
         });
         const mediaOnlyBuffer = Buffer.from(mediaOnlyResponse.data);
         

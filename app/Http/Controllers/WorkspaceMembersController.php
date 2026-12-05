@@ -313,6 +313,15 @@ class WorkspaceMembersController extends Controller
 
         $user = User::findOrFail($userId);
 
+        // Never overwrite the global password of a platform admin, workspace owner,
+        // or user belonging to multiple workspaces (prevents cross-tenant takeover).
+        $workspaceCount = DB::table('workspace_user')->where('user_id', $userId)->count();
+        if (strtolower((string) $user->role) !== 'u'
+            || $workspaceCount > 1
+            || $user->ownedWorkspaces()->exists()) {
+            abort(403, 'Cannot reset password for an existing multi-workspace user, owner, or platform admin. Ask them to use Forgot Password.');
+        }
+
         $tempPassword = Str::random(12);
         $user->forceFill([
             'password' => $tempPassword, // hashed via cast

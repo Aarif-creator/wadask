@@ -14,11 +14,13 @@ const __dirname = path.dirname(__filename);
 
 // Delete session files only
 export async function deleteSessionFilesOnly(phoneNumber) {
+  const safePhone = String(phoneNumber || "").replace(/[^a-zA-Z0-9_-]/g, "");
+  if (!safePhone) return;
   const directory = path.join(
     __dirname,
     "..",
     "baileys_auth",
-    `session_${phoneNumber}`
+    `session_${safePhone}`
   );
   try {
     await fs.remove(directory);

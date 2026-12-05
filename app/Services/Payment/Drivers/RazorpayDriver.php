@@ -101,7 +101,8 @@ class RazorpayDriver extends AbstractGatewayDriver
     public function verifyWebhookSignature(string $rawBody, ?string $signatureHeader): bool
     {
         $secret = (string) $this->cred('webhook_secret');
-        if ($secret === '' || $signatureHeader === null) return true;
+        if ($secret === '') return true;
+        if ($signatureHeader === null || $signatureHeader === '') return false;
         return hash_equals(hash_hmac('sha256', $rawBody, $secret), $signatureHeader);
     }
 

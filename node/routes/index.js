@@ -64,7 +64,7 @@ export function initializeRoutes(app) {
     // lock the bridge out — mirrors wabaCallController).
     const got = req.headers["x-node-token"] || (req.body && req.body.node_token) || "";
     if (expected && timingSafeEqualStr(got, expected)) return next();
-    if (apiAuthMode !== "token" && remoteIsLoopback(req)) return next();
+    if (!expected && apiAuthMode !== "token" && remoteIsLoopback(req)) return next();
     return res.status(401).json({ ok: false, error: "unauthorized" });
   };
   app.use("/api", apiTokenGuard);

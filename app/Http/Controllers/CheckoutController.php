@@ -1050,11 +1050,14 @@ class CheckoutController extends Controller
         // case-insensitive.)
         $sigHeader = $request->header('Stripe-Signature')
             ?? $request->header('X-Razorpay-Signature')
+            ?? $request->header('Paddle-Signature')               // Paddle
             ?? $request->header('Paypal-Transmission-Sig')
             ?? $request->header('x-paystack-signature')           // Paystack
             ?? $request->header('X-CC-Webhook-Signature')         // Coinbase Commerce
             ?? $request->header('x-callback-token')               // Xendit
             ?? $request->header('x-square-hmacsha256-signature')  // Square
+            ?? $request->header('X-Anet-Signature')               // Authorize.Net
+            ?? $request->header('x-webhook-signature')            // Cashfree
             ?? $request->header('verif-hash');                    // Flutterwave
 
         if (!$driver->verifyWebhookSignature($rawBody, $sigHeader)) {

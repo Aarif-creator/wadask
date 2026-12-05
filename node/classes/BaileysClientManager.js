@@ -22,6 +22,7 @@ import { randomBytes } from "crypto";
 import axios from "axios";
 import qrcode from "qrcode-terminal";
 import moment from "moment-timezone";
+import { assertPublicMediaUrl } from "../utils/helpers.js";
 // Per-number proxy / IP isolation. Each Baileys number can egress through its
 // own proxy so accounts on one server don't share a single IP (lowers the
 // "association ban" risk for bulk sending). Both agents already in package.json.
@@ -104,11 +105,12 @@ export class BaileysClientManager {
     this.logger = P({ level: process.env.BAILEYS_LOG_LEVEL || "warn" });
     this.appLocals = appLocals;
     this.appDomainName = appDomainName;
+    const safePhone = String(phoneNumber || "").replace(/[^a-zA-Z0-9_-]/g, "") || "unknown";
     this.authFolder = path.join(
       __dirname,
       "..",
       "baileys_auth",
-      `session_${phoneNumber}`
+      `session_${safePhone}`
     );
     // Per-number proxy / IP isolation. `this.proxy` = {enabled,type,host,port,
     // username,password} (set by setProxy() from Laravel's connect payload, OR
@@ -2519,7 +2521,13 @@ export class BaileysClientManager {
     }
     console.log(`[AUTO-REPLY] media fetch START type=${type} url=${url} to=${to}`);
     try {
-      const response = await axios.get(url, { responseType: 'arraybuffer', timeout: 30000 });
+      await assertPublicMediaUrl(url);
+      const response = await axios.get(url, {
+        responseType: 'arraybuffer',
+        timeout: 30000,
+        maxRedirects: 0,
+        maxContentLength: 25 * 1024 * 1024,
+      });
       const buffer = Buffer.from(response.data);
       console.log(`[AUTO-REPLY] media downloaded ${buffer.length} bytes (http ${response.status}) content-type=${response.headers?.['content-type'] || '?'} type=${type}`);
       if (!buffer.length) {

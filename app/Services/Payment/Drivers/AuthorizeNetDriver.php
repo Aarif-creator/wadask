@@ -103,7 +103,8 @@ class AuthorizeNetDriver extends AbstractGatewayDriver
     public function verifyWebhookSignature(string $rawBody, ?string $signatureHeader): bool
     {
         $key = (string) $this->cred('signature_key');
-        if ($key === '' || $signatureHeader === null) return true;
+        if ($key === '') return true;
+        if ($signatureHeader === null || $signatureHeader === '') return false;
         $sig = str_ireplace('sha512=', '', $signatureHeader);
         $expected = strtoupper(hash_hmac('sha512', $rawBody, hex2bin($key)));
         return hash_equals($expected, strtoupper($sig));

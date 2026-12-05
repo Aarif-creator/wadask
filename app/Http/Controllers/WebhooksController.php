@@ -306,8 +306,16 @@ class WebhooksController extends Controller
         $error  = null;
         $body   = null;
 
+        if (! \App\Support\UrlSafety::isPublicHttpUrl($data['webhook_url'])) {
+            return response()->json([
+                'ok'     => false,
+                'isOk'   => false,
+                'error'  => 'Webhook URL must resolve to a public HTTP/HTTPS address.',
+            ], 422);
+        }
+
         try {
-            $resp = \Illuminate\Support\Facades\Http::timeout(10)->withHeaders($headers);
+            $resp = \Illuminate\Support\Facades\Http::timeout(10)->withoutRedirecting()->withHeaders($headers);
             $r = $method === 'PUT'
                 ? $resp->put($data['webhook_url'], $payload)
                 : $resp->post($data['webhook_url'], $payload);

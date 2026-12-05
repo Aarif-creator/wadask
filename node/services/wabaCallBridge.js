@@ -197,7 +197,8 @@ const sessions = new Map();
  */
 function openUserRecording(s) {
   if (s.recUser) return;                       // already recording
-  s.recUser = fs.createWriteStream(path.join(RECORDING_DIR, `${s.metaCallId}_user.pcm`));
+  const safeId = String(s.metaCallId || "").replace(/[^a-zA-Z0-9_-]/g, "") || "call";
+  s.recUser = fs.createWriteStream(path.join(RECORDING_DIR, `${safeId}_user.pcm`));
   console.log(`[WABA-BRIDGE] caller recording started call=${s.metaCallId}`);
 }
 
@@ -1147,7 +1148,8 @@ async function speak(s, text, role) {
   // Agent-side recording opens on first speech, but ONLY once the operator
   // has armed recording from the call popup. See startRecording().
   if (s.assistantConfig.record_agent && s.recordingArmed && !s.recAgent) {
-    s.recAgent = fs.createWriteStream(path.join(RECORDING_DIR, `${s.metaCallId}_agent.pcm`));
+    const safeId = String(s.metaCallId || "").replace(/[^a-zA-Z0-9_-]/g, "") || "call";
+    s.recAgent = fs.createWriteStream(path.join(RECORDING_DIR, `${safeId}_agent.pcm`));
   }
 
   // Speak with the provider the operator PICKED (s.ttsProvider). When OpenAI

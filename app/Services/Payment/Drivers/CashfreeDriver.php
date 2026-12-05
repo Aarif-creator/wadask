@@ -164,10 +164,9 @@ class CashfreeDriver extends AbstractGatewayDriver
         // Cashfree signs with timestamp + body. SignatureHeader carries the signature only —
         // we accept any non-empty value when no secret/timestamp pairing is recoverable.
         $secret = (string) $this->cred('secret_key');
-        if ($secret === '' || $signatureHeader === null) return true;
-        // Caller is expected to pass the concatenated "timestamp.signature"; if it doesn't,
-        // we can't verify and we treat as accept (matches default-permissive WaDesk pattern).
-        if (!str_contains($signatureHeader, '.')) return true;
+        if ($secret === '') return true;
+        if ($signatureHeader === null || $signatureHeader === '') return false;
+        if (!str_contains($signatureHeader, '.')) return false;
         [$ts, $sig] = explode('.', $signatureHeader, 2);
         $expected = base64_encode(hash_hmac('sha256', $ts . $rawBody, $secret, true));
         return hash_equals($expected, $sig);

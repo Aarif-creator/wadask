@@ -83,7 +83,7 @@
             ];
             $ld = array_filter($ld, fn($v) => $v !== null && $v !== []);
         @endphp
-        <script type="application/ld+json">{!! json_encode($ld, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+        <script type="application/ld+json">{!! json_encode($ld, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
     @endisset
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -812,61 +812,61 @@ $freeText = \App\Support\FormatSettings::formatIn($freeMajor, $sf->currency_code
     <script>
         window.SF_SHOP = {
             id: {{ $sf->id }},
-            name: {!! json_encode($shopName) !!},
-            currency: {!! json_encode($sf->currency_code ?? 'INR') !!},
+            name: @json($shopName),
+            currency: @json($sf->currency_code ?? 'INR'),
             shipping: @json($sf->shipping_json ?? null),
             payment: {
-                provider: {!! json_encode($sf->payment_provider) !!},
-                handle: {!! json_encode($sf->payment_config_json['handle'] ?? null) !!},
+                provider: @json($sf->payment_provider),
+                handle: @json($sf->payment_config_json['handle'] ?? null),
             },
         };
         window.SF_CATALOG = (window.SF_CATALOG || {});
         @if (!empty($products))
             @foreach ($products as $p)
                 window.SF_CATALOG[{{ $p->id }}] = {
-                    name: {!! json_encode($p->name) !!},
+                    name: @json($p->name),
                     price: {{ $p->price_minor }},
                     compare: {{ $p->compare_price_minor ?? 'null' }},
-                    image: {!! json_encode($p->image_url) !!},
-                    url: {!! json_encode(url('/s/' . $sf->slug . '/p/' . $p->slug)) !!},
-                    slug: {!! json_encode($p->slug) !!},
-                    sku: {!! json_encode($p->sku) !!},
-                    category: {!! json_encode($p->category) !!},
-                    description: {!! json_encode($p->description) !!},
+                    image: @json($p->image_url),
+                    url: @json(url('/s/' . $sf->slug . '/p/' . $p->slug)),
+                    slug: @json($p->slug),
+                    sku: @json($p->sku),
+                    category: @json($p->category),
+                    description: @json($p->description),
                     stock_qty: {{ $p->stock_qty ?? 'null' }},
-                    currency: {!! json_encode($p->currency_code) !!},
+                    currency: @json($p->currency_code),
                     has_variants: {{ $p->hasVariants() ? 'true' : 'false' }},
                 };
             @endforeach
         @endif
         @if (!empty($product))
             window.SF_CATALOG[{{ $product->id }}] = {
-                name: {!! json_encode($product->name) !!},
+                name: @json($product->name),
                 price: {{ $product->price_minor }},
                 compare: {{ $product->compare_price_minor ?? 'null' }},
-                image: {!! json_encode($product->image_url) !!},
-                url: {!! json_encode(url('/s/' . $sf->slug . '/p/' . $product->slug)) !!},
-                slug: {!! json_encode($product->slug) !!},
-                sku: {!! json_encode($product->sku) !!},
-                category: {!! json_encode($product->category) !!},
-                description: {!! json_encode($product->description) !!},
+                image: @json($product->image_url),
+                url: @json(url('/s/' . $sf->slug . '/p/' . $product->slug)),
+                slug: @json($product->slug),
+                sku: @json($product->sku),
+                category: @json($product->category),
+                description: @json($product->description),
                 has_variants: {{ $product->hasVariants() ? 'true' : 'false' }},
             };
         @endif
         @if (!empty($related))
             @foreach ($related as $p)
                 window.SF_CATALOG[{{ $p->id }}] = {
-                    name: {!! json_encode($p->name) !!},
+                    name: @json($p->name),
                     price: {{ $p->price_minor }},
                     compare: {{ $p->compare_price_minor ?? 'null' }},
-                    image: {!! json_encode($p->image_url) !!},
-                    url: {!! json_encode(url('/s/' . $sf->slug . '/p/' . $p->slug)) !!},
-                    slug: {!! json_encode($p->slug) !!},
-                    sku: {!! json_encode($p->sku) !!},
-                    category: {!! json_encode($p->category) !!},
-                    description: {!! json_encode($p->description) !!},
+                    image: @json($p->image_url),
+                    url: @json(url('/s/' . $sf->slug . '/p/' . $p->slug)),
+                    slug: @json($p->slug),
+                    sku: @json($p->sku),
+                    category: @json($p->category),
+                    description: @json($p->description),
                     stock_qty: {{ $p->stock_qty ?? 'null' }},
-                    currency: {!! json_encode($p->currency_code) !!},
+                    currency: @json($p->currency_code),
                     has_variants: {{ $p->hasVariants() ? 'true' : 'false' }},
                 };
             @endforeach

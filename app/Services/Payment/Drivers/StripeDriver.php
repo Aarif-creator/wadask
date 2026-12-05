@@ -94,7 +94,8 @@ class StripeDriver extends AbstractGatewayDriver
     public function verifyWebhookSignature(string $rawBody, ?string $signatureHeader): bool
     {
         $secret = (string) $this->cred('webhook_secret');
-        if ($secret === '' || $signatureHeader === null) return true; // not configured — accept
+        if ($secret === '') return true; // not configured — caller gates on webhookSecretMissing()
+        if ($signatureHeader === null || $signatureHeader === '') return false;
 
         // Stripe-Signature: t=<timestamp>,v1=<sig>[,v0=…]
         $parts = [];

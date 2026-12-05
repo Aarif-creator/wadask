@@ -60,6 +60,13 @@ class OutboundWebhookDispatcher
             $headers[\App\Support\Brand::webhookSignatureHeader()] = 'sha256=' . $sig;
         }
 
+        if (! \App\Support\UrlSafety::isPublicHttpUrl((string) $hook->url)) {
+            $hook->forceFill([
+                'last_error' => 'Blocked non-public webhook URL.',
+            ])->save();
+            return;
+        }
+
         try {
             // Short timeout — webhooks are best-effort; we don't block the
             // operator's inbox waiting for a slow CRM. If it fails we just
@@ -67,6 +74,7 @@ class OutboundWebhookDispatcher
             $res = Http::withHeaders($headers)
                 ->timeout(4)
                 ->connectTimeout(2)
+                ->withoutRedirecting()
                 ->withBody($body, 'application/json')
                 ->post($hook->url);
 
